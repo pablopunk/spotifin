@@ -180,7 +180,7 @@ class SpotifinSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: SpotifinColors.surface,
+    color: SpotifinColors.glassFill,
     borderRadius: const BorderRadius.all(Radius.circular(SpotifinRadii.glass)),
     clipBehavior: Clip.antiAlias,
     child: Padding(padding: padding, child: child),

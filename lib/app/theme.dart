@@ -19,6 +19,7 @@ abstract final class SpotifinColors {
   static const warning = Color(0xFFFF9F0A);
   static const announcement = Color(0xFF0A84FF);
   static const glassFill = Color(0x14FFFFFF);
+  static const controlFill = Color(0x1FFFFFFF);
 }
 
 abstract final class SpotifinGradients {
@@ -132,7 +133,7 @@ ThemeData buildTheme() {
       ),
     ),
     cardTheme: const CardThemeData(
-      color: SpotifinColors.surface,
+      color: SpotifinColors.glassFill,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
@@ -169,7 +170,7 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: SpotifinColors.text,
-        backgroundColor: SpotifinColors.interactive,
+        backgroundColor: SpotifinColors.controlFill,
         minimumSize: const Size(48, 44),
         side: BorderSide.none,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -195,7 +196,7 @@ ThemeData buildTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: SpotifinColors.interactive,
+      fillColor: SpotifinColors.controlFill,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       labelStyle: const TextStyle(color: SpotifinColors.textMuted),
       hintStyle: const TextStyle(color: SpotifinColors.textMuted),
@@ -211,7 +212,7 @@ ThemeData buildTheme() {
       ),
     ),
     searchBarTheme: const SearchBarThemeData(
-      backgroundColor: WidgetStatePropertyAll(SpotifinColors.interactive),
+      backgroundColor: WidgetStatePropertyAll(SpotifinColors.controlFill),
       hintStyle: WidgetStatePropertyAll(
         TextStyle(color: SpotifinColors.textMuted),
       ),
@@ -222,7 +223,7 @@ ThemeData buildTheme() {
     tabBarTheme: TabBarThemeData(
       dividerColor: Colors.transparent,
       indicator: BoxDecoration(
-        color: SpotifinColors.interactive,
+        color: SpotifinColors.controlFill,
         borderRadius: BorderRadius.circular(SpotifinRadii.pill),
       ),
       indicatorSize: TabBarIndicatorSize.tab,

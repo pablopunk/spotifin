@@ -22,8 +22,8 @@ Spotifin looks and behaves like a native Apple app (Apple Music on iOS 26 and ma
 
 ### Surfaces (Apple dark system colors)
 - **Background** (`#000000`): Content background behind all glass
-- **Surface** (`#1C1C1E`): Inset grouped sections (settings)
-- **Interactive** (`#2C2C2E`): Inputs, secondary buttons, menus, tab indicator
+- **Control fill** (`#FFFFFF` at 12%): Inputs, secondary buttons and the tab indicator, tinted by the artwork behind them
+- **Raised** (`#2C2C2E`): Menus and snackbars, which stay opaque
 - **Hover** (`#3A3A3C`): Hover, pressed, and inactive tracks
 - **Glass fill** (`#FFFFFF` at 8%): Selected rows and cards drawn on glass
 - **Separator** (`#38383A`): Hairline dividers
@@ -82,7 +82,7 @@ Use the system font on iOS and macOS and **Manrope** elsewhere, with iOS text si
 
 ### Buttons
 - Primary: Aurora Cyan capsule with black label
-- Secondary: `#2C2C2E` capsule with white label, no outline
+- Secondary: white 12% capsule with white label, no outline
 - Text: Aurora Cyan label, like iOS bar buttons
 
 ### Navigation selection
@@ -90,11 +90,11 @@ Use the system font on iOS and macOS and **Manrope** elsewhere, with iOS text si
 - Tabs: cyan icon and label on the glass tab bar; segmented tabs use a `#2C2C2E` capsule indicator
 
 ### Search input
-- `#2C2C2E` capsule, no border at rest, Aurora Cyan focus ring
+- White 12% capsule, no border at rest, Aurora Cyan focus ring
 
 ### Cards and lists
 - Artwork cards are flat: no background at rest, white 8% fill on hover, 16px radius
-- Settings use inset grouped `#1C1C1E` sections with 26px radius and hairline separators
+- Settings use inset grouped white 8% sections with 26px radius and hairline separators
 
 ### Menus
 - `#2C2C2E` surface with 16px radius
