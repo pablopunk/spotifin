@@ -181,8 +181,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   alignment: Alignment.centerLeft,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
-                    child: GlassSurface(
-                      radius: SpotifinRadii.pill,
+                    child: GlassSurface.overContent(
                       child: SearchBar(
                         backgroundColor: const WidgetStatePropertyAll(
                           Colors.transparent,

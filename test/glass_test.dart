@@ -52,6 +52,14 @@ void main() {
     }
   });
 
+  test('glass over scrolling content is darker and blurrier', () {
+    final panel = SpotifinGlass.settings;
+    final overContent = SpotifinGlass.overContentSettings;
+
+    expect(overContent.blur, greaterThan(panel.blur));
+    expect(overContent.backerColor!.a, greaterThan(panel.backerColor!.a));
+  });
+
   test('every platform gets Apple behavior', () {
     expect(applePlatformFor(TargetPlatform.android), TargetPlatform.iOS);
     expect(applePlatformFor(TargetPlatform.iOS), TargetPlatform.iOS);

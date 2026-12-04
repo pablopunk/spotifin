@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
-import '../../app/theme.dart';
 import '../../storage/database.dart';
 import '../common/design_system.dart';
 import '../common/glass.dart';
@@ -121,7 +120,7 @@ class PinnedTabBar extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) => Padding(
     padding: _margin,
-    child: GlassSurface(radius: SpotifinRadii.pill, child: tabBar),
+    child: GlassSurface.overContent(child: tabBar),
   );
 
   @override
