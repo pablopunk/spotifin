@@ -244,10 +244,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final showAccessory = hasTrack || _remoteSessions.sessions.isNotEmpty;
     final accessory = hasTrack
         ? const PlayerBar()
-        : const GlassSurface(
-            radius: SpotifinRadii.glass,
-            child: RemoteNowPlayingBar(),
-          );
+        : const GlassSurface.bottomBar(child: RemoteNowPlayingBar());
     final plainBody = verticalBar == null
         ? content
         : VerticalBarContent(
@@ -264,8 +261,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
             settings: SpotifinGlass.settings,
             topEdgeFade: false,
             bottomBar: GlassTabBar.bottom(
-              settings: SpotifinGlass.settings,
-              indicatorSettings: SpotifinGlass.settings,
+              settings: SpotifinGlass.bottomBarSettings,
+              indicatorSettings: SpotifinGlass.bottomBarSettings,
               selectedIndex: selectedIndex,
               onTabSelected: widget.controller.selectDestination,
               selectedIconColor: SpotifinColors.accent,

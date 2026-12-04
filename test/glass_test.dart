@@ -35,16 +35,21 @@ void main() {
     expect(SpotifinGlass.theme.light.quality, GlassQuality.premium);
   });
 
-  test('glass edges catch light like iOS 27 glass', () {
-    final settings = SpotifinGlass.settings;
+  test('only bottom bars catch light on their edges', () {
+    final panel = SpotifinGlass.settings;
+    final bottomBar = SpotifinGlass.bottomBarSettings;
 
-    expect(settings.rimLight, greaterThan(1));
-    expect(settings.lightIntensity, greaterThan(.2));
-    expect(settings.fresnelStrength, greaterThan(.2));
-    expect(settings.refractiveIndex, 1.2);
-    expect(settings.chromaticAberration, 0);
-    expect(settings.glowIntensity, 0);
-    expect(settings.shadowElevation, 0);
+    expect(panel.rimLight, 0);
+    expect(panel.lightIntensity, lessThan(.1));
+    expect(panel.fresnelStrength, lessThan(.1));
+    expect(bottomBar.rimLight, greaterThan(1));
+    expect(bottomBar.lightIntensity, greaterThan(.2));
+    expect(bottomBar.refractiveIndex, 1.2);
+    for (final settings in [panel, bottomBar]) {
+      expect(settings.chromaticAberration, 0);
+      expect(settings.glowIntensity, 0);
+      expect(settings.shadowElevation, 0);
+    }
   });
 
   test('every platform gets Apple behavior', () {

@@ -103,7 +103,7 @@ class PlayerBarSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surface = GlassSurface(radius: SpotifinRadii.glass, child: child);
+    final surface = GlassSurface.bottomBar(child: child);
     return Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: (_) {},
@@ -213,7 +213,7 @@ class MobilePlayerBar extends StatelessWidget {
           ),
         );
         if (integrated) return content;
-        return GlassSurface(radius: SpotifinRadii.glass, child: content);
+        return GlassSurface.bottomBar(child: content);
       },
     );
   }

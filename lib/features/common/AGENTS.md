@@ -4,6 +4,6 @@
 * Put chrome on glass through `GlassSurface`, `showGlassSheet`, `GlassAlertDialog`, and `GlassSimpleDialog`; do not use `AlertDialog`, `SimpleDialog`, or `showModalBottomSheet` directly.
 * Pages in the shell are transparent over `AmbientArtworkBackdrop`; do not give page scaffolds an opaque background.
 * Keep content (artwork grids, track rows, settings rows) flat on the black background; glass is for navigation, playback, sheets, and dialogs only.
-* Glass edges use the iOS 27 rim light (`rimLight`, `fresnelStrength`, `lightIntensity`); keep them on so glass reads as glass.
+* Only bottom bars (player bar, tab bar, mini player) get reflective edges, via `GlassSurface.bottomBar` / `SpotifinGlass.bottomBarSettings`; every other glass keeps soft edges.
 * Keep glass surfaces on `GlassQuality.premium`; the `standard` renderer draws a hairline rim that `SpotifinGlass.settings` cannot subdue.
 * Reuse `SpotifinPlayButton` for play and pause; the global `iconButtonTheme` mutes `IconButton.filled` foregrounds.

@@ -21,21 +21,31 @@ abstract final class SpotifinGlass {
 
   static LiquidGlassSettings get settings => _settingsFor(effectiveTint);
 
+  static LiquidGlassSettings get bottomBarSettings =>
+      _reflectiveEdges(_settingsFor(effectiveTint));
+
+  static LiquidGlassSettings _reflectiveEdges(LiquidGlassSettings base) =>
+      base.copyWith(
+        lightIntensity: .35,
+        fresnelStrength: .35,
+        refractiveIndex: 1.2,
+        lensModel: GlassLensModel.paraxial,
+        saturation: 1.4,
+        rimLight: 1.15,
+        rimShade: 1,
+        rimShadeEnds: 0,
+        edgeAbsorption: .035,
+      );
+
   static LiquidGlassSettings _settingsFor(double alpha) {
     final fallbackRenderer = usesFallbackRenderer;
     return LiquidGlassSettings(
       blur: 8,
       thickness: 28,
       chromaticAberration: 0,
-      lightIntensity: .35,
-      fresnelStrength: .35,
-      refractiveIndex: 1.2,
-      lensModel: GlassLensModel.paraxial,
-      saturation: 1.4,
-      rimLight: 1.15,
-      rimShade: 1,
-      rimShadeEnds: 0,
-      edgeAbsorption: .035,
+      lightIntensity: .08,
+      fresnelStrength: .08,
+      refractiveIndex: 1.05,
       glowIntensity: 0,
       shadowElevation: 0,
       glassColor: SpotifinColors.surface.withValues(
@@ -62,14 +72,21 @@ class GlassSurface extends StatelessWidget {
   const GlassSurface({
     required this.child,
     this.radius = SpotifinRadii.glass,
+    this.reflectiveEdges = false,
     super.key,
   });
 
   const GlassSurface.circle({required this.child, super.key})
-    : radius = double.infinity;
+    : radius = double.infinity,
+      reflectiveEdges = false;
+
+  const GlassSurface.bottomBar({required this.child, super.key})
+    : radius = SpotifinRadii.glass,
+      reflectiveEdges = true;
 
   final Widget child;
   final double radius;
+  final bool reflectiveEdges;
 
   bool get _circle => radius == double.infinity;
 
@@ -78,7 +95,9 @@ class GlassSurface extends StatelessWidget {
     final glass = GlassContainer(
       useOwnLayer: true,
       quality: GlassQuality.premium,
-      settings: SpotifinGlass.settings,
+      settings: reflectiveEdges
+          ? SpotifinGlass.bottomBarSettings
+          : SpotifinGlass.settings,
       shape: _circle
           ? const LiquidOval()
           : LiquidRoundedSuperellipse(borderRadius: radius),
