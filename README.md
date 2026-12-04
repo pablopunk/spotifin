@@ -29,6 +29,8 @@ Spotifin is a free, open-source, Spotify-style music player that connects to you
 | 🪟 Windows | [x64 zip from Releases](https://github.com/pablopunk/spotifin/releases) |
 | 🐧 Linux | [AppImage (x64 + arm64) from Releases](https://github.com/pablopunk/spotifin/releases) |
 
+<p align="center"><img src="assets/screenshots/demo.gif" width="600" alt="Spotifin demo" /></p>
+
 | Web app  | Web app (responsive) |
 | -------- | -------- |
 | ![Web screenshot](assets/screenshots/web%20full.png) | ![Web small](assets/screenshots/web%20small.png)
