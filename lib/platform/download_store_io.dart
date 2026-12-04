@@ -227,13 +227,30 @@ class DownloadStore {
   }
 
   Future<Uri?> resolve(String storedUri) async {
-    final uri = Uri.parse(storedUri);
-    return await File.fromUri(uri).exists() ? uri : null;
+    final file = await _currentFileFor(storedUri);
+    return await file.exists() ? file.uri : null;
   }
 
   Future<void> remove(String storedUri) async {
-    final file = File.fromUri(Uri.parse(storedUri));
+    final file = await _currentFileFor(storedUri);
     if (await file.exists()) await file.delete();
+  }
+
+  /// iOS moves the app container on every reinstall or update, so a stored
+  /// absolute path goes stale while the file still exists under the new
+  /// Documents directory.
+  Future<File> _currentFileFor(String storedUri) async {
+    final stored = File.fromUri(Uri.parse(storedUri));
+    final tail = _downloadsRelativePath(stored.uri.pathSegments);
+    if (tail == null) return stored;
+    final root = await getApplicationDocumentsDirectory();
+    return File('${root.path}/$tail');
+  }
+
+  String? _downloadsRelativePath(List<String> segments) {
+    final index = segments.lastIndexOf('downloads');
+    if (index < 0 || index != segments.length - 3) return null;
+    return segments.sublist(index).join('/');
   }
 
   Future<void> cancel(String accountId, String trackId) async {
