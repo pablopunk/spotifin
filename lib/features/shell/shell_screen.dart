@@ -251,56 +251,61 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
             content: content,
             playerBar: showAccessory ? accessory : null,
           );
-    return DuoSplitScope(
-      builder: (context, halfFolded) {
-        final duoSplit = halfFolded && hasTrack;
-        return DismissSheetsOnSplit(
-          split: duoSplit,
-          child: GlassScaffold(
-            backgroundColor: SpotifinColors.background,
-            settings: SpotifinGlass.settings,
-            topEdgeFade: false,
-            bottomBar: GlassTabBar.bottom(
-              settings: SpotifinGlass.bottomBarSettings,
-              indicatorSettings: SpotifinGlass.bottomBarSettings,
-              selectedIndex: selectedIndex,
-              onTabSelected: widget.controller.selectDestination,
-              selectedIconColor: SpotifinColors.accent,
-              unselectedIconColor: SpotifinColors.text,
-              selectedLabelColor: SpotifinColors.accent,
-              unselectedLabelColor: SpotifinColors.text,
-              interactionGlowColor: SpotifinColors.accent,
-              bottomAccessorySpacing: 0,
-              bottomAccessory: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: accessory,
+    return Stack(
+      children: [
+        const Positioned.fill(child: AmbientArtworkBackdrop()),
+        DuoSplitScope(
+          builder: (context, halfFolded) {
+            final duoSplit = halfFolded && hasTrack;
+            return DismissSheetsOnSplit(
+              split: duoSplit,
+              child: GlassScaffold(
+                backgroundColor: Colors.transparent,
+                settings: SpotifinGlass.settings,
+                topEdgeFade: false,
+                bottomBar: GlassTabBar.bottom(
+                  settings: SpotifinGlass.bottomBarSettings,
+                  indicatorSettings: SpotifinGlass.bottomBarSettings,
+                  selectedIndex: selectedIndex,
+                  onTabSelected: widget.controller.selectDestination,
+                  selectedIconColor: SpotifinColors.accent,
+                  unselectedIconColor: SpotifinColors.text,
+                  selectedLabelColor: SpotifinColors.accent,
+                  unselectedLabelColor: SpotifinColors.text,
+                  interactionGlowColor: SpotifinColors.accent,
+                  bottomAccessorySpacing: 0,
+                  bottomAccessory: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: accessory,
+                  ),
+                  bottomAccessoryEnabled: showAccessory && !duoSplit,
+                  bottomAccessoryHeight: 74,
+                  verticalPadding: 12,
+                  tabs: _destinations
+                      .map(
+                        (item) => GlassTab(
+                          icon: Icon(item.icon),
+                          activeIcon: Icon(item.selectedIcon),
+                          label: item.label,
+                        ),
+                      )
+                      .toList(),
+                ),
+                body: duoSplit
+                    ? DuoSplitBody(
+                        panelOpen: !playerPanels.withoutPlayer.isEmpty,
+                        browsingBuilder: (_, inset) => SpotifinChromeInsets(
+                          bottom: inset,
+                          child: _buildDestinationStack(selectedIndex),
+                        ),
+                        fallbackBuilder: (_) => plainBody,
+                      )
+                    : plainBody,
               ),
-              bottomAccessoryEnabled: showAccessory && !duoSplit,
-              bottomAccessoryHeight: 74,
-              verticalPadding: 12,
-              tabs: _destinations
-                  .map(
-                    (item) => GlassTab(
-                      icon: Icon(item.icon),
-                      activeIcon: Icon(item.selectedIcon),
-                      label: item.label,
-                    ),
-                  )
-                  .toList(),
-            ),
-            body: duoSplit
-                ? DuoSplitBody(
-                    panelOpen: !playerPanels.withoutPlayer.isEmpty,
-                    browsingBuilder: (_, inset) => SpotifinChromeInsets(
-                      bottom: inset,
-                      child: _buildDestinationStack(selectedIndex),
-                    ),
-                    fallbackBuilder: (_) => plainBody,
-                  )
-                : plainBody,
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ],
     );
   }
 

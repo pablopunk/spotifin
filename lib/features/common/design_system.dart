@@ -104,6 +104,8 @@ class SpotifinTabBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => TabBar(
     isScrollable: true,
     tabAlignment: TabAlignment.start,
+    padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.xxs),
+    indicatorPadding: const EdgeInsets.symmetric(vertical: 6),
     onTap: onTap,
     tabs: labels.map(_tab).toList(),
   );

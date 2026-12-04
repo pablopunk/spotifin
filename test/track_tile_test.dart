@@ -506,8 +506,8 @@ void main() {
     expect(find.byType(MobileTrackQueueActions), findsOneWidget);
     await tester.longPress(find.text('Song'));
     await tester.pumpAndSettle();
-    expect(find.text('Play next'), findsNWidgets(2));
-    expect(find.text('Add to queue'), findsNWidgets(2));
+    expect(find.text('Play next'), findsOneWidget);
+    expect(find.text('Add to queue'), findsOneWidget);
     await tester.tap(find.text('Play next').last);
     await tester.pumpAndSettle();
     expect(active.actions, ['addNextToQueue']);

@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../platform/airplay_control.dart';
 import '../../storage/database.dart';
+import '../common/glass.dart';
 import '../common/artwork.dart';
 import '../common/design_system.dart';
 import '../common/track_tile.dart';
@@ -27,10 +28,10 @@ class PlayerCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(activePlaybackProvider);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(SpotifinRadii.card),
+    return GlassSurface(
+      radius: SpotifinRadii.glass,
       child: Material(
-        color: SpotifinColors.surface,
+        type: MaterialType.transparency,
         child: ListenableBuilder(
           listenable: active,
           builder: (context, _) {

@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../storage/database.dart';
 import '../common/design_system.dart';
+import '../common/glass.dart';
 import '../common/track_tile.dart';
 import '../coverflow/coverflow_controller.dart';
 import '../coverflow/coverflow_model.dart';
@@ -102,18 +103,26 @@ class PinnedTabBar extends SliverPersistentHeaderDelegate {
 
   final SpotifinTabBar tabBar;
 
-  @override
-  double get minExtent => tabBar.preferredSize.height;
+  static const _margin = EdgeInsets.symmetric(
+    horizontal: SpotifinSpacing.md,
+    vertical: SpotifinSpacing.xs,
+  );
 
   @override
-  double get maxExtent => tabBar.preferredSize.height;
+  double get minExtent => tabBar.preferredSize.height + _margin.vertical;
+
+  @override
+  double get maxExtent => minExtent;
 
   @override
   Widget build(
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) => ColoredBox(color: SpotifinColors.background, child: tabBar);
+  ) => Padding(
+    padding: _margin,
+    child: GlassSurface(radius: SpotifinRadii.pill, child: tabBar),
+  );
 
   @override
   bool shouldRebuild(PinnedTabBar oldDelegate) =>
