@@ -35,13 +35,14 @@ void main() {
     expect(SpotifinGlass.theme.light.quality, GlassQuality.premium);
   });
 
-  test('glass edge optics stay subdued', () {
+  test('glass edges catch light like iOS 27 glass', () {
     final settings = SpotifinGlass.settings;
 
+    expect(settings.rimLight, greaterThan(1));
+    expect(settings.lightIntensity, greaterThan(.2));
+    expect(settings.fresnelStrength, greaterThan(.2));
+    expect(settings.refractiveIndex, 1.2);
     expect(settings.chromaticAberration, 0);
-    expect(settings.lightIntensity, lessThan(.1));
-    expect(settings.fresnelStrength, lessThan(.1));
-    expect(settings.refractiveIndex, 1.05);
     expect(settings.glowIntensity, 0);
     expect(settings.shadowElevation, 0);
   });
