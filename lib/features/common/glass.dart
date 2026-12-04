@@ -29,12 +29,12 @@ abstract final class SpotifinGlass {
       refractiveIndex: 1.05,
       glowIntensity: 0,
       shadowElevation: 0,
-      glassColor: SpotifinColors.voidBlack.withValues(
+      glassColor: SpotifinColors.surface.withValues(
         alpha: fallbackRenderer ? alpha : 0,
       ),
       backerColor: fallbackRenderer
           ? null
-          : SpotifinColors.voidBlack.withValues(alpha: alpha),
+          : SpotifinColors.surface.withValues(alpha: alpha),
     );
   }
 

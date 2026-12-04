@@ -75,8 +75,8 @@ ThemeData buildTheme() {
   const textTheme = TextTheme(
     headlineLarge: TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
     headlineMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
-    headlineSmall: TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
-    titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+    headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+    titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
     titleMedium: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
     titleSmall: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
     bodyLarge: TextStyle(fontSize: 17, fontWeight: FontWeight.w400),

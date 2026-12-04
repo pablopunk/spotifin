@@ -27,7 +27,7 @@ Spotifin looks and behaves like a native Apple app (Apple Music on iOS 26 and ma
 - **Hover** (`#3A3A3C`): Hover, pressed, and inactive tracks
 - **Glass fill** (`#FFFFFF` at 8%): Selected rows and cards drawn on glass
 - **Separator** (`#38383A`): Hairline dividers
-- **Glass**: `GlassSurface` with black tint (32% on shader renderers, 80% on web and desktop fallbacks)
+- **Glass**: `GlassSurface` with `#1C1C1E` tint (32% on shader renderers, 80% on web and desktop fallbacks)
 
 ### Text
 - **Primary** (`#FFFFFF`): Titles and important content
@@ -58,7 +58,8 @@ Use the system font on iOS and macOS and **Manrope** elsewhere, with iOS text si
 | Role | Size | Weight | Notes |
 |------|------|--------|-------|
 | Large page title | 34px | 700 | `headlineLarge` |
-| Section title | 22px | 700 | `titleLarge` |
+| Section title | 22px | 700 | `headlineSmall` |
+| Card heading | 20px | 700 | `titleLarge` |
 | Navigation bar title | 17px | 600 | Centered |
 | Body | 17px / 15px | 400 | `bodyLarge` / `bodyMedium` |
 | Row title | 16px | 500 | List tiles |
