@@ -339,6 +339,28 @@ void main() {
     },
   );
 
+  test(
+    'resolves a download saved under an old iOS app container path',
+    () async {
+      final harness = await _DownloadHarness.create(trickleModes: [false]);
+      addTearDown(harness.close);
+      final current = File(
+        '${harness.root.path}/downloads/$_accountId/$_trackId.mp3',
+      );
+      await current.create(recursive: true);
+      const stale =
+          'file:///var/mobile/Containers/Data/Application/OLD-UUID/Documents/'
+          'downloads/$_accountId/$_trackId.mp3';
+
+      final resolved = await harness.store.resolve(stale);
+      expect(resolved, current.uri);
+
+      await harness.store.remove(stale);
+      expect(await current.exists(), isFalse);
+      expect(await harness.store.resolve(stale), isNull);
+    },
+  );
+
   test('disposing the store aborts active transfers', () async {
     final harness = await _DownloadHarness.create(trickleModes: [true]);
     addTearDown(harness.close);
