@@ -33,11 +33,11 @@ Spotifin is a free, open-source, Spotify-style music player that connects to you
 
 | iPhone Duo (open) | iPhone Duo (half folded) |
 | -------- | -------- |
-| ![iPhone Duo open](assets/screenshots/duo-open.jpg) | ![iPhone Duo half folded, player on the right](assets/screenshots/duo-split.jpg) |
+| ![iPhone Duo open](assets/screenshots/duo-open.png) | ![iPhone Duo half folded, player on the right](assets/screenshots/duo-split.png) |
 
 | iPhone Duo (closed) | ✨ COVERFLOW IS NOT DEAD BABY! ✨ |
 | -------- | -------- |
-| ![iPhone Duo closed](assets/screenshots/duo-closed.jpg) | ![Coverflow on a sideways phone](assets/screenshots/duo-coverflow.jpg) |
+| ![iPhone Duo closed](assets/screenshots/duo-closed.png) | ![Coverflow on a sideways phone](assets/screenshots/duo-coverflow.png) |
 
 
 | Remote play! |
