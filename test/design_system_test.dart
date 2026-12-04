@@ -11,11 +11,11 @@ void main() {
     expect(theme.scaffoldBackgroundColor, SpotifinColors.background);
     expect(theme.colorScheme.primary, SpotifinColors.accent);
     expect(theme.focusColor, SpotifinColors.accent.withValues(alpha: .4));
-    expect(theme.textTheme.headlineSmall?.fontSize, 24);
-    expect(theme.textTheme.headlineSmall?.fontWeight, FontWeight.w700);
+    expect(theme.textTheme.headlineLarge?.fontSize, 34);
+    expect(theme.textTheme.headlineLarge?.fontWeight, FontWeight.w700);
     expect(theme.textTheme.bodySmall?.color, SpotifinColors.textMuted);
     expect(theme.textTheme.bodyMedium?.fontFamily, 'Manrope');
-    expect(theme.sliderTheme.overlayColor, const Color(0x3339F4D1));
+    expect(theme.sliderTheme.overlayColor, Colors.transparent);
   });
 
   test('only a wide one-sided inset counts as a vertical bar strip', () {
@@ -155,7 +155,7 @@ void main() {
     );
     expect(
       (container.decoration! as BoxDecoration).color,
-      SpotifinColors.hover,
+      SpotifinColors.glassFill,
     );
 
     await tester.tap(find.byType(SpotifinPlayButton));

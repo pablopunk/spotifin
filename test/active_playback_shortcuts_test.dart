@@ -167,7 +167,7 @@ void main() {
     await tester.pump();
 
     // Focus a shell destination so hardware keys reach the app actions.
-    final destinations = find.byType(NavigationDestination);
+    final destinations = find.text('Home');
     expect(destinations, findsWidgets);
     await tester.tap(destinations.first);
     await tester.pump();

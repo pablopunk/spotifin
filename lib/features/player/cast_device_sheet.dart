@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../services/cast/cast_controller.dart';
 import '../../services/cast/cast_sender.dart';
 import '../common/design_system.dart';
+import '../common/glass_overlays.dart';
 import 'scrub_slider.dart';
 
 Future<void> showCastDevices(
@@ -12,11 +13,8 @@ Future<void> showCastDevices(
 ) async {
   await controller.initialize();
   if (!context.mounted) return;
-  await showModalBottomSheet<void>(
+  await showGlassSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    constraints: const BoxConstraints(maxWidth: 640),
     builder: (_) => _CastDevicesSheet(controller: controller),
   );
   await controller.handleAppForeground();
@@ -91,7 +89,7 @@ class _CastDevicesSheet extends StatelessWidget {
                     const SizedBox(height: SpotifinSpacing.md),
                   _DeviceList(controller: controller),
                   const SizedBox(height: SpotifinSpacing.sm),
-                  SwitchListTile(
+                  SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Use unstable receiver'),
                     subtitle: const Text(

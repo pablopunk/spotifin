@@ -35,8 +35,8 @@ class SpotifinSidebar extends StatelessWidget {
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: Colors.black,
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
     child: SizedBox(
       width: extended ? 220 : 80,
       child: Column(
@@ -77,7 +77,7 @@ class _SidebarLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(28, 24, 16, 32),
+    padding: const EdgeInsets.fromLTRB(22, 20, 16, 24),
     child: Row(
       children: [
         const SpotifinLogo(size: 34),
@@ -106,13 +106,14 @@ class _SidebarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foreground = selected
-        ? SpotifinColors.voidBlack
+        ? SpotifinColors.text
         : SpotifinColors.textMuted;
+    final iconColor = selected ? SpotifinColors.accent : foreground;
     final button = Semantics(
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? SpotifinColors.accent : Colors.transparent,
+        color: selected ? SpotifinColors.glassFill : Colors.transparent,
         borderRadius: BorderRadius.circular(SpotifinRadii.pill),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -127,8 +128,8 @@ class _SidebarButton extends StatelessWidget {
                 if (extended) const SizedBox(width: SpotifinSpacing.md),
                 Icon(
                   selected ? destination.selectedIcon : destination.icon,
-                  size: 24,
-                  color: foreground,
+                  size: 22,
+                  color: iconColor,
                 ),
                 if (extended) ...[
                   const SizedBox(width: SpotifinSpacing.sm),
@@ -136,7 +137,7 @@ class _SidebarButton extends StatelessWidget {
                     destination.label,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: foreground,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     ),
                   ),
                 ],

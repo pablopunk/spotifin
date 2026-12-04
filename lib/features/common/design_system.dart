@@ -77,7 +77,7 @@ class SpotifinPageTitle extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+          child: Text(title, style: Theme.of(context).textTheme.headlineLarge),
         ),
         ?action,
       ],
@@ -104,6 +104,8 @@ class SpotifinTabBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => TabBar(
     isScrollable: true,
     tabAlignment: TabAlignment.start,
+    padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.xxs),
+    indicatorPadding: const EdgeInsets.symmetric(vertical: 6),
     onTap: onTap,
     tabs: labels.map(_tab).toList(),
   );
@@ -177,17 +179,11 @@ class SpotifinSurface extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      borderRadius: BorderRadius.all(Radius.circular(SpotifinRadii.card)),
-      boxShadow: [SpotifinShadows.elevated],
-    ),
-    child: Material(
-      color: SpotifinColors.surface,
-      borderRadius: const BorderRadius.all(Radius.circular(SpotifinRadii.card)),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(padding: padding, child: child),
-    ),
+  Widget build(BuildContext context) => Material(
+    color: SpotifinColors.glassFill,
+    borderRadius: const BorderRadius.all(Radius.circular(SpotifinRadii.glass)),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(padding: padding, child: child),
   );
 }
 
@@ -220,9 +216,9 @@ class SpotifinSettingsGroup extends StatelessWidget {
             SpotifinSpacing.xs,
           ),
           child: Text(
-            title.toUpperCase(),
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: SpotifinColors.textMuted, letterSpacing: 1.4),
+            title,
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(color: SpotifinColors.textMuted),
           ),
         ),
         SpotifinSurface(
@@ -318,15 +314,15 @@ class _SpotifinCollectionCardState extends State<SpotifinCollectionCard> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
         decoration: BoxDecoration(
-          color: _hovered ? SpotifinColors.hover : SpotifinColors.surface,
-          borderRadius: BorderRadius.circular(SpotifinRadii.card),
+          color: _hovered ? SpotifinColors.glassFill : Colors.transparent,
+          borderRadius: BorderRadius.circular(SpotifinRadii.panel),
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(SpotifinRadii.card),
+          borderRadius: BorderRadius.circular(SpotifinRadii.panel),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            borderRadius: BorderRadius.circular(SpotifinRadii.card),
+            borderRadius: BorderRadius.circular(SpotifinRadii.panel),
             onTap: widget.onTap,
             child: Padding(
               padding: const EdgeInsets.all(SpotifinSpacing.sm),

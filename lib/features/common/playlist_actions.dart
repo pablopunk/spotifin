@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../storage/database.dart';
+import 'glass_overlays.dart';
 
 Future<void> renamePlaylist(
   BuildContext context,
@@ -27,7 +28,7 @@ Future<void> removePlaylist(
 ) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: const Text('Remove playlist?'),
       content: Text('"${playlist.name}" will be deleted from Jellyfin.'),
       actions: [
@@ -60,7 +61,7 @@ Future<String?> requestPlaylistName(
   var value = initialValue;
   final result = await showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: Text(title),
       content: TextFormField(
         initialValue: initialValue,

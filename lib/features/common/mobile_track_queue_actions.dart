@@ -66,30 +66,36 @@ class _MobileTrackQueueActionsState
     return ClipRect(
       child: Stack(
         children: [
-          Positioned.fill(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _action(
-                    icon: Icons.queue_play_next_rounded,
-                    label: 'Play next',
-                    onTap: () => _guardedQueueAction(
-                      (owner) => owner.addNextToQueue([widget.track]),
+          if (_offset > 0)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: _offset,
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                maxWidth: _openWidth,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _action(
+                      icon: Icons.queue_play_next_rounded,
+                      label: 'Play next',
+                      onTap: () => _guardedQueueAction(
+                        (owner) => owner.addNextToQueue([widget.track]),
+                      ),
                     ),
-                  ),
-                  _action(
-                    icon: Icons.playlist_add_rounded,
-                    label: 'Add to queue',
-                    onTap: () => _guardedQueueAction(
-                      (owner) => owner.addToQueue(widget.track),
+                    _action(
+                      icon: Icons.playlist_add_rounded,
+                      label: 'Add to queue',
+                      onTap: () => _guardedQueueAction(
+                        (owner) => owner.addToQueue(widget.track),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
           GestureDetector(
             onHorizontalDragStart: (_) {
               setState(() => _dragging = true);
@@ -113,10 +119,7 @@ class _MobileTrackQueueActionsState
                   ? Duration.zero
                   : const Duration(milliseconds: 180),
               transform: Matrix4.translationValues(_offset, 0, 0),
-              child: ColoredBox(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: widget.child,
-              ),
+              child: widget.child,
             ),
           ),
         ],

@@ -2,16 +2,14 @@
 
 ## 1. Brand Direction
 
-Spotifin is a dark, immersive music player with an identity drawn from light moving across a mirrored disco ball. The interface stays quiet and near-black so album artwork remains prominent, while solid Aurora Cyan marks actions and active states.
-
-The visual character is nocturnal, luminous, compact, and tactile. Reserve the multicolor gradient for the logo and use solid colors throughout the interface.
+Spotifin looks and behaves like a native Apple app (Apple Music on iOS 26 and macOS Tahoe) on every platform, including Android, web, Windows, and Linux. Content sits flat on pure black; navigation, playback, sheets, and dialogs float above it as liquid glass. Solid Aurora Cyan marks actions and active states, and the multicolor gradient stays on the logo.
 
 **Key characteristics:**
-- Near-black layered surfaces (`#0B0D12` to `#242731`)
-- Aurora Cyan for controls, focus, progress, and active states
-- Manrope typography with a compact bold/regular hierarchy
-- Pill buttons and circular playback controls
-- Dense layouts optimized for scanning music collections
+- Pure black content background with Apple system grays for grouped surfaces
+- Liquid glass for every piece of chrome, with no opt-out and no non-glass fallback
+- Floating glass tab bar with the mini player as its accessory on phones; floating glass sidebar and player bar on wide screens
+- iOS behavior everywhere: Cupertino page transitions, swipe back, bouncing scroll, and Cupertino switches
+- System font (SF Pro) on Apple devices, Manrope elsewhere
 - Album artwork remains the main source of content color
 
 ## 2. Color Palette
@@ -22,25 +20,23 @@ The visual character is nocturnal, luminous, compact, and tactile. Reserve the m
 - **Pulse Violet** (`#9B68FF`): Logo gradient end
 - **Aurora gradient**: `linear-gradient(90deg, #39F4D1 0%, #33BFFF 52%, #9B68FF 100%)`
 
-### Surfaces
-- **Void** (`#0B0D12`): Deepest application background
-- **Background** (`#111319`): Main content background
-- **Surface** (`#181B22`): Sidebar, cards, and panels
-- **Interactive** (`#20232C`): Inputs and controls
-- **Raised** (`#292D38`): Menus and elevated cards
-- **Hover** (`#303541`): Hover and pressed surfaces
-- **Border** (`#454B59`): Quiet separators
-- **Strong border** (`#71798A`): Focused outlines
+### Surfaces (Apple dark system colors)
+- **Background** (`#000000`): Content background behind all glass
+- **Control fill** (`#FFFFFF` at 12%): Inputs, secondary buttons and the tab indicator, tinted by the artwork behind them
+- **Raised** (`#2C2C2E`): Menus and snackbars, which stay opaque
+- **Hover** (`#3A3A3C`): Hover, pressed, and inactive tracks
+- **Glass fill** (`#FFFFFF` at 8%): Selected rows and cards drawn on glass
+- **Separator** (`#38383A`): Hairline dividers
+- **Glass**: `GlassSurface` with `#1C1C1E` tint (32% on shader renderers; 50% plus a 30px backdrop blur on web and desktop fallbacks)
 
 ### Text
 - **Primary** (`#FFFFFF`): Titles and important content
-- **Secondary** (`#B8BECA`): Metadata and inactive navigation
-- **Disabled** (`#737A89`): Unavailable controls
+- **Secondary** (`#98989F`): Metadata and inactive navigation
 
 ### Semantic
-- **Negative** (`#F3727F`): Errors and destructive actions
-- **Warning** (`#FFA42B`): Warnings
-- **Information** (`#539DF5`): Neutral notices
+- **Negative** (`#FF453A`): Errors and destructive actions
+- **Warning** (`#FF9F0A`): Warnings
+- **Information** (`#0A84FF`): Neutral notices
 
 ## 3. Gradient Rules
 
@@ -57,101 +53,74 @@ Use Aurora Cyan for all primary actions and active states. Controls placed over 
 
 ## 4. Typography
 
-Use **Manrope** for all interface and title text with platform sans-serif fallbacks.
+Use the system font on iOS and macOS and **Manrope** elsewhere, with iOS text sizes.
 
 | Role | Size | Weight | Notes |
 |------|------|--------|-------|
-| Page or section title | 24px | 700 | Highest page-level emphasis |
-| Feature heading | 18px | 700 | Card and panel headings |
-| Body strong | 16px | 700 | Important content |
-| Body | 16px | 400 | Standard copy |
-| Navigation | 14px | 400/700 | Bold only when active |
-| Button | 14px | 700 | Compact, direct labels |
-| Metadata | 12px–14px | 400 | Secondary color |
-| Badge | 10px–12px | 600–700 | Short labels only |
-
-Keep line heights compact. Create hierarchy with weight and contrast before increasing size.
+| Large page title | 34px | 700 | `headlineLarge` |
+| Section title | 22px | 700 | `headlineSmall` |
+| Card heading | 20px | 700 | `titleLarge` |
+| Navigation bar title | 17px | 600 | Centered |
+| Body | 17px / 15px | 400 | `bodyLarge` / `bodyMedium` |
+| Row title | 16px | 500 | List tiles |
+| Metadata | 13px | 400 | Secondary color |
+| Button | 15px | 600 | Compact, direct labels |
 
 ## 5. Components
 
+### Ambient artwork
+- The current track's artwork, blurred (sigma 100) at 55% opacity, saturated 1.15x and dimmed by a black scrim, sits behind the whole window and behind every page (`AmbientArtworkBackdrop`), so glass picks up the artwork's colors
+- With nothing playing the background is plain black
+
+### Glass chrome
+- Phones: `GlassTabBar.bottom` with the mini player (`PlayerBar`) as the accessory
+- Wide screens: sidebar, player side panel, and player bar each float in a `GlassSurface`, inset 8px
+- Sheets use `showGlassSheet` (inset 8px, 32px radius); dialogs use `GlassAlertDialog` / `GlassSimpleDialog`
+
 ### Primary playback control
-- Solid Aurora Cyan background
-- Near-black icon
-- Circular shape
-- 48px standard size, 64px featured size
-- Subtle dark shadow for separation
+- Solid Aurora Cyan circle with a black icon; 48px standard, 64px featured
 
-### Primary action
-- Solid Aurora Cyan background
-- Near-black text or icon
-- Full pill shape
-- Use only for the main action in a region
+### Buttons
+- Primary: Aurora Cyan capsule with black label
+- Secondary: white 12% capsule with white label, no outline
+- Text: Aurora Cyan label, like iOS bar buttons
 
-### Secondary action
-- `#20232C` background or transparent
-- White text
-- Strong-border outline when needed
-- Full pill shape
-
-### Selected navigation
-- Solid Aurora Cyan background
-- Near-black icon and label
-- Full pill shape
-- Inactive items use transparent backgrounds and secondary text
+### Navigation selection
+- Sidebar: white 8% fill, cyan icon, white semibold label
+- Tabs: cyan icon and label on the glass tab bar; segmented tabs use a `#2C2C2E` capsule indicator
 
 ### Search input
-- `#20232C` background
-- White input text and secondary placeholder
-- Full pill shape
-- Quiet border at rest and Aurora Cyan focus ring
+- White 12% capsule, no border at rest, Aurora Cyan focus ring
 
-### Cards
-- `#181B22` or `#20232C` background
-- 8px radius
-- No visible border by default
-- Raise to `#292D38` with a dark shadow on hover
+### Cards and lists
+- Artwork cards are flat: no background at rest, white 8% fill on hover, 16px radius
+- Settings use inset grouped white 8% sections with 26px radius and hairline separators
 
-### Dialogs and menus
-- `#292D38` surface
-- 12px radius
-- Heavy dark shadow
-- Keep the content compact and left aligned
+### Menus
+- `#2C2C2E` surface with 16px radius
 
 ## 6. Layout
 
 ### Spacing
 Use an 8px base rhythm with practical steps of 4, 8, 12, 16, 20, 24, and 32px.
 
-### Density
-- Prefer content density over decorative whitespace
-- Keep track rows easy to scan
-- Use dark negative space to separate sections
-- Keep the playback bar visible in detail views
-
 ### Radius
-- 4px: Small artwork and compact elements
-- 8px: Cards
-- 12px: Panels and dialogs
-- 999px: Pills
-- Circle: Playback and icon-only controls
+- 6px: Small artwork
+- 10px: Artwork tiles and list rows
+- 16px: Panels, menus, and cards
+- 26px: Glass chrome, dialogs, and grouped sections
+- 32px: Sheets
+- Capsule: Buttons, inputs, and tab indicators
 
 ## 7. Depth
 
-| Level | Treatment | Use |
-|------|-----------|-----|
-| Base | `#111319` | Main background |
-| Surface | `#181B22` | Sidebar and cards |
-| Interactive | `#20232C` | Inputs and controls |
-| Raised | `#292D38` plus dark shadow | Menus and hover cards |
-| Dialog | `rgba(0,0,0,0.55) 0 8px 24px` | Dialogs and overlays |
-
-Shadows must be strong enough to remain visible on dark surfaces, but gradient glow must not replace functional focus indicators.
+Depth comes from glass, not shadows. Content is flat black; chrome floats on glass above it; sheets and dialogs float on glass above a dimmed barrier.
 
 ## 8. Responsive Behavior
 
 | Range | Behavior |
 |------|----------|
-| Under 576px | Mobile navigation and bottom sheets |
+| Under 576px | Glass tab bar with mini player accessory and glass sheets |
 | 576–895px | Adaptive grids and compact controls |
 | 896–1149px | Collapsed desktop sidebar |
 | 1150–1399px | Extended sidebar |
@@ -162,7 +131,7 @@ Keep search available at every size, preserve playback access, and reduce column
 ## 9. Do and Do Not
 
 ### Do
-- Keep the application shell dark and visually quiet
+- Keep the content flat and black, and put every piece of chrome on glass
 - Keep the aurora gradient exclusive to the logo
 - Use Aurora Cyan for CTAs, active controls, focus, and progress
 - Preserve strong contrast and visible keyboard focus
@@ -184,4 +153,4 @@ const auroraGradient = LinearGradient(
 );
 ```
 
-Start each design with the dark surface hierarchy, add album artwork, use Aurora Cyan for interactive emphasis, and keep the aurora gradient exclusive to the logo.
+Start each design from how Apple Music does it, put chrome on glass, add album artwork, use Aurora Cyan for interactive emphasis, and keep the aurora gradient exclusive to the logo.

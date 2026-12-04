@@ -29,19 +29,17 @@ Spotifin is a free, open-source, Spotify-style music player that connects to you
 | 🪟 Windows | [x64 zip from Releases](https://github.com/pablopunk/spotifin/releases) |
 | 🐧 Linux | [AppImage (x64 + arm64) from Releases](https://github.com/pablopunk/spotifin/releases) |
 
-| Web app  | Web app (responsive) |
+| Artwork-driven UI |
+| -------- |
+| <img src="assets/screenshots/demo.gif" width="2000" alt="Spotifin demo" /> |
+
+| iPhone Duo (open) | iPhone Duo (half folded) |
 | -------- | -------- |
-| ![Web screenshot](assets/screenshots/web%20full.png) | ![Web small](assets/screenshots/web%20small.png)
+| ![iPhone Duo open](assets/screenshots/duo-open.png) | ![iPhone Duo half folded, player on the right](assets/screenshots/duo-split.png) |
 
-
-| iOS App (player)  | iOS App (library) |
+| iPhone Duo (closed) | ✨ COVERFLOW IS NOT DEAD BABY! ✨ |
 | -------- | -------- |
-| ![ios app player](assets/screenshots/ios1.jpg) | ![ios app library](assets/screenshots/ios2.jpg) |
-
-
-| iPhone Duo (folded) | iPhone Duo (landscape) | iPhone Duo (closed) |
-| -------- | -------- | -------- |
-| ![iPhone Duo folded](assets/screenshots/duo-folded.png) | ![iPhone Duo landscape](assets/screenshots/duo-landscape.png) | ![iPhone Duo closed](assets/screenshots/duo-closed.png) |
+| ![iPhone Duo closed](assets/screenshots/duo-closed.png) | ![Coverflow on a sideways phone](assets/screenshots/duo-coverflow.png) |
 
 
 | Remote play! |
@@ -49,10 +47,6 @@ Spotifin is a free, open-source, Spotify-style music player that connects to you
 | ![Web screenshot](assets/screenshots/remote%20play.png) |
 
 
-| ✨ COVERFLOW IS NOT DEAD BABY! ✨ |
-| -------- |
-| ![Coverflow screenshot](assets/screenshots/coverflow.png) |
-| ![Coverflow list screenshot](assets/screenshots/coverflow-list.png) |
 ## *Download songs* to your library with the [Downtify](https://downtify.henriquesebastiao.com/) integration
 
 Select your Downtify server and search results will include Downtify songs you can add to your library with one click.

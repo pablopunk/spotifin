@@ -1,22 +1,25 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 abstract final class SpotifinColors {
-  static const voidBlack = Color(0xFF0B0D12);
-  static const background = Color(0xFF111319);
-  static const surface = Color(0xFF181B22);
-  static const interactive = Color(0xFF20232C);
-  static const raised = Color(0xFF292D38);
-  static const hover = Color(0xFF303541);
-  static const border = Color(0xFF454B59);
-  static const borderStrong = Color(0xFF71798A);
+  static const voidBlack = Color(0xFF000000);
+  static const background = Color(0xFF000000);
+  static const surface = Color(0xFF1C1C1E);
+  static const interactive = Color(0xFF2C2C2E);
+  static const raised = Color(0xFF2C2C2E);
+  static const hover = Color(0xFF3A3A3C);
+  static const border = Color(0xFF38383A);
+  static const borderStrong = Color(0xFF636366);
   static const accent = Color(0xFF39F4D1);
   static const brandBlue = Color(0xFF33BFFF);
   static const brandViolet = Color(0xFF9B68FF);
   static const text = Color(0xFFFFFFFF);
-  static const textMuted = Color(0xFFB8BECA);
-  static const negative = Color(0xFFF3727F);
-  static const warning = Color(0xFFFFA42B);
-  static const announcement = Color(0xFF539DF5);
+  static const textMuted = Color(0xFF98989F);
+  static const negative = Color(0xFFFF453A);
+  static const warning = Color(0xFFFF9F0A);
+  static const announcement = Color(0xFF0A84FF);
+  static const glassFill = Color(0x14FFFFFF);
+  static const controlFill = Color(0x1FFFFFFF);
 }
 
 abstract final class SpotifinGradients {
@@ -30,24 +33,30 @@ abstract final class SpotifinGradients {
 }
 
 abstract final class SpotifinRadii {
-  static const small = 4.0;
-  static const card = 8.0;
-  static const panel = 12.0;
+  static const small = 6.0;
+  static const card = 10.0;
+  static const panel = 16.0;
+  static const glass = 26.0;
   static const pill = 999.0;
 }
 
 abstract final class SpotifinShadows {
-  static const elevated = BoxShadow(
-    color: Color(0x4D000000),
-    offset: Offset(0, 8),
-    blurRadius: 8,
-  );
   static const dialog = BoxShadow(
     color: Color(0x80000000),
     offset: Offset(0, 8),
     blurRadius: 24,
   );
 }
+
+TargetPlatform applePlatformFor(TargetPlatform platform) => switch (platform) {
+  TargetPlatform.iOS || TargetPlatform.android => TargetPlatform.iOS,
+  _ => TargetPlatform.macOS,
+};
+
+bool get _rendersSystemFont =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS);
 
 ThemeData buildTheme() {
   const scheme = ColorScheme.dark(
@@ -62,40 +71,42 @@ ThemeData buildTheme() {
     error: SpotifinColors.negative,
     onError: Colors.black,
     outline: SpotifinColors.border,
-    outlineVariant: Color(0xFF303030),
+    outlineVariant: SpotifinColors.border,
   );
   const textTheme = TextTheme(
-    headlineLarge: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-    headlineMedium: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-    headlineSmall: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-    titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-    titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-    titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-    bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
-    bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+    headlineLarge: TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
+    headlineMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+    headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+    titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+    titleMedium: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+    titleSmall: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    bodyLarge: TextStyle(fontSize: 17, fontWeight: FontWeight.w400),
+    bodyMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
     bodySmall: TextStyle(
-      fontSize: 12,
+      fontSize: 13,
       fontWeight: FontWeight.w400,
       color: SpotifinColors.textMuted,
     ),
-    labelLarge: TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      letterSpacing: .14,
-    ),
-    labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-    labelSmall: TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+    labelLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    labelMedium: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+    labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
   );
-  final pill = RoundedRectangleBorder(
+  const pill = StadiumBorder();
+  final panelShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(SpotifinRadii.panel),
+  );
+  final pillInput = OutlineInputBorder(
     borderRadius: BorderRadius.circular(SpotifinRadii.pill),
+    borderSide: BorderSide.none,
   );
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
+    platform: applePlatformFor(defaultTargetPlatform),
     colorScheme: scheme,
     scaffoldBackgroundColor: SpotifinColors.background,
     canvasColor: SpotifinColors.background,
-    fontFamily: 'Manrope',
+    fontFamily: _rendersSystemFont ? null : 'Manrope',
     fontFamilyFallback: const [
       'Helvetica Neue',
       'Helvetica',
@@ -104,48 +115,51 @@ ThemeData buildTheme() {
     ],
     textTheme: textTheme,
     visualDensity: VisualDensity.standard,
-    splashFactory: InkRipple.splashFactory,
-    focusColor: const Color(0x6639F4D1),
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: SpotifinColors.hover.withValues(alpha: .6),
+    hoverColor: SpotifinColors.hover.withValues(alpha: .5),
+    focusColor: SpotifinColors.accent.withValues(alpha: .4),
     appBarTheme: const AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
-      backgroundColor: SpotifinColors.background,
+      centerTitle: true,
+      backgroundColor: Colors.transparent,
       foregroundColor: SpotifinColors.text,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: TextStyle(
         color: SpotifinColors.text,
-        fontSize: 24,
-        fontWeight: FontWeight.w700,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
       ),
     ),
     cardTheme: const CardThemeData(
-      color: SpotifinColors.surface,
+      color: SpotifinColors.glassFill,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(SpotifinRadii.card)),
+        borderRadius: BorderRadius.all(Radius.circular(SpotifinRadii.panel)),
       ),
       clipBehavior: Clip.antiAlias,
     ),
     listTileTheme: const ListTileThemeData(
       iconColor: SpotifinColors.textMuted,
       textColor: SpotifinColors.text,
-      titleTextStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+      titleTextStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
       subtitleTextStyle: TextStyle(
-        fontSize: 12,
+        fontSize: 13,
         color: SpotifinColors.textMuted,
       ),
-      minTileHeight: 64,
+      minTileHeight: 56,
       contentPadding: EdgeInsets.symmetric(horizontal: 16),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(SpotifinRadii.small)),
+        borderRadius: BorderRadius.all(Radius.circular(SpotifinRadii.card)),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: SpotifinColors.accent,
         foregroundColor: Colors.black,
-        disabledBackgroundColor: SpotifinColors.border,
+        disabledBackgroundColor: SpotifinColors.interactive,
         disabledForegroundColor: SpotifinColors.textMuted,
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -156,8 +170,9 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: SpotifinColors.text,
+        backgroundColor: SpotifinColors.controlFill,
         minimumSize: const Size(48, 44),
-        side: const BorderSide(color: SpotifinColors.borderStrong),
+        side: BorderSide.none,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         textStyle: textTheme.labelLarge,
         shape: pill,
@@ -165,7 +180,7 @@ ThemeData buildTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: SpotifinColors.text,
+        foregroundColor: SpotifinColors.accent,
         minimumSize: const Size(44, 44),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         textStyle: textTheme.labelLarge,
@@ -174,124 +189,74 @@ ThemeData buildTheme() {
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        foregroundColor: SpotifinColors.textMuted,
+        foregroundColor: SpotifinColors.text,
         hoverColor: SpotifinColors.hover,
         highlightColor: SpotifinColors.interactive,
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: SpotifinColors.interactive,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      fillColor: SpotifinColors.controlFill,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       labelStyle: const TextStyle(color: SpotifinColors.textMuted),
       hintStyle: const TextStyle(color: SpotifinColors.textMuted),
       prefixIconColor: SpotifinColors.textMuted,
       suffixIconColor: SpotifinColors.textMuted,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(SpotifinRadii.pill),
-        borderSide: BorderSide.none,
+      border: pillInput,
+      enabledBorder: pillInput,
+      focusedBorder: pillInput.copyWith(
+        borderSide: const BorderSide(color: SpotifinColors.accent, width: 2),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(SpotifinRadii.pill),
-        borderSide: const BorderSide(color: SpotifinColors.border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(SpotifinRadii.pill),
-        borderSide: const BorderSide(color: SpotifinColors.text, width: 2),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(SpotifinRadii.pill),
+      errorBorder: pillInput.copyWith(
         borderSide: const BorderSide(color: SpotifinColors.negative),
       ),
     ),
-    searchBarTheme: SearchBarThemeData(
-      backgroundColor: const WidgetStatePropertyAll(SpotifinColors.interactive),
-      hintStyle: const WidgetStatePropertyAll(
+    searchBarTheme: const SearchBarThemeData(
+      backgroundColor: WidgetStatePropertyAll(SpotifinColors.controlFill),
+      hintStyle: WidgetStatePropertyAll(
         TextStyle(color: SpotifinColors.textMuted),
       ),
-      elevation: const WidgetStatePropertyAll(0),
-      side: const WidgetStatePropertyAll(
-        BorderSide(color: SpotifinColors.border),
-      ),
+      elevation: WidgetStatePropertyAll(0),
       shape: WidgetStatePropertyAll(pill),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 16),
-      ),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.black,
-      indicatorColor: SpotifinColors.interactive,
-      height: 72,
-      elevation: 8,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => TextStyle(
-          color: states.contains(WidgetState.selected)
-              ? SpotifinColors.text
-              : SpotifinColors.textMuted,
-          fontSize: 11,
-          fontWeight: states.contains(WidgetState.selected)
-              ? FontWeight.w700
-              : FontWeight.w400,
-        ),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(
-          color: states.contains(WidgetState.selected)
-              ? SpotifinColors.text
-              : SpotifinColors.textMuted,
-        ),
-      ),
-    ),
-    navigationRailTheme: const NavigationRailThemeData(
-      backgroundColor: Colors.black,
-      indicatorColor: SpotifinColors.interactive,
-      selectedIconTheme: IconThemeData(color: SpotifinColors.text),
-      unselectedIconTheme: IconThemeData(color: SpotifinColors.textMuted),
-      selectedLabelTextStyle: TextStyle(
-        color: SpotifinColors.text,
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-      ),
-      unselectedLabelTextStyle: TextStyle(
-        color: SpotifinColors.textMuted,
-        fontSize: 14,
-      ),
-    ),
-    tabBarTheme: const TabBarThemeData(
+    tabBarTheme: TabBarThemeData(
       dividerColor: Colors.transparent,
-      indicatorColor: SpotifinColors.accent,
-      indicatorSize: TabBarIndicatorSize.label,
+      indicator: BoxDecoration(
+        color: SpotifinColors.controlFill,
+        borderRadius: BorderRadius.circular(SpotifinRadii.pill),
+      ),
+      indicatorSize: TabBarIndicatorSize.tab,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 16),
       labelColor: SpotifinColors.text,
       unselectedLabelColor: SpotifinColors.textMuted,
-      labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-      unselectedLabelStyle: TextStyle(fontSize: 14),
+      labelStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      unselectedLabelStyle: const TextStyle(fontSize: 15),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     sliderTheme: const SliderThemeData(
       activeTrackColor: SpotifinColors.text,
-      inactiveTrackColor: SpotifinColors.border,
+      inactiveTrackColor: SpotifinColors.hover,
       thumbColor: SpotifinColors.text,
-      overlayColor: Color(0x3339F4D1),
+      overlayColor: Colors.transparent,
       trackHeight: 4,
     ),
     dividerTheme: const DividerThemeData(
-      color: Color(0xFF303030),
-      thickness: 1,
+      color: SpotifinColors.border,
+      thickness: .5,
       space: 1,
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: SpotifinColors.accent,
-      linearTrackColor: SpotifinColors.border,
+      linearTrackColor: SpotifinColors.hover,
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? SpotifinColors.accent
-            : SpotifinColors.textMuted,
-      ),
+      thumbColor: const WidgetStatePropertyAll(SpotifinColors.text),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? SpotifinColors.accent.withValues(alpha: .35)
-            : SpotifinColors.border,
+            ? SpotifinColors.accent
+            : SpotifinColors.hover,
       ),
     ),
     radioTheme: RadioThemeData(
@@ -301,35 +266,30 @@ ThemeData buildTheme() {
             : SpotifinColors.textMuted,
       ),
     ),
-    dialogTheme: const DialogThemeData(
+    dialogTheme: DialogThemeData(
       backgroundColor: SpotifinColors.raised,
       surfaceTintColor: Colors.transparent,
       elevation: 24,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(SpotifinRadii.panel)),
+        borderRadius: BorderRadius.circular(SpotifinRadii.glass),
       ),
     ),
-    popupMenuTheme: const PopupMenuThemeData(
+    popupMenuTheme: PopupMenuThemeData(
       color: SpotifinColors.raised,
       surfaceTintColor: Colors.transparent,
       elevation: 16,
-      menuPadding: EdgeInsets.symmetric(vertical: 4),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(SpotifinRadii.panel)),
-      ),
+      menuPadding: const EdgeInsets.symmetric(vertical: 6),
+      shape: panelShape,
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: SpotifinColors.surface,
-      modalBackgroundColor: SpotifinColors.surface,
+      backgroundColor: Colors.transparent,
+      modalBackgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      elevation: 24,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
+      elevation: 0,
     ),
     snackBarTheme: const SnackBarThemeData(
-      backgroundColor: SpotifinColors.text,
-      contentTextStyle: TextStyle(color: Colors.black),
+      backgroundColor: SpotifinColors.raised,
+      contentTextStyle: TextStyle(color: SpotifinColors.text, fontSize: 15),
       behavior: SnackBarBehavior.floating,
       shape: StadiumBorder(),
     ),

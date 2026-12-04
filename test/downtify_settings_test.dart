@@ -64,7 +64,7 @@ void main() {
 
     expect(find.text('Connected'), findsOneWidget);
     expect(find.text('Downtify 2.10.2'), findsOneWidget);
-    expect(find.text('SEARCH DOWNTIFY'), findsOneWidget);
+    expect(find.text('Search Downtify'), findsOneWidget);
 
     await tester.enterText(find.byType(SearchBar), 'Song');
     await tester.pump(const Duration(milliseconds: 350));
@@ -142,7 +142,7 @@ void main() {
         );
     await tester.pumpAndSettle();
 
-    expect(find.text('DOWNLOAD QUEUE'), findsOneWidget);
+    expect(find.text('Download queue'), findsOneWidget);
     expect(find.text('Queued Song'), findsOneWidget);
     await tester.tap(find.byTooltip('Stop download'));
     await tester.pumpAndSettle();

@@ -914,90 +914,79 @@ class _CollectionHeader extends ConsumerWidget {
     Map<String, DateTime> albumDates,
   ) {
     final metadata = _collectionMetadata(kind, tracks, albumDates);
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [SpotifinColors.raised, SpotifinColors.background],
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(SpotifinSpacing.xl),
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.end,
-          spacing: SpotifinSpacing.lg,
-          runSpacing: SpotifinSpacing.lg,
-          children: [
-            Container(
-              width: 160,
-              height: 160,
-              decoration: const BoxDecoration(
-                color: SpotifinColors.interactive,
-                borderRadius: BorderRadius.all(
-                  Radius.circular(SpotifinRadii.card),
-                ),
-                boxShadow: [SpotifinShadows.dialog],
+    return Padding(
+      padding: const EdgeInsets.all(SpotifinSpacing.xl),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.end,
+        spacing: SpotifinSpacing.lg,
+        runSpacing: SpotifinSpacing.lg,
+        children: [
+          Container(
+            width: 160,
+            height: 160,
+            decoration: const BoxDecoration(
+              color: SpotifinColors.interactive,
+              borderRadius: BorderRadius.all(
+                Radius.circular(SpotifinRadii.card),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: _headerArtwork(),
+              boxShadow: [SpotifinShadows.dialog],
             ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    kind.label,
-                    style: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(color: SpotifinColors.textMuted),
-                  ),
+            clipBehavior: Clip.antiAlias,
+            child: _headerArtwork(),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  kind.label,
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(color: SpotifinColors.textMuted),
+                ),
+                const SizedBox(height: SpotifinSpacing.xs),
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineLarge,
+                ),
+                if (metadata.isNotEmpty) ...[
                   const SizedBox(height: SpotifinSpacing.xs),
                   Text(
-                    title,
+                    metadata,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-                  if (metadata.isNotEmpty) ...[
-                    const SizedBox(height: SpotifinSpacing.xs),
-                    Text(
-                      metadata,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                  const SizedBox(height: SpotifinSpacing.md),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: SpotifinSpacing.sm,
-                        children: [
-                          SpotifinPlayButton(
-                            onPressed: tracks.isEmpty
-                                ? null
-                                : () => active.replaceQueue(
-                                    tracks,
-                                    shuffle: false,
-                                  ),
-                          ),
-                          Flexible(child: GoShuffleButton(tracks: tracks)),
-                          ?coverflowToggle,
-                          ?sortAction,
-                        ],
-                      ),
-                      const SizedBox(height: SpotifinSpacing.sm),
-                      CollectionDownloadButton(tracks: tracks),
-                    ],
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
-              ),
+                const SizedBox(height: SpotifinSpacing.md),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: SpotifinSpacing.sm,
+                      children: [
+                        SpotifinPlayButton(
+                          onPressed: tracks.isEmpty
+                              ? null
+                              : () =>
+                                    active.replaceQueue(tracks, shuffle: false),
+                        ),
+                        Flexible(child: GoShuffleButton(tracks: tracks)),
+                        ?coverflowToggle,
+                        ?sortAction,
+                      ],
+                    ),
+                    const SizedBox(height: SpotifinSpacing.sm),
+                    CollectionDownloadButton(tracks: tracks),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

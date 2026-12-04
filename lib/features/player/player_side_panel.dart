@@ -10,6 +10,7 @@ import '../../services/lyrics/lyric_line.dart';
 import '../../services/playback/active_playback.dart';
 import '../../storage/database.dart';
 import '../common/artwork.dart';
+import '../common/glass.dart';
 import '../common/design_system.dart';
 import '../common/track_tile.dart';
 import 'history_list.dart';
@@ -45,7 +46,7 @@ class PlayerSidePanel extends ConsumerWidget {
           );
         }
         return Material(
-          color: SpotifinColors.background,
+          type: MaterialType.transparency,
           child: Column(
             children: [
               Expanded(
@@ -199,9 +200,9 @@ class _PanelCard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(SpotifinRadii.card),
-    child: Material(color: SpotifinColors.surface, child: child),
+  Widget build(BuildContext context) => GlassSurface(
+    radius: SpotifinRadii.glass,
+    child: Material(type: MaterialType.transparency, child: child),
   );
 }
 
@@ -248,7 +249,8 @@ class _PanelSection extends StatelessWidget {
 class _PlayerPanel extends StatelessWidget {
   const _PlayerPanel({required this.track, required this.active});
 
-  static const _compactHeight = 380.0;
+  static const _detailsOnlyHeight = 280.0;
+  static const _minimumArtwork = 56.0;
 
   final Track track;
   final ActivePlayback active;
@@ -258,7 +260,7 @@ class _PlayerPanel extends StatelessWidget {
     builder: (context, constraints) {
       final details = _details(context);
       const padding = EdgeInsets.fromLTRB(24, 8, 24, 8);
-      if (constraints.maxHeight < _compactHeight) {
+      if (constraints.maxHeight < _detailsOnlyHeight) {
         return SingleChildScrollView(
           padding: padding,
           child: Column(children: details),
@@ -278,14 +280,18 @@ class _PlayerPanel extends StatelessWidget {
   );
 
   Widget _artwork() => LayoutBuilder(
-    builder: (context, constraints) => Align(
-      alignment: Alignment.bottomCenter,
-      child: Artwork(
-        itemId: track.albumId ?? track.id,
-        size: constraints.biggest.shortestSide,
-        borderRadius: SpotifinRadii.card,
-      ),
-    ),
+    builder: (context, constraints) {
+      final side = constraints.biggest.shortestSide;
+      if (side < _minimumArtwork) return const SizedBox.shrink();
+      return Align(
+        alignment: Alignment.bottomCenter,
+        child: Artwork(
+          itemId: track.albumId ?? track.id,
+          size: side,
+          borderRadius: SpotifinRadii.card,
+        ),
+      );
+    },
   );
 
   List<Widget> _details(BuildContext context) {

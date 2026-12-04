@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../app/theme.dart';
 import '../../platform/airplay_control.dart';
@@ -16,14 +15,14 @@ import 'player_panel_tabs.dart';
 import 'remote_devices.dart';
 
 class DesktopPlayerBar extends StatelessWidget {
+  static const height = 88.0;
+
   const DesktopPlayerBar({
     required this.track,
     required this.active,
     required this.onOpenPlayer,
     required this.onOpenQueue,
     required this.onOpenLyrics,
-    required this.glass,
-    required this.glassOpacity,
     this.usesSidePanel = false,
     super.key,
   });
@@ -33,8 +32,6 @@ class DesktopPlayerBar extends StatelessWidget {
   final VoidCallback onOpenPlayer;
   final VoidCallback onOpenQueue;
   final VoidCallback onOpenLyrics;
-  final bool glass;
-  final double glassOpacity;
   final bool usesSidePanel;
 
   @override
@@ -42,7 +39,7 @@ class DesktopPlayerBar extends StatelessWidget {
     final content = SafeArea(
       top: false,
       child: SizedBox(
-        height: 88,
+        height: height,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.md),
           child: LayoutBuilder(
@@ -54,11 +51,7 @@ class DesktopPlayerBar extends StatelessWidget {
         ),
       ),
     );
-    return PlayerBarSurface(
-      glass: glass,
-      glassOpacity: glassOpacity,
-      child: content,
-    );
+    return PlayerBarSurface(child: content);
   }
 
   Widget _wideLayout() => Row(
@@ -105,34 +98,12 @@ class DesktopPlayerBar extends StatelessWidget {
 }
 
 class PlayerBarSurface extends StatelessWidget {
-  const PlayerBarSurface({
-    required this.glass,
-    required this.glassOpacity,
-    required this.child,
-    super.key,
-  });
-
-  final bool glass;
-  final double glassOpacity;
+  const PlayerBarSurface({required this.child, super.key});
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final surface = !glass
-        ? Material(
-            color: Colors.black,
-            elevation: 20,
-            shadowColor: Colors.black,
-            child: child,
-          )
-        : GlassContainer(
-            useOwnLayer: true,
-            quality: GlassQuality.premium,
-            settings: SpotifinGlass.settings(glassOpacity),
-            shape: const LiquidRoundedSuperellipse(borderRadius: 16),
-            clipBehavior: Clip.antiAlias,
-            child: child,
-          );
+    final surface = GlassSurface.bottomBar(child: child);
     return Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: (_) {},
@@ -146,8 +117,6 @@ class MobilePlayerBar extends StatelessWidget {
     required this.track,
     required this.active,
     required this.onOpenPlayer,
-    required this.glass,
-    required this.glassOpacity,
     this.integrated = false,
     super.key,
   });
@@ -155,8 +124,6 @@ class MobilePlayerBar extends StatelessWidget {
   final Track track;
   final ActivePlayback active;
   final VoidCallback onOpenPlayer;
-  final bool glass;
-  final double glassOpacity;
   final bool integrated;
 
   @override
@@ -172,7 +139,7 @@ class MobilePlayerBar extends StatelessWidget {
             onTap: onOpenPlayer,
             child: SafeArea(
               top: false,
-              bottom: !glass,
+              bottom: false,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -246,22 +213,7 @@ class MobilePlayerBar extends StatelessWidget {
           ),
         );
         if (integrated) return content;
-        if (!glass) {
-          return Material(
-            color: SpotifinColors.surface,
-            elevation: 16,
-            shadowColor: Colors.black,
-            child: content,
-          );
-        }
-        return GlassContainer(
-          useOwnLayer: true,
-          quality: GlassQuality.premium,
-          settings: SpotifinGlass.settings(glassOpacity),
-          shape: const LiquidRoundedSuperellipse(borderRadius: 16),
-          clipBehavior: Clip.antiAlias,
-          child: content,
-        );
+        return GlassSurface.bottomBar(child: content);
       },
     );
   }

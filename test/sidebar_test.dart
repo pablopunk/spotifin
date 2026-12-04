@@ -28,7 +28,8 @@ void main() {
     );
 
     final selectedBackground = find.byWidgetPredicate(
-      (widget) => widget is Material && widget.color == SpotifinColors.accent,
+      (widget) =>
+          widget is Material && widget.color == SpotifinColors.glassFill,
     );
     final icon = find.byIcon(Icons.home_rounded);
     final label = find.text('Home');
