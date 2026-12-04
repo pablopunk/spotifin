@@ -9,9 +9,9 @@ import '../../app/theme.dart';
 import 'artwork.dart';
 
 abstract final class AmbientArtworkStyle {
-  static const blurSigma = 70.0;
-  static const artworkOpacity = .8;
-  static const saturation = 1.4;
+  static const blurSigma = 100.0;
+  static const artworkOpacity = .55;
+  static const saturation = 1.15;
   static const fade = Duration(milliseconds: 900);
   static const scrim = LinearGradient(
     begin: Alignment.topCenter,

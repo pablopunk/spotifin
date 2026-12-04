@@ -69,7 +69,7 @@ Use the system font on iOS and macOS and **Manrope** elsewhere, with iOS text si
 ## 5. Components
 
 ### Ambient artwork
-- The current track's artwork, blurred (sigma 70), saturated 1.4x and dimmed by a black scrim, sits behind the whole window and behind every page (`AmbientArtworkBackdrop`), so glass picks up the artwork's colors
+- The current track's artwork, blurred (sigma 100) at 55% opacity, saturated 1.15x and dimmed by a black scrim, sits behind the whole window and behind every page (`AmbientArtworkBackdrop`), so glass picks up the artwork's colors
 - With nothing playing the background is plain black
 
 ### Glass chrome
