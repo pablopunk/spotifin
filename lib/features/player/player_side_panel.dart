@@ -10,6 +10,7 @@ import '../../services/lyrics/lyric_line.dart';
 import '../../services/playback/active_playback.dart';
 import '../../storage/database.dart';
 import '../common/artwork.dart';
+import '../common/glass.dart';
 import '../common/design_system.dart';
 import '../common/track_tile.dart';
 import 'history_list.dart';
@@ -199,9 +200,9 @@ class _PanelCard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(SpotifinRadii.card),
-    child: Material(color: SpotifinColors.glassFill, child: child),
+  Widget build(BuildContext context) => GlassSurface(
+    radius: SpotifinRadii.glass,
+    child: Material(type: MaterialType.transparency, child: child),
   );
 }
 

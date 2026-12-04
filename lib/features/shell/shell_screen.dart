@@ -365,10 +365,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                               gap,
                               chromeBottom,
                             ),
-                            child: const GlassSurface(
-                              radius: SpotifinRadii.glass,
-                              child: PlayerSidePanel(),
-                            ),
+                            child: const PlayerSidePanel(),
                           ),
                         ),
                       ],
@@ -407,27 +404,42 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   );
 }
 
-class _PanelResizeHandle extends StatelessWidget {
+class _PanelResizeHandle extends StatefulWidget {
   const _PanelResizeHandle({required this.onDrag});
 
   final ValueChanged<double> onDrag;
 
   @override
+  State<_PanelResizeHandle> createState() => _PanelResizeHandleState();
+}
+
+class _PanelResizeHandleState extends State<_PanelResizeHandle> {
+  var _active = false;
+
+  void _setActive(bool active) => setState(() => _active = active);
+
+  @override
   Widget build(BuildContext context) => MouseRegion(
     cursor: SystemMouseCursors.resizeColumn,
+    onEnter: (_) => _setActive(true),
+    onExit: (_) => _setActive(false),
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
-      child: const SizedBox(
+      onHorizontalDragUpdate: (details) => widget.onDrag(details.delta.dx),
+      child: SizedBox(
         width: 8,
         child: Center(
-          child: SizedBox(
-            width: 2,
-            height: 40,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: SpotifinColors.border,
-                borderRadius: BorderRadius.all(Radius.circular(2)),
+          child: AnimatedOpacity(
+            opacity: _active ? 1 : 0,
+            duration: const Duration(milliseconds: 150),
+            child: const SizedBox(
+              width: 3,
+              height: 40,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: SpotifinColors.textMuted,
+                  borderRadius: BorderRadius.all(Radius.circular(2)),
+                ),
               ),
             ),
           ),
