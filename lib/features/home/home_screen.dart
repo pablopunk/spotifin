@@ -18,6 +18,7 @@ import '../../services/downtify/downtify_models.dart';
 import '../common/artwork.dart';
 import '../common/album_context_menu.dart';
 import '../common/design_system.dart';
+import '../common/glass.dart';
 import '../common/go_shuffle_button.dart';
 import '../common/track_tile.dart';
 import '../downtify/downtify_song_results.dart';
@@ -180,24 +181,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   alignment: Alignment.centerLeft,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
-                    child: SearchBar(
-                      controller: _searchController,
-                      focusNode: _searchFocusNode,
-                      hintText: 'What do you want to listen to?',
-                      leading: const Icon(Icons.search_rounded),
-                      trailing: [
-                        if (_searchController.text.isNotEmpty)
-                          IconButton(
-                            tooltip: 'Clear search',
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () {
-                              _searchController.clear();
-                              _search('');
-                              _searchFocusNode.requestFocus();
-                            },
-                          ),
-                      ],
-                      onChanged: _search,
+                    child: GlassSurface(
+                      radius: SpotifinRadii.pill,
+                      child: SearchBar(
+                        backgroundColor: const WidgetStatePropertyAll(
+                          Colors.transparent,
+                        ),
+                        controller: _searchController,
+                        focusNode: _searchFocusNode,
+                        hintText: 'What do you want to listen to?',
+                        leading: const Icon(Icons.search_rounded),
+                        trailing: [
+                          if (_searchController.text.isNotEmpty)
+                            IconButton(
+                              tooltip: 'Clear search',
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () {
+                                _searchController.clear();
+                                _search('');
+                                _searchFocusNode.requestFocus();
+                              },
+                            ),
+                        ],
+                        onChanged: _search,
+                      ),
                     ),
                   ),
                 ),
