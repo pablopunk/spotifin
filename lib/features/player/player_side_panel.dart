@@ -248,7 +248,8 @@ class _PanelSection extends StatelessWidget {
 class _PlayerPanel extends StatelessWidget {
   const _PlayerPanel({required this.track, required this.active});
 
-  static const _compactHeight = 380.0;
+  static const _detailsOnlyHeight = 280.0;
+  static const _minimumArtwork = 56.0;
 
   final Track track;
   final ActivePlayback active;
@@ -258,7 +259,7 @@ class _PlayerPanel extends StatelessWidget {
     builder: (context, constraints) {
       final details = _details(context);
       const padding = EdgeInsets.fromLTRB(24, 8, 24, 8);
-      if (constraints.maxHeight < _compactHeight) {
+      if (constraints.maxHeight < _detailsOnlyHeight) {
         return SingleChildScrollView(
           padding: padding,
           child: Column(children: details),
@@ -278,14 +279,18 @@ class _PlayerPanel extends StatelessWidget {
   );
 
   Widget _artwork() => LayoutBuilder(
-    builder: (context, constraints) => Align(
-      alignment: Alignment.bottomCenter,
-      child: Artwork(
-        itemId: track.albumId ?? track.id,
-        size: constraints.biggest.shortestSide,
-        borderRadius: SpotifinRadii.card,
-      ),
-    ),
+    builder: (context, constraints) {
+      final side = constraints.biggest.shortestSide;
+      if (side < _minimumArtwork) return const SizedBox.shrink();
+      return Align(
+        alignment: Alignment.bottomCenter,
+        child: Artwork(
+          itemId: track.albumId ?? track.id,
+          size: side,
+          borderRadius: SpotifinRadii.card,
+        ),
+      );
+    },
   );
 
   List<Widget> _details(BuildContext context) {
