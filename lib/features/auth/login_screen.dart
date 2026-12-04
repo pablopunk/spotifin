@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -9,6 +8,7 @@ import '../common/brand_logo.dart';
 import '../common/design_system.dart';
 import '../common/glass.dart';
 import '../common/native_app_link.dart';
+import '../common/glass_overlays.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -44,9 +44,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               padding: const EdgeInsets.all(24),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
-                child: _LoginCard(
-                  glass: ref.watch(glassEffectsProvider),
-                  glassOpacity: ref.watch(glassOpacityProvider),
+                child: GlassSurface(
                   child: Padding(
                     padding: const EdgeInsets.all(SpotifinSpacing.xxl),
                     child: Form(
@@ -218,7 +216,7 @@ class _ClearSavedLibraryDialog extends ConsumerWidget {
   const _ClearSavedLibraryDialog();
 
   @override
-  Widget build(BuildContext context, WidgetRef widgetRef) => AlertDialog(
+  Widget build(BuildContext context, WidgetRef widgetRef) => GlassAlertDialog(
     title: const Text('Clear saved library?'),
     content: FutureBuilder<String>(
       future: _describeSavedLibrary(widgetRef),
@@ -268,41 +266,4 @@ class _LoginBackdrop extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _LoginCard extends StatelessWidget {
-  const _LoginCard({
-    required this.glass,
-    required this.glassOpacity,
-    required this.child,
-  });
-
-  final bool glass;
-  final double glassOpacity;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (glass) {
-      return GlassContainer.card(
-        useOwnLayer: true,
-        quality: GlassQuality.premium,
-        settings: SpotifinGlass.settings(glassOpacity),
-        padding: EdgeInsets.zero,
-        shape: const LiquidRoundedSuperellipse(
-          borderRadius: SpotifinRadii.panel,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: child,
-      );
-    }
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: SpotifinColors.surface,
-        borderRadius: BorderRadius.all(Radius.circular(SpotifinRadii.panel)),
-        boxShadow: [SpotifinShadows.dialog],
-      ),
-      child: child,
-    );
-  }
 }

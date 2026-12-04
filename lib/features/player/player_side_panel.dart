@@ -45,7 +45,7 @@ class PlayerSidePanel extends ConsumerWidget {
           );
         }
         return Material(
-          color: SpotifinColors.background,
+          type: MaterialType.transparency,
           child: Column(
             children: [
               Expanded(
@@ -201,7 +201,7 @@ class _PanelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(SpotifinRadii.card),
-    child: Material(color: SpotifinColors.surface, child: child),
+    child: Material(color: SpotifinColors.glassFill, child: child),
   );
 }
 

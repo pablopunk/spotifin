@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../storage/database.dart';
 import '../common/design_system.dart';
 import '../common/track_tile.dart';
+import '../common/glass_overlays.dart';
 
 class DownloadsScreen extends ConsumerWidget {
   const DownloadsScreen({super.key});
@@ -160,7 +161,7 @@ class _ClearDownloadsButton extends ConsumerWidget {
   Future<void> _clear(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         title: const Text('Remove all downloads?'),
         content: const Text(
           'All offline songs will be removed from this device. They will '
@@ -189,7 +190,7 @@ class _ClearDownloadsButton extends ConsumerWidget {
 Future<bool> _confirmRemove(BuildContext context, Track track) async =>
     await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         title: const Text('Remove download?'),
         content: Text(
           '“${track.name}” will be removed from this device. It will stay in '

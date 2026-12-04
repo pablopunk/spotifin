@@ -24,6 +24,7 @@ import '../downtify/downtify_song_results.dart';
 import '../downtify/downtify_tab.dart';
 import '../library/library_screen.dart';
 import 'playlists_section.dart';
+import '../common/glass_overlays.dart';
 
 enum _SearchFilter { all, songs, artists, albums, downtify }
 
@@ -122,7 +123,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     var playlistName = mix.name;
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         title: const Text('Save mix as playlist'),
         content: TextFormField(
           initialValue: playlistName,

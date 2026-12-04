@@ -10,9 +10,9 @@ import '../../app/theme.dart';
 import '../../services/updates/sparkle_updater.dart';
 import '../../services/updates/update_controller.dart';
 import '../common/design_system.dart';
-import '../common/glass.dart';
 import '../downtify/downtify_settings_screen.dart';
 import '../updates/update_prompt.dart';
+import '../common/glass_overlays.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -21,7 +21,6 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appControllerProvider);
     final session = state.session;
-    final glassOpacity = ref.watch(glassOpacityProvider);
     final packageInfo = ref.watch(packageInfoProvider).value;
     final updateState = ref.watch(updateControllerProvider);
     final desktop = SpotifinBreakpoints.showsRail(MediaQuery.sizeOf(context));
@@ -46,42 +45,10 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ),
-          if (SpotifinGlass.supported)
-            SpotifinSettingsGroup(
-              title: 'Appearance',
-              children: [
-                SwitchListTile(
-                  value: ref.watch(glassEffectsProvider),
-                  onChanged: ref
-                      .read(appControllerProvider.notifier)
-                      .setGlassEffects,
-                  title: const Text('Liquid glass effects'),
-                  subtitle: const Text(
-                    'Refracting navigation, player, and sheet chrome',
-                  ),
-                ),
-                ListTile(
-                  title: const Text('Glass opacity'),
-                  trailing: Text('${(glassOpacity * 100).round()}%'),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Slider(
-                    value: glassOpacity,
-                    max: SpotifinGlass.maxOpacity,
-                    divisions: 4,
-                    label: '${(glassOpacity * 100).round()}%',
-                    onChanged: ref
-                        .read(appControllerProvider.notifier)
-                        .setGlassOpacity,
-                  ),
-                ),
-              ],
-            ),
           SpotifinSettingsGroup(
             title: 'Playback',
             children: [
-              SwitchListTile(
+              SwitchListTile.adaptive(
                 value: state.normalization,
                 onChanged: ref
                     .read(appControllerProvider.notifier)
@@ -208,7 +175,7 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         title: const Text('Sign out?'),
         content: const Text(
           'This removes local catalog data and the saved queue from this device.',
@@ -266,7 +233,7 @@ class SettingsScreen extends ConsumerWidget {
   ) async {
     final selected = await showDialog<bool>(
       context: context,
-      builder: (context) => SimpleDialog(
+      builder: (context) => GlassSimpleDialog(
         title: const Text('Choose quality'),
         children: [
           RadioGroup<bool>(

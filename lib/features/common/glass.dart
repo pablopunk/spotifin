@@ -1,17 +1,13 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../../app/providers.dart';
 import '../../app/theme.dart';
 
 abstract final class SpotifinGlass {
-  static const _appleOpacityScale = .4;
-  static const _fallbackMinimumOpacity = .35;
-  static const maxOpacity = .8;
-
-  static bool get supported =>
-      kIsWeb || defaultTargetPlatform != TargetPlatform.android;
+  static const tint = .8;
+  static const _shaderTintScale = .4;
+  static const _fallbackMinimumTint = .35;
 
   static final theme = GlassThemeData.simple(
     blur: 8,
@@ -20,8 +16,9 @@ abstract final class SpotifinGlass {
     brightness: Brightness.dark,
   );
 
-  static LiquidGlassSettings settings(double opacity) {
-    final alpha = effectiveOpacity(opacity);
+  static LiquidGlassSettings get settings => _settingsFor(effectiveTint);
+
+  static LiquidGlassSettings _settingsFor(double alpha) {
     final fallbackRenderer = _usesFallbackRenderer;
     return LiquidGlassSettings(
       blur: 8,
@@ -41,20 +38,10 @@ abstract final class SpotifinGlass {
     );
   }
 
-  static double effectiveOpacity(double opacity) {
-    if (_usesAppleRenderer) return opacity * _appleOpacityScale;
-    if (_usesFallbackRenderer) {
-      final position = (opacity / maxOpacity).clamp(0.0, 1.0);
-      return _fallbackMinimumOpacity +
-          position * (maxOpacity - _fallbackMinimumOpacity);
-    }
-    return opacity;
+  static double get effectiveTint {
+    if (_usesFallbackRenderer) return tint.clamp(_fallbackMinimumTint, 1);
+    return tint * _shaderTintScale;
   }
-
-  static bool get _usesAppleRenderer =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.macOS);
 
   static bool get _usesFallbackRenderer =>
       kIsWeb ||
@@ -62,13 +49,28 @@ abstract final class SpotifinGlass {
       defaultTargetPlatform == TargetPlatform.linux;
 }
 
-final glassEffectsProvider = Provider<bool>(
-  (ref) =>
-      SpotifinGlass.supported &&
-      ref.watch(appControllerProvider.select((state) => state.glassEffects)),
-);
+class GlassSurface extends StatelessWidget {
+  const GlassSurface({
+    required this.child,
+    this.radius = SpotifinRadii.glass,
+    super.key,
+  });
 
-final glassOpacityProvider = Provider<double>(
-  (ref) =>
-      ref.watch(appControllerProvider.select((state) => state.glassOpacity)),
-);
+  const GlassSurface.circle({required this.child, super.key})
+    : radius = double.infinity;
+
+  final Widget child;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => GlassContainer(
+    useOwnLayer: true,
+    quality: GlassQuality.premium,
+    settings: SpotifinGlass.settings,
+    shape: radius == double.infinity
+        ? const LiquidOval()
+        : LiquidRoundedSuperellipse(borderRadius: radius),
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  );
+}

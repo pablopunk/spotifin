@@ -10,7 +10,6 @@ class DuoSplitBody extends StatelessWidget {
     required this.browsingBuilder,
     required this.fallbackBuilder,
     required this.panelOpen,
-    this.portraitBottomClearance = floatingTabBarClearance,
     this.panel = const PlayerSidePanel(pinnedPlayer: true),
     this.card = const PlayerCard(),
     super.key,
@@ -23,7 +22,6 @@ class DuoSplitBody extends StatelessWidget {
   browsingBuilder;
   final WidgetBuilder fallbackBuilder;
   final bool panelOpen;
-  final double portraitBottomClearance;
   final Widget panel;
   final Widget card;
 
@@ -53,7 +51,7 @@ class DuoSplitBody extends StatelessWidget {
                   panelOpen: panelOpen,
                   panel: panel,
                   card: card,
-                  bottomClearance: portraitBottomClearance,
+                  bottomClearance: floatingTabBarClearance,
                 ),
               );
       },

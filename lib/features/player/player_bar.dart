@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -13,6 +12,7 @@ import '../../storage/database.dart';
 import '../common/artwork.dart';
 import '../common/design_system.dart';
 import '../common/glass.dart';
+import '../common/glass_overlays.dart';
 import '../common/track_tile.dart';
 import 'cast_button.dart';
 import 'history_list.dart';
@@ -37,30 +37,16 @@ class PlayerBar extends ConsumerWidget {
         if (track == null) return const SizedBox.shrink();
         final useSidePanel =
             MediaQuery.sizeOf(context).width >= SpotifinBreakpoints.playerPanel;
-        final glassEffects = ref.watch(glassEffectsProvider);
-        final glassOpacity = ref.watch(glassOpacityProvider);
         void showPlayer() => useSidePanel
             ? ref.read(playerPanelProvider.notifier).togglePlayer()
-            : _showNowPlaying(context, active, glassEffects, glassOpacity);
+            : _showNowPlaying(context, active);
 
         void showQueue() => useSidePanel
             ? ref.read(playerPanelProvider.notifier).toggleQueue()
-            : _showNowPlaying(
-                context,
-                active,
-                glassEffects,
-                glassOpacity,
-                initialDetailsTab: 1,
-              );
+            : _showNowPlaying(context, active, initialDetailsTab: 1);
         void showLyrics() => useSidePanel
             ? ref.read(playerPanelProvider.notifier).toggleLyrics()
-            : _showNowPlaying(
-                context,
-                active,
-                glassEffects,
-                glassOpacity,
-                initialDetailsTab: 0,
-              );
+            : _showNowPlaying(context, active, initialDetailsTab: 0);
         return LayoutBuilder(
           builder: (context, constraints) =>
               constraints.maxWidth >=
@@ -71,16 +57,12 @@ class PlayerBar extends ConsumerWidget {
                   onOpenPlayer: showPlayer,
                   onOpenQueue: showQueue,
                   onOpenLyrics: showLyrics,
-                  glass: glassEffects,
-                  glassOpacity: glassOpacity,
                   usesSidePanel: useSidePanel,
                 )
               : MobilePlayerBar(
                   track: track,
                   active: active,
                   onOpenPlayer: showPlayer,
-                  glass: glassEffects,
-                  glassOpacity: glassOpacity,
                   integrated: integratedMobile,
                 ),
         );
@@ -91,16 +73,14 @@ class PlayerBar extends ConsumerWidget {
 
 void _showNowPlaying(
   BuildContext context,
-  ActivePlayback active,
-  bool glass,
-  double glassOpacity, {
+  ActivePlayback active, {
   int initialDetailsTab = 1,
 }) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 720),
-    backgroundColor: glass ? Colors.transparent : SpotifinColors.surface,
+    backgroundColor: Colors.transparent,
     builder: (sheetContext) {
       final strip = SpotifinStrip.sidesOf(MediaQuery.paddingOf(sheetContext));
       return SafeArea(
@@ -114,8 +94,6 @@ void _showNowPlaying(
             removeRight: strip.right,
             child: _NowPlaying(
               active: active,
-              glass: glass,
-              glassOpacity: glassOpacity,
               initialDetailsTab: initialDetailsTab,
             ),
           ),
@@ -126,15 +104,8 @@ void _showNowPlaying(
 }
 
 class _NowPlaying extends ConsumerStatefulWidget {
-  const _NowPlaying({
-    required this.active,
-    required this.glass,
-    required this.glassOpacity,
-    required this.initialDetailsTab,
-  });
+  const _NowPlaying({required this.active, required this.initialDetailsTab});
   final ActivePlayback active;
-  final bool glass;
-  final double glassOpacity;
   final int initialDetailsTab;
 
   @override
@@ -177,8 +148,6 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
           initialChildSize: .92,
           minChildSize: .55,
           builder: (context, controller) => _NowPlayingSurface(
-            glass: widget.glass,
-            glassOpacity: widget.glassOpacity,
             child: DefaultTabController(
               initialIndex: _detailsTab,
               length: 3,
@@ -712,37 +681,13 @@ class _LyricsContentState extends ConsumerState<_LyricsContent> {
 }
 
 class _NowPlayingSurface extends StatelessWidget {
-  const _NowPlayingSurface({
-    required this.glass,
-    required this.glassOpacity,
-    required this.child,
-  });
+  const _NowPlayingSurface({required this.child});
 
-  final bool glass;
-  final double glassOpacity;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    if (glass) return _glassSheet(child, glassOpacity);
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.center,
-          colors: [SpotifinColors.raised, SpotifinColors.surface],
-        ),
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: GlassSheetMetrics.margin),
+    child: GlassSurface(radius: GlassSheetMetrics.radius, child: child),
+  );
 }
-
-Widget _glassSheet(Widget child, double opacity) => GlassContainer(
-  useOwnLayer: true,
-  quality: GlassQuality.premium,
-  settings: SpotifinGlass.settings(opacity),
-  shape: const LiquidRoundedSuperellipse(borderRadius: 24),
-  clipBehavior: Clip.antiAlias,
-  child: child,
-);

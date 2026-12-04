@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../services/updates/release_info.dart';
+import '../common/glass_overlays.dart';
 
 enum UpdatePromptAction { close, viewRelease }
 
@@ -14,7 +15,7 @@ Future<void> promptUpdateAvailable(
 ) async {
   final action = await showDialog<UpdatePromptAction>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: Text(release.name),
       content: Text('Spotifin ${release.version} is available.'),
       actions: [
@@ -40,7 +41,7 @@ Future<void> promptUpdateAvailable(
 Future<void> showUpToDateDialog(BuildContext context, String? version) =>
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         title: const Text("You're up to date"),
         content: Text(
           version == null

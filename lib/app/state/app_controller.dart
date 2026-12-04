@@ -27,8 +27,6 @@ class AppState {
     this.smallStreaming = false,
     this.smallDownloads = false,
     this.normalization = false,
-    this.glassEffects = true,
-    this.glassOpacity = .8,
     this.cacheOwnerConflict = false,
     this.cacheOwnerMessage,
   });
@@ -42,8 +40,6 @@ class AppState {
   final bool smallStreaming;
   final bool smallDownloads;
   final bool normalization;
-  final bool glassEffects;
-  final double glassOpacity;
 
   /// True when the on-device cache belongs to another account (or an unknown
   /// account) and the attempted sign-in was blocked. The app returns to the
@@ -64,8 +60,6 @@ class AppState {
     bool? smallStreaming,
     bool? smallDownloads,
     bool? normalization,
-    bool? glassEffects,
-    double? glassOpacity,
     bool? cacheOwnerConflict,
     String? cacheOwnerMessage,
     bool clearCacheConflict = false,
@@ -79,8 +73,6 @@ class AppState {
     smallStreaming: smallStreaming ?? this.smallStreaming,
     smallDownloads: smallDownloads ?? this.smallDownloads,
     normalization: normalization ?? this.normalization,
-    glassEffects: glassEffects ?? this.glassEffects,
-    glassOpacity: glassOpacity ?? this.glassOpacity,
     cacheOwnerConflict: clearCacheConflict
         ? false
         : cacheOwnerConflict ?? this.cacheOwnerConflict,
@@ -181,8 +173,6 @@ class AppController extends Notifier<AppState> {
       final smallStreaming = preferences.getBool('smallStreaming') ?? false;
       final smallDownloads = preferences.getBool('smallDownloads') ?? false;
       final normalization = preferences.getBool('normalization') ?? false;
-      final glassEffects = preferences.getBool('glassEffects') ?? true;
-      final glassOpacity = preferences.getDouble('glassOpacity') ?? .8;
       JellyfinSession? savedSession;
       try {
         savedSession = await scope.exclusive(
@@ -195,8 +185,6 @@ class AppController extends Notifier<AppState> {
           smallStreaming: smallStreaming,
           smallDownloads: smallDownloads,
           normalization: normalization,
-          glassEffects: glassEffects,
-          glassOpacity: glassOpacity,
           error: sessionRestoreErrorMessage(error),
         );
         return;
@@ -210,8 +198,6 @@ class AppController extends Notifier<AppState> {
             smallStreaming: smallStreaming,
             smallDownloads: smallDownloads,
             normalization: normalization,
-            glassEffects: glassEffects,
-            glassOpacity: glassOpacity,
             cacheOwnerConflict: true,
             cacheOwnerMessage: _conflictMessageForUnknown(),
           );
@@ -223,8 +209,6 @@ class AppController extends Notifier<AppState> {
             smallStreaming: smallStreaming,
             smallDownloads: smallDownloads,
             normalization: normalization,
-            glassEffects: glassEffects,
-            glassOpacity: glassOpacity,
           );
           await signIn(
             developmentLogin.server,
@@ -238,8 +222,6 @@ class AppController extends Notifier<AppState> {
           smallStreaming: smallStreaming,
           smallDownloads: smallDownloads,
           normalization: normalization,
-          glassEffects: glassEffects,
-          glassOpacity: glassOpacity,
         );
         return;
       }
@@ -253,8 +235,6 @@ class AppController extends Notifier<AppState> {
           smallStreaming: smallStreaming,
           smallDownloads: smallDownloads,
           normalization: normalization,
-          glassEffects: glassEffects,
-          glassOpacity: glassOpacity,
           cacheOwnerConflict: true,
           cacheOwnerMessage: _conflictMessageForMismatch(),
         );
@@ -281,8 +261,6 @@ class AppController extends Notifier<AppState> {
         smallStreaming: smallStreaming,
         smallDownloads: smallDownloads,
         normalization: normalization,
-        glassEffects: glassEffects,
-        glassOpacity: glassOpacity,
         lastSyncedAt: lastSyncedAt,
       );
       unawaited(
@@ -985,17 +963,5 @@ class AppController extends Notifier<AppState> {
           smallStreaming: state.smallStreaming,
           normalization: value,
         );
-  }
-
-  Future<void> setGlassEffects(bool value) async {
-    state = state.copyWith(glassEffects: value);
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setBool('glassEffects', value);
-  }
-
-  Future<void> setGlassOpacity(double value) async {
-    state = state.copyWith(glassOpacity: value);
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setDouble('glassOpacity', value);
   }
 }

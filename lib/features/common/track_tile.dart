@@ -10,6 +10,7 @@ import 'artwork.dart';
 import 'context_menu.dart';
 import 'design_system.dart';
 import 'mobile_track_queue_actions.dart';
+import 'glass_overlays.dart';
 
 class TrackTile extends ConsumerStatefulWidget {
   const TrackTile({
@@ -488,7 +489,7 @@ Future<void> _removeDownload(
 ) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: const Text('Remove download?'),
       content: Text(
         '“${track.name}” will be removed from this device. It will stay in '
@@ -529,7 +530,7 @@ Future<void> _addToPlaylist(
   }
   final selected = await showDialog<String>(
     context: context,
-    builder: (context) => SimpleDialog(
+    builder: (context) => GlassSimpleDialog(
       title: const Text('Add to playlist'),
       children: playlists
           .map(
@@ -555,7 +556,7 @@ Future<void> _deleteTrack(
 ) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: const Text('Delete song permanently?'),
       content: Text(
         '“${track.name}” will be deleted from Jellyfin and its storage. '

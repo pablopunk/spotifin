@@ -7,6 +7,7 @@ import '../../services/jellyfin/remote_session.dart';
 import '../../services/playback/remote_session_service.dart';
 import '../common/artwork.dart';
 import '../common/design_system.dart';
+import '../common/glass_overlays.dart';
 import 'scrub_slider.dart';
 
 class RemoteDeviceButton extends ConsumerWidget {
@@ -100,11 +101,8 @@ class RemoteNowPlayingBar extends ConsumerWidget {
 Future<void> showRemoteDevices(
   BuildContext context,
   RemoteSessionService service,
-) => showModalBottomSheet<void>(
+) => showGlassSheet<void>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  constraints: const BoxConstraints(maxWidth: 640),
   builder: (_) => _RemoteDevicesSheet(service: service),
 );
 

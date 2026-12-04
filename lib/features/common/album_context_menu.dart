@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../storage/database.dart';
 import 'context_menu.dart';
+import 'glass_overlays.dart';
 
 class AlbumContextMenu extends ConsumerWidget {
   const AlbumContextMenu({
@@ -121,7 +122,7 @@ class AlbumContextMenu extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         title: const Text('Delete album permanently?'),
         content: Text(
           '“$title” and all ${tracks.length} of its songs will be deleted '

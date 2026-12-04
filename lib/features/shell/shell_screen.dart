@@ -18,6 +18,7 @@ import '../downloads/downloads_screen.dart';
 import '../home/home_screen.dart';
 import '../library/library_screen.dart';
 import '../player/player_bar.dart';
+import '../player/player_bar_controls.dart';
 import '../player/player_side_panel.dart';
 import '../player/remote_devices.dart';
 import '../settings/settings_screen.dart';
@@ -26,7 +27,6 @@ import 'sidebar.dart';
 import 'dismiss_sheets_on_split.dart';
 import 'duo_split_body.dart';
 import 'sidebar_playlists.dart';
-import 'strip_navigation.dart';
 import 'vertical_bar_content.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
@@ -211,300 +211,177 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   Widget _buildScaffold(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final ios = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
-    final iosGlass = ref.watch(glassEffectsProvider) && ios;
     final verticalBar = ios ? GlassVerticalBar.maybeOf(context) : null;
     final wide =
         verticalBar == null &&
         SpotifinBreakpoints.showsRail(MediaQuery.sizeOf(context));
     final playerPanels = ref.watch(playerPanelProvider);
     final hasTrack = _active.state.track != null;
-    final showPlayerPanel =
-        width >= SpotifinBreakpoints.playerPanel &&
-        !playerPanels.isEmpty &&
-        hasTrack;
-    final playerPanelWidth = showPlayerPanel
-        ? _playerPanelWidth.clamp(_minimumPlayerPanelWidth, width * 0.5)
-        : 0.0;
     final selectedIndex = widget.controller.selectedIndex;
-    final glassEffects = ref.watch(glassEffectsProvider);
-    final glassOpacity = ref.watch(glassOpacityProvider);
     _visitedDestinations.add(selectedIndex);
     final content = SpotifinChromeInsets(
-      bottom: verticalBar != null && glassEffects
+      bottom: verticalBar != null
           ? SpotifinChromeInsets.stripBottom
-          : !wide && glassEffects
-          ? SpotifinChromeInsets.glassMobileBottom
-          : SpotifinChromeInsets.fallbackBottom,
-      child: Stack(
-        children: [
-          Positioned.fill(child: _buildDestinationStack(selectedIndex)),
-          if (!glassEffects)
-            const Positioned(left: 0, right: 0, bottom: 0, child: PlayerBar()),
-        ],
-      ),
+          : wide
+          ? SpotifinChromeInsets.fallbackBottom
+          : SpotifinChromeInsets.glassMobileBottom,
+      child: _buildDestinationStack(selectedIndex),
     );
     if (wide) {
-      return Scaffold(
-        backgroundColor: Colors.black,
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: Row(
-                children: [
-                  SpotifinSidebar(
-                    selectedIndex: selectedIndex,
-                    onDestinationSelected: widget.controller.selectDestination,
-                    extended: width >= SpotifinBreakpoints.extendedRail,
-                    destinations: _destinations,
-                    extendedContent: SidebarPlaylists(
-                      onSelected: _openPlaylist,
-                    ),
-                    footer: const RemoteDeviceButton(),
-                  ),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(
-                                SpotifinRadii.card,
-                              ),
-                              child: ColoredBox(
-                                color: SpotifinColors.background,
-                                child: _buildDestinationStack(selectedIndex),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (showPlayerPanel)
-                          SizedBox(
-                            width: playerPanelWidth,
-                            child: Row(
-                              children: [
-                                _PanelResizeHandle(
-                                  onDrag: (delta) => setState(() {
-                                    _playerPanelWidth =
-                                        (_playerPanelWidth - delta).clamp(
-                                          _minimumPlayerPanelWidth,
-                                          width * 0.5,
-                                        );
-                                  }),
-                                ),
-                                const Expanded(
-                                  child: Padding(
-                                    padding: EdgeInsets.fromLTRB(0, 8, 8, 96),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(SpotifinRadii.card),
-                                      ),
-                                      child: PlayerSidePanel(),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Positioned(left: 0, right: 0, bottom: 0, child: PlayerBar()),
-          ],
-        ),
+      return _buildWideScaffold(
+        width: width,
+        selectedIndex: selectedIndex,
+        hasTrack: hasTrack,
+        showPlayerPanel:
+            width >= SpotifinBreakpoints.playerPanel &&
+            !playerPanels.isEmpty &&
+            hasTrack,
+        content: content,
       );
     }
-    if (iosGlass) {
-      final showAccessory = hasTrack || _remoteSessions.sessions.isNotEmpty;
-      final accessory = hasTrack
-          ? const PlayerBar()
-          : const GlassContainer(
-              useOwnLayer: true,
-              quality: GlassQuality.premium,
-              shape: LiquidRoundedSuperellipse(borderRadius: 16),
-              clipBehavior: Clip.antiAlias,
-              child: RemoteNowPlayingBar(),
-            );
-      final plainBody = verticalBar == null
-          ? content
-          : VerticalBarContent(
-              content: content,
-              playerBar: showAccessory ? accessory : null,
-            );
-      return DuoSplitScope(
-        builder: (context, halfFolded) {
-          final duoSplit = halfFolded && hasTrack;
-          return DismissSheetsOnSplit(
-            split: duoSplit,
-            child: GlassScaffold(
-              backgroundColor: SpotifinColors.background,
-              settings: SpotifinGlass.settings(glassOpacity),
-              topEdgeFade: false,
-              bottomBar: GlassTabBar.bottom(
-                settings: SpotifinGlass.settings(glassOpacity),
-                indicatorSettings: SpotifinGlass.settings(glassOpacity),
-                selectedIndex: selectedIndex,
-                onTabSelected: widget.controller.selectDestination,
-                selectedIconColor: SpotifinColors.text,
-                unselectedIconColor: SpotifinColors.textMuted,
-                selectedLabelColor: SpotifinColors.text,
-                unselectedLabelColor: SpotifinColors.textMuted,
-                interactionGlowColor: SpotifinColors.accent,
-                bottomAccessorySpacing: 0,
-                bottomAccessory: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: accessory,
-                ),
-                bottomAccessoryEnabled: showAccessory && !duoSplit,
-                bottomAccessoryHeight: 74,
-                verticalPadding: 12,
-                tabs: _destinations
-                    .map(
-                      (item) => GlassTab(
-                        icon: Icon(item.icon),
-                        activeIcon: Icon(item.selectedIcon),
-                        label: item.label,
-                      ),
-                    )
-                    .toList(),
-              ),
-              body: duoSplit
-                  ? DuoSplitBody(
-                      panelOpen: !playerPanels.withoutPlayer.isEmpty,
-                      browsingBuilder: (_, inset) => SpotifinChromeInsets(
-                        bottom: inset,
-                        child: _buildDestinationStack(selectedIndex),
-                      ),
-                      fallbackBuilder: (_) => plainBody,
-                    )
-                  : plainBody,
-            ),
+    final showAccessory = hasTrack || _remoteSessions.sessions.isNotEmpty;
+    final accessory = hasTrack
+        ? const PlayerBar()
+        : const GlassSurface(
+            radius: SpotifinRadii.glass,
+            child: RemoteNowPlayingBar(),
           );
-        },
-      );
-    }
-    if (glassEffects) {
-      return GlassScaffold(
-        backgroundColor: SpotifinColors.background,
-        settings: SpotifinGlass.settings(glassOpacity),
-        topEdgeFade: false,
-        bottomBar: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: GlassContainer(
-            useOwnLayer: true,
-            quality: GlassQuality.premium,
-            settings: SpotifinGlass.settings(glassOpacity),
-            shape: const LiquidRoundedSuperellipse(borderRadius: 28),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (hasTrack)
-                  const PlayerBar(integratedMobile: true)
-                else
-                  const RemoteNowPlayingBar(),
-                MediaQuery.removePadding(
-                  context: context,
-                  removeTop: true,
-                  child: NavigationBar(
-                    height: 64,
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    selectedIndex: selectedIndex,
-                    onDestinationSelected: widget.controller.selectDestination,
-                    destinations: _destinations
-                        .map(
-                          (item) => NavigationDestination(
-                            icon: Icon(item.icon),
-                            selectedIcon: Icon(item.selectedIcon),
-                            label: item.label,
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        body: content,
-      );
-    }
-    final strip = verticalBar;
+    final plainBody = verticalBar == null
+        ? content
+        : VerticalBarContent(
+            content: content,
+            playerBar: showAccessory ? accessory : null,
+          );
     return DuoSplitScope(
       builder: (context, halfFolded) {
         final duoSplit = halfFolded && hasTrack;
         return DismissSheetsOnSplit(
           split: duoSplit,
-          child: _buildPlainScaffold(
-            selectedIndex: selectedIndex,
-            hasTrack: hasTrack,
-            strip: strip,
+          child: GlassScaffold(
+            backgroundColor: SpotifinColors.background,
+            settings: SpotifinGlass.settings,
+            topEdgeFade: false,
+            bottomBar: GlassTabBar.bottom(
+              settings: SpotifinGlass.settings,
+              indicatorSettings: SpotifinGlass.settings,
+              selectedIndex: selectedIndex,
+              onTabSelected: widget.controller.selectDestination,
+              selectedIconColor: SpotifinColors.accent,
+              unselectedIconColor: SpotifinColors.text,
+              selectedLabelColor: SpotifinColors.accent,
+              unselectedLabelColor: SpotifinColors.text,
+              interactionGlowColor: SpotifinColors.accent,
+              bottomAccessorySpacing: 0,
+              bottomAccessory: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: accessory,
+              ),
+              bottomAccessoryEnabled: showAccessory && !duoSplit,
+              bottomAccessoryHeight: 74,
+              verticalPadding: 12,
+              tabs: _destinations
+                  .map(
+                    (item) => GlassTab(
+                      icon: Icon(item.icon),
+                      activeIcon: Icon(item.selectedIcon),
+                      label: item.label,
+                    ),
+                  )
+                  .toList(),
+            ),
             body: duoSplit
                 ? DuoSplitBody(
                     panelOpen: !playerPanels.withoutPlayer.isEmpty,
-                    portraitBottomClearance: SpotifinSpacing.xs,
                     browsingBuilder: (_, inset) => SpotifinChromeInsets(
                       bottom: inset,
                       child: _buildDestinationStack(selectedIndex),
                     ),
-                    fallbackBuilder: (_) => content,
+                    fallbackBuilder: (_) => plainBody,
                   )
-                : content,
+                : plainBody,
           ),
         );
       },
     );
   }
 
-  Widget _buildPlainScaffold({
+  Widget _buildWideScaffold({
+    required double width,
     required int selectedIndex,
     required bool hasTrack,
-    required GlassVerticalBarData? strip,
-    required Widget body,
+    required bool showPlayerPanel,
+    required Widget content,
   }) {
+    const gap = SpotifinSpacing.xs;
+    final chromeBottom = hasTrack ? DesktopPlayerBar.height + gap * 2 : gap;
+    final playerPanelWidth = _playerPanelWidth.clamp(
+      _minimumPlayerPanelWidth,
+      width * 0.5,
+    );
     return Scaffold(
-      body: strip == null
-          ? body
-          : StripNavigation(
-              strip: strip,
-              selectedIndex: selectedIndex,
-              onSelected: widget.controller.selectDestination,
-              destinations: [
-                for (final item in _destinations)
-                  NavigationRailDestination(
-                    icon: Icon(item.icon),
-                    selectedIcon: Icon(item.selectedIcon),
-                    label: Text(item.label),
-                  ),
-              ],
-              child: body,
-            ),
-      bottomNavigationBar: strip != null && hasTrack
-          ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
+      backgroundColor: SpotifinColors.background,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Row(
               children: [
-                if (!hasTrack) const RemoteNowPlayingBar(),
-                if (strip == null)
-                  NavigationBar(
-                    selectedIndex: selectedIndex,
-                    onDestinationSelected: widget.controller.selectDestination,
-                    destinations: _destinations
-                        .map(
-                          (item) => NavigationDestination(
-                            icon: Icon(item.icon),
-                            selectedIcon: Icon(item.selectedIcon),
-                            label: item.label,
+                Padding(
+                  padding: EdgeInsets.fromLTRB(gap, gap, 0, chromeBottom),
+                  child: GlassSurface(
+                    radius: SpotifinRadii.glass,
+                    child: SpotifinSidebar(
+                      selectedIndex: selectedIndex,
+                      onDestinationSelected:
+                          widget.controller.selectDestination,
+                      extended: width >= SpotifinBreakpoints.extendedRail,
+                      destinations: _destinations,
+                      extendedContent: SidebarPlaylists(
+                        onSelected: _openPlaylist,
+                      ),
+                      footer: const RemoteDeviceButton(),
+                    ),
+                  ),
+                ),
+                Expanded(child: content),
+                if (showPlayerPanel)
+                  SizedBox(
+                    width: playerPanelWidth,
+                    child: Row(
+                      children: [
+                        _PanelResizeHandle(
+                          onDrag: (delta) => setState(() {
+                            _playerPanelWidth = (_playerPanelWidth - delta)
+                                .clamp(_minimumPlayerPanelWidth, width * 0.5);
+                          }),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              0,
+                              gap,
+                              gap,
+                              chromeBottom,
+                            ),
+                            child: const GlassSurface(
+                              radius: SpotifinRadii.glass,
+                              child: PlayerSidePanel(),
+                            ),
                           ),
-                        )
-                        .toList(),
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),
+          ),
+          const Positioned(
+            left: gap,
+            right: gap,
+            bottom: gap,
+            child: PlayerBar(),
+          ),
+        ],
+      ),
     );
   }
 
