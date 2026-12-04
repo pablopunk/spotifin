@@ -31,7 +31,7 @@ Spotifin is a free, open-source, Spotify-style music player that connects to you
 
 | Artwork-driven UI |
 | -------- |
-| ![Spotifin demo](assets/screenshots/demo.gif) |
+| <img src="assets/screenshots/demo.gif" width="2000" alt="Spotifin demo" /> |
 
 | iPhone Duo (open) | iPhone Duo (half folded) |
 | -------- | -------- |
