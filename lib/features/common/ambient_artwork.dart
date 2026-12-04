@@ -16,7 +16,7 @@ abstract final class AmbientArtworkStyle {
   static const scrim = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0x26000000), Color(0x8C000000)],
+    colors: [Color(0x66000000), Color(0xA6000000)],
   );
 }
 
@@ -103,8 +103,72 @@ class AmbientPageTransitionsBuilder extends PageTransitionsBuilder {
     context,
     animation,
     secondaryAnimation,
-    AmbientArtworkBackdrop(child: child),
+    _WindowAlignedBackdrop(child: child),
   );
+}
+
+class AmbientArtworkScope extends StatefulWidget {
+  const AmbientArtworkScope({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<AmbientArtworkScope> createState() => _AmbientArtworkScopeState();
+}
+
+class _AmbientArtworkScopeState extends State<AmbientArtworkScope> {
+  final _window = LayerLink();
+
+  @override
+  Widget build(BuildContext context) => _AmbientWindowLink(
+    link: _window,
+    child: CompositedTransformTarget(link: _window, child: widget.child),
+  );
+}
+
+class _AmbientWindowLink extends InheritedWidget {
+  const _AmbientWindowLink({required this.link, required super.child});
+
+  final LayerLink link;
+
+  static LayerLink? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AmbientWindowLink>()?.link;
+
+  @override
+  bool updateShouldNotify(_AmbientWindowLink oldWidget) =>
+      link != oldWidget.link;
+}
+
+class _WindowAlignedBackdrop extends StatelessWidget {
+  const _WindowAlignedBackdrop({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final window = _AmbientWindowLink.maybeOf(context);
+    if (window == null) return AmbientArtworkBackdrop(child: child);
+    final size = MediaQuery.sizeOf(context);
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            left: 0,
+            top: 0,
+            width: size.width,
+            height: size.height,
+            child: CompositedTransformFollower(
+              link: window,
+              showWhenUnlinked: false,
+              child: const IgnorePointer(child: AmbientArtworkBackdrop()),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
 }
 
 class AmbientArtworkPages extends StatelessWidget {

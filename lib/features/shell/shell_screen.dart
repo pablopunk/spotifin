@@ -137,8 +137,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     }
     return ListenableBuilder(
       listenable: widget.controller,
-      builder: (context, _) =>
-          GlassNavigationShell(child: Builder(builder: _buildShell)),
+      builder: (context, _) => AmbientArtworkScope(
+        child: GlassNavigationShell(child: Builder(builder: _buildShell)),
+      ),
     );
   }
 
