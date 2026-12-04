@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -7,7 +9,8 @@ import '../../app/theme.dart';
 abstract final class SpotifinGlass {
   static const tint = .8;
   static const _shaderTintScale = .4;
-  static const _fallbackMinimumTint = .35;
+  static const _fallbackTint = .5;
+  static const fallbackBackdropBlur = 30.0;
 
   static final theme = GlassThemeData.simple(
     blur: 8,
@@ -19,7 +22,7 @@ abstract final class SpotifinGlass {
   static LiquidGlassSettings get settings => _settingsFor(effectiveTint);
 
   static LiquidGlassSettings _settingsFor(double alpha) {
-    final fallbackRenderer = _usesFallbackRenderer;
+    final fallbackRenderer = usesFallbackRenderer;
     return LiquidGlassSettings(
       blur: 8,
       thickness: 28,
@@ -39,11 +42,11 @@ abstract final class SpotifinGlass {
   }
 
   static double get effectiveTint {
-    if (_usesFallbackRenderer) return tint.clamp(_fallbackMinimumTint, 1);
+    if (usesFallbackRenderer) return _fallbackTint;
     return tint * _shaderTintScale;
   }
 
-  static bool get _usesFallbackRenderer =>
+  static bool get usesFallbackRenderer =>
       kIsWeb ||
       defaultTargetPlatform == TargetPlatform.windows ||
       defaultTargetPlatform == TargetPlatform.linux;
@@ -62,15 +65,38 @@ class GlassSurface extends StatelessWidget {
   final Widget child;
   final double radius;
 
+  bool get _circle => radius == double.infinity;
+
   @override
-  Widget build(BuildContext context) => GlassContainer(
-    useOwnLayer: true,
-    quality: GlassQuality.premium,
-    settings: SpotifinGlass.settings,
-    shape: radius == double.infinity
-        ? const LiquidOval()
-        : LiquidRoundedSuperellipse(borderRadius: radius),
-    clipBehavior: Clip.antiAlias,
-    child: child,
+  Widget build(BuildContext context) {
+    final glass = GlassContainer(
+      useOwnLayer: true,
+      quality: GlassQuality.premium,
+      settings: SpotifinGlass.settings,
+      shape: _circle
+          ? const LiquidOval()
+          : LiquidRoundedSuperellipse(borderRadius: radius),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+    if (!SpotifinGlass.usesFallbackRenderer) return glass;
+    return _blurBehindFallbackGlass(glass);
+  }
+
+  Widget _blurBehindFallbackGlass(Widget glass) => ClipPath(
+    clipper: ShapeBorderClipper(
+      shape: _circle
+          ? const CircleBorder()
+          : RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(radius),
+            ),
+    ),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(
+        sigmaX: SpotifinGlass.fallbackBackdropBlur,
+        sigmaY: SpotifinGlass.fallbackBackdropBlur,
+      ),
+      child: glass,
+    ),
   );
 }

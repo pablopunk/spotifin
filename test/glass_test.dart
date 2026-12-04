@@ -26,7 +26,7 @@ void main() {
 
     final settings = SpotifinGlass.settings;
 
-    expect(settings.glassColor.a, closeTo(.8, .001));
+    expect(settings.glassColor.a, closeTo(.5, .001));
     expect(settings.backerColor, isNull);
   });
 

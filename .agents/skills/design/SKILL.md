@@ -27,7 +27,7 @@ Spotifin looks and behaves like a native Apple app (Apple Music on iOS 26 and ma
 - **Hover** (`#3A3A3C`): Hover, pressed, and inactive tracks
 - **Glass fill** (`#FFFFFF` at 8%): Selected rows and cards drawn on glass
 - **Separator** (`#38383A`): Hairline dividers
-- **Glass**: `GlassSurface` with `#1C1C1E` tint (32% on shader renderers, 80% on web and desktop fallbacks)
+- **Glass**: `GlassSurface` with `#1C1C1E` tint (32% on shader renderers; 50% plus a 30px backdrop blur on web and desktop fallbacks)
 
 ### Text
 - **Primary** (`#FFFFFF`): Titles and important content
@@ -67,6 +67,10 @@ Use the system font on iOS and macOS and **Manrope** elsewhere, with iOS text si
 | Button | 15px | 600 | Compact, direct labels |
 
 ## 5. Components
+
+### Ambient artwork
+- The current track's artwork, blurred (sigma 70), saturated 1.4x and dimmed by a black scrim, sits behind the whole window and behind every page (`AmbientArtworkBackdrop`), so glass picks up the artwork's colors
+- With nothing playing the background is plain black
 
 ### Glass chrome
 - Phones: `GlassTabBar.bottom` with the mini player (`PlayerBar`) as the accessory

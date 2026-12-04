@@ -1,0 +1,142 @@
+import 'dart:ui';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/providers.dart';
+import '../../app/theme.dart';
+import 'artwork.dart';
+
+abstract final class AmbientArtworkStyle {
+  static const blurSigma = 70.0;
+  static const artworkOpacity = .8;
+  static const saturation = 1.4;
+  static const fade = Duration(milliseconds: 900);
+  static const scrim = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x26000000), Color(0x8C000000)],
+  );
+}
+
+class AmbientArtworkBackdrop extends ConsumerWidget {
+  const AmbientArtworkBackdrop({this.child, super.key});
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = ref.watch(activePlaybackProvider);
+    return ListenableBuilder(
+      listenable: active,
+      builder: (context, _) {
+        final track = active.state.track;
+        final itemId = track == null ? null : track.albumId ?? track.id;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            const ColoredBox(color: SpotifinColors.background),
+            AnimatedSwitcher(
+              duration: AmbientArtworkStyle.fade,
+              layoutBuilder: (current, previous) => Stack(
+                fit: StackFit.expand,
+                children: [...previous, ?current],
+              ),
+              child: itemId == null
+                  ? const SizedBox.expand()
+                  : _BlurredArtwork(key: ValueKey(itemId), itemId: itemId),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(gradient: AmbientArtworkStyle.scrim),
+            ),
+            ?child,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _BlurredArtwork extends StatelessWidget {
+  const _BlurredArtwork({required this.itemId, super.key});
+
+  final String itemId;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: AmbientArtworkStyle.artworkOpacity,
+    child: ClipRect(
+      child: ImageFiltered(
+        imageFilter: ImageFilter.blur(
+          sigmaX: AmbientArtworkStyle.blurSigma,
+          sigmaY: AmbientArtworkStyle.blurSigma,
+          tileMode: TileMode.clamp,
+        ),
+        child: ColorFiltered(
+          colorFilter: _saturate(AmbientArtworkStyle.saturation),
+          child: FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.hardEdge,
+            child: Artwork(itemId: itemId, size: 128, borderRadius: 0),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class AmbientPageTransitionsBuilder extends PageTransitionsBuilder {
+  const AmbientPageTransitionsBuilder();
+
+  static const _platform = CupertinoPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => _platform.buildTransitions(
+    route,
+    context,
+    animation,
+    secondaryAnimation,
+    AmbientArtworkBackdrop(child: child),
+  );
+}
+
+class AmbientArtworkPages extends StatelessWidget {
+  const AmbientArtworkPages({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const transitions = AmbientPageTransitionsBuilder();
+    return Theme(
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: Colors.transparent,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.iOS: transitions,
+            TargetPlatform.macOS: transitions,
+          },
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+ColorFilter _saturate(double amount) {
+  const red = .2126, green = .7152, blue = .0722;
+  final keep = 1 - amount;
+  return ColorFilter.matrix([
+    red * keep + amount, green * keep, blue * keep, 0, 0, //
+    red * keep, green * keep + amount, blue * keep, 0, 0, //
+    red * keep, green * keep, blue * keep + amount, 0, 0, //
+    0, 0, 0, 1, 0,
+  ]);
+}

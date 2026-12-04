@@ -10,6 +10,7 @@ import '../../platform/duo_display.dart';
 import '../../services/playback/active_playback.dart';
 import '../../services/playback/remote_session_service.dart';
 import '../../storage/database.dart';
+import '../common/ambient_artwork.dart';
 import '../common/design_system.dart';
 import '../common/glass.dart';
 import '../coverflow/coverflow_overlay.dart';
@@ -322,6 +323,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       backgroundColor: SpotifinColors.background,
       body: Stack(
         children: [
+          const Positioned.fill(child: AmbientArtworkBackdrop()),
           Positioned.fill(
             child: Row(
               children: [
@@ -385,13 +387,15 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     );
   }
 
-  Widget _buildDestinationStack(int selectedIndex) => IndexedStack(
-    index: selectedIndex,
-    children: List.generate(
-      _screens.length,
-      (index) => _visitedDestinations.contains(index)
-          ? _buildDestinationNavigator(index)
-          : const SizedBox.shrink(),
+  Widget _buildDestinationStack(int selectedIndex) => AmbientArtworkPages(
+    child: IndexedStack(
+      index: selectedIndex,
+      children: List.generate(
+        _screens.length,
+        (index) => _visitedDestinations.contains(index)
+            ? _buildDestinationNavigator(index)
+            : const SizedBox.shrink(),
+      ),
     ),
   );
 
