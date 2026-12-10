@@ -219,6 +219,11 @@ final miniPlayerProvider = NotifierProvider<MiniPlayerController, bool>(
   MiniPlayerController.new,
 );
 
+final miniPlayerPanelProvider =
+    NotifierProvider<MiniPlayerPanelController, PlayerPanel?>(
+      MiniPlayerPanelController.new,
+    );
+
 final carControllerProvider = NotifierProvider<CarController, CarState>(
   CarController.new,
 );

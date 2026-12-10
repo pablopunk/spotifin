@@ -7,7 +7,9 @@ import '../../app/theme.dart';
 import '../common/ambient_artwork.dart';
 import '../common/design_system.dart';
 import '../../services/playback/active_playback.dart';
+import '../../platform/mini_player_window.dart';
 import 'mini_player_artwork_toggle.dart';
+import 'mini_player_panels.dart';
 import 'playback_position_slider.dart';
 import 'player_collection_links.dart';
 
@@ -17,20 +19,32 @@ class MiniPlayer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(activePlaybackProvider);
+    final panel = ref.watch(miniPlayerPanelProvider);
     return AmbientArtworkBackdrop(
-      child: DragToMoveArea(
-        child: Padding(
-          padding: const EdgeInsets.all(SpotifinSpacing.sm),
-          child: ListenableBuilder(
-            listenable: active,
-            builder: (context, _) => _content(context, active),
-          ),
+      child: ListenableBuilder(
+        listenable: active,
+        builder: (context, _) => Column(
+          children: [
+            SizedBox(
+              height: MiniPlayerWindow.size.height,
+              child: DragToMoveArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(SpotifinSpacing.sm),
+                  child: _header(context, active),
+                ),
+              ),
+            ),
+            if (panel != null)
+              Expanded(
+                child: MiniPlayerPanelView(panel: panel, active: active),
+              ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _content(BuildContext context, ActivePlayback active) {
+  Widget _header(BuildContext context, ActivePlayback active) {
     final track = active.state.track;
     if (track == null) return const SizedBox.shrink();
     return Row(
@@ -57,6 +71,8 @@ class MiniPlayer extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(width: SpotifinSpacing.xs),
+        const MiniPlayerPanelTabs(),
       ],
     );
   }

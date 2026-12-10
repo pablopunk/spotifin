@@ -22,7 +22,9 @@ class MiniPlayerWindowHost extends ConsumerStatefulWidget {
 
 class MiniPlayerWindowHostState extends ConsumerState<MiniPlayerWindowHost> {
   late final RegularWindowController _controller = RegularWindowController(
-    size: MiniPlayerWindow.size,
+    size: MiniPlayerWindow.sizeWithPanel(
+      open: ref.read(miniPlayerPanelProvider) != null,
+    ),
     title: 'Spotifin Mini Player',
     delegate: _CloseMiniPlayerOnDestroy(ref.read(miniPlayerProvider.notifier)),
   );
@@ -40,7 +42,30 @@ class MiniPlayerWindowHostState extends ConsumerState<MiniPlayerWindowHost> {
   }
 
   @override
-  Widget build(BuildContext context) => RegularWindow(
+  Widget build(BuildContext context) {
+    ref.listen(
+      miniPlayerPanelProvider,
+      (_, panel) => _resizeKeepingTopEdge(
+        MiniPlayerWindow.sizeWithPanel(open: panel != null),
+      ),
+    );
+    return _window();
+  }
+
+  void _resizeKeepingTopEdge(Size content) {
+    final window = _controller.nativeWindow;
+    if (window == null) return;
+    final frame = window.bounds.toRect();
+    final heightDelta = content.height - _controller.contentSize.height;
+    window.bounds = Rect.fromLTWH(
+      frame.left,
+      frame.top,
+      frame.width,
+      frame.height + heightDelta,
+    ).toNative();
+  }
+
+  Widget _window() => RegularWindow(
     controller: _controller,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
