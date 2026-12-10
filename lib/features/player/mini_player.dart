@@ -31,7 +31,7 @@ class MiniPlayer extends ConsumerWidget {
               ),
             SizedBox(
               height: MiniPlayerWindow.size.height,
-              child: DragToMoveArea(
+              child: _DragToMoveWithoutDoubleClickDelay(
                 child: Padding(
                   padding: const EdgeInsets.all(SpotifinSpacing.sm),
                   child: _header(context, active),
@@ -131,5 +131,18 @@ class _KnoblessProgress extends StatelessWidget {
       ),
       child: PlaybackPositionSlider(active: active),
     ),
+  );
+}
+
+class _DragToMoveWithoutDoubleClickDelay extends StatelessWidget {
+  const _DragToMoveWithoutDoubleClickDelay({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    onPanStart: (_) => WindowManager.instance.getCurrent()?.startDragging(),
+    child: child,
   );
 }
