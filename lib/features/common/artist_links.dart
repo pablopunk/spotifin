@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../storage/database.dart';
 import '../../storage/track_artists.dart';
 import '../library/library_screen.dart';
+import 'destination_navigator.dart';
 
 Future<void> openArtistCollection(
   BuildContext context,
@@ -15,7 +16,7 @@ Future<void> openArtistCollection(
 ) async {
   final tracks = await ref.read(databaseProvider).allTracks();
   if (!context.mounted) return;
-  Navigator.of(context).push(
+  subviewNavigatorOf(context).push(
     MaterialPageRoute<void>(
       builder: (_) => CollectionScreen(
         title: artist.name,
@@ -38,7 +39,7 @@ Future<void> openAlbumCollection(
   final albumTracks = track.albumId == null
       ? tracks.where((item) => item.album == track.album).toList()
       : tracks.where((item) => item.albumId == track.albumId).toList();
-  Navigator.of(context).push(
+  subviewNavigatorOf(context).push(
     MaterialPageRoute<void>(
       builder: (_) => CollectionScreen(
         title: track.album,

@@ -12,6 +12,7 @@ import '../../services/playback/remote_session_service.dart';
 import '../../storage/database.dart';
 import '../common/ambient_artwork.dart';
 import '../common/design_system.dart';
+import '../common/destination_navigator.dart';
 import '../common/glass.dart';
 import '../coverflow/coverflow_overlay.dart';
 import '../coverflow/coverflow_controller.dart';
@@ -164,7 +165,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         ref.read(mobileCoverflowRequestedProvider.notifier).clear();
       });
     }
-    return _buildScaffold(context);
+    return DestinationNavigatorScope(
+      navigatorKey: _navigatorKeys[widget.controller.selectedIndex],
+      child: _buildScaffold(context),
+    );
   }
 
   void _scheduleCoverflowOverlay(

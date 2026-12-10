@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotifin/app/providers.dart';
 import 'package:spotifin/app/theme.dart';
 import 'package:spotifin/features/common/artwork.dart';
+import 'package:spotifin/features/common/destination_navigator.dart';
 import 'package:spotifin/features/player/player_collection_links.dart';
 import 'package:spotifin/storage/database.dart';
 
@@ -57,6 +58,24 @@ void main() {
 
     await _close(tester, database);
   });
+
+  testWidgets(
+    'artist links open inside the destination and keep the player visible',
+    (tester) async {
+      final database = await _database();
+      final cantare = await _cantare(database);
+
+      await _pumpShell(tester, database, cantare);
+      await tester.tapOnText(find.textRange.ofSubstring('Lia Kali'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ARTIST'), findsOneWidget);
+      expect(find.text('Destination root'), findsNothing);
+      expect(find.byType(PlayerCollectionLinks), findsOneWidget);
+
+      await _close(tester, database);
+    },
+  );
 }
 
 Future<AppDatabase> _database() async {
@@ -109,4 +128,44 @@ Future<void> _close(WidgetTester tester, AppDatabase database) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump(const Duration(milliseconds: 1));
   await tester.runAsync(database.close);
+}
+
+Future<void> _pumpShell(
+  WidgetTester tester,
+  AppDatabase database,
+  Track track,
+) {
+  final destinationKey = GlobalKey<NavigatorState>();
+  return tester.pumpWidget(
+    ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(database)],
+      child: MaterialApp(
+        theme: buildTheme(),
+        home: DestinationNavigatorScope(
+          navigatorKey: destinationKey,
+          child: Scaffold(
+            body: Row(
+              children: [
+                Expanded(
+                  child: Navigator(
+                    key: destinationKey,
+                    onGenerateRoute: (_) => MaterialPageRoute<void>(
+                      builder: (_) => const Text('Destination root'),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 300,
+                  child: PlayerCollectionLinks(
+                    track: track,
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
