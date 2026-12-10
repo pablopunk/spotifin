@@ -25,6 +25,10 @@ class MiniPlayer extends ConsumerWidget {
         listenable: active,
         builder: (context, _) => Column(
           children: [
+            if (panel != null)
+              Expanded(
+                child: MiniPlayerPanelView(panel: panel, active: active),
+              ),
             SizedBox(
               height: MiniPlayerWindow.size.height,
               child: DragToMoveArea(
@@ -34,10 +38,6 @@ class MiniPlayer extends ConsumerWidget {
                 ),
               ),
             ),
-            if (panel != null)
-              Expanded(
-                child: MiniPlayerPanelView(panel: panel, active: active),
-              ),
           ],
         ),
       ),
