@@ -16,6 +16,7 @@ Spotifin is a free, open-source, Spotify-style music player that connects to you
 - 🎲 **Daily mixes** — auto-generated from your tags, refreshed every day
 - 📡 **Remote play** — control other devices or hand off playback mid-song
 - 🚘 **CarPlay** — browse recent tracks and shuffle-play your full library
+- 🪟 **Mini player** — an always-on-top desktop window with lyrics, queue, and history (macOS)
 - ⬇️ **Downtify** — add songs from outside your library in one click
 
 ## Download
@@ -45,6 +46,10 @@ Spotifin is a free, open-source, Spotify-style music player that connects to you
 | Remote play! |
 | -------- |
 | ![Web screenshot](assets/screenshots/remote%20play.png) |
+
+| Desktop mini player, always on top | Lyrics | Queue |
+| -------- | -------- | -------- |
+| ![Mini player](assets/screenshots/mini-player.png) | ![Mini player with lyrics](assets/screenshots/mini-player-lyrics.png) | ![Mini player with queue](assets/screenshots/mini-player-queue.png) |
 
 
 ## *Download songs* to your library with the [Downtify](https://downtify.henriquesebastiao.com/) integration

@@ -30,6 +30,7 @@ import '../platform/artwork_store.dart';
 import '../storage/database.dart';
 import 'state/app_controller.dart';
 import 'state/downtify_controller.dart';
+import 'state/mini_player_controller.dart';
 import 'state/player_panel_controller.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -212,6 +213,15 @@ final appControllerProvider = NotifierProvider<AppController, AppState>(
 final playerPanelProvider =
     NotifierProvider<PlayerPanelController, PlayerPanelState>(
       PlayerPanelController.new,
+    );
+
+final miniPlayerProvider = NotifierProvider<MiniPlayerController, bool>(
+  MiniPlayerController.new,
+);
+
+final miniPlayerPanelProvider =
+    NotifierProvider<MiniPlayerPanelController, PlayerPanel?>(
+      MiniPlayerPanelController.new,
     );
 
 final carControllerProvider = NotifierProvider<CarController, CarState>(
