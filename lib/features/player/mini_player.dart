@@ -4,6 +4,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
+import '../common/ambient_artwork.dart';
 import '../common/design_system.dart';
 import '../../services/playback/active_playback.dart';
 import 'mini_player_artwork_toggle.dart';
@@ -34,8 +35,7 @@ class MiniPlayer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(activePlaybackProvider);
-    return ColoredBox(
-      color: SpotifinColors.background,
+    return AmbientArtworkBackdrop(
       child: DragToMoveArea(
         child: Padding(
           padding: const EdgeInsets.all(SpotifinSpacing.sm),
@@ -58,7 +58,7 @@ class MiniPlayer extends ConsumerWidget {
         Expanded(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 track.name,
@@ -71,10 +71,7 @@ class MiniPlayer extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               _MiniTransport(active: active),
-              SizedBox(
-                height: 16,
-                child: PlaybackPositionSlider(active: active),
-              ),
+              _KnoblessProgress(active: active),
             ],
           ),
         ),
@@ -92,6 +89,7 @@ class _MiniTransport extends StatelessWidget {
   Widget build(BuildContext context) {
     final playing = active.state.playing;
     return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
           tooltip: 'Previous',
@@ -114,4 +112,26 @@ class _MiniTransport extends StatelessWidget {
       ],
     );
   }
+}
+
+class _KnoblessProgress extends StatelessWidget {
+  const _KnoblessProgress({required this.active});
+
+  final ActivePlayback active;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 12,
+    child: SliderTheme(
+      data: SliderTheme.of(context).copyWith(
+        trackHeight: 3,
+        thumbShape: SliderComponentShape.noThumb,
+        overlayShape: SliderComponentShape.noOverlay,
+        activeTrackColor: SpotifinColors.text,
+        inactiveTrackColor: SpotifinColors.controlFill,
+        trackShape: const RectangularSliderTrackShape(),
+      ),
+      child: PlaybackPositionSlider(active: active),
+    ),
+  );
 }
