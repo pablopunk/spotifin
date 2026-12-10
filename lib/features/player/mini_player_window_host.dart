@@ -1,7 +1,5 @@
 // ignore_for_file: implementation_imports, invalid_use_of_internal_member
 
-import 'dart:ui' show PlatformDispatcher;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,35 +12,15 @@ import '../../app/theme.dart';
 import '../../platform/mini_player_window.dart';
 import 'mini_player.dart';
 
-class SpotifinWindows extends ConsumerWidget {
-  const SpotifinWindows({required this.mainWindow, super.key});
-
-  final Widget mainWindow;
+class MiniPlayerWindowHost extends ConsumerStatefulWidget {
+  const MiniPlayerWindowHost({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mini = ref.watch(miniPlayerProvider);
-    return ViewCollection(
-      views: [
-        View(
-          view: PlatformDispatcher.instance.implicitView!,
-          child: mainWindow,
-        ),
-        if (mini) const _MiniPlayerWindowHost(),
-      ],
-    );
-  }
+  ConsumerState<MiniPlayerWindowHost> createState() =>
+      MiniPlayerWindowHostState();
 }
 
-class _MiniPlayerWindowHost extends ConsumerStatefulWidget {
-  const _MiniPlayerWindowHost();
-
-  @override
-  ConsumerState<_MiniPlayerWindowHost> createState() =>
-      _MiniPlayerWindowHostState();
-}
-
-class _MiniPlayerWindowHostState extends ConsumerState<_MiniPlayerWindowHost> {
+class MiniPlayerWindowHostState extends ConsumerState<MiniPlayerWindowHost> {
   late final RegularWindowController _controller = RegularWindowController(
     size: MiniPlayerWindow.size,
     title: 'Spotifin Mini Player',
