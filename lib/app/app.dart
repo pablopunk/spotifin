@@ -8,6 +8,7 @@ import '../features/car/car_bootstrap.dart';
 import '../features/car/carplay_shuffle.dart';
 import '../features/car/carplay_up_next.dart';
 import '../features/common/brand_logo.dart';
+import '../features/player/mini_player.dart';
 import '../features/shell/shell_controller.dart';
 import '../features/shell/shell_screen.dart';
 import '../features/updates/update_prompt.dart';
@@ -92,7 +93,10 @@ class _SpotifinAppState extends ConsumerState<SpotifinApp>
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       builder: (context, child) => DuoDisplayHost(
-        child: Material(type: MaterialType.transparency, child: child!),
+        child: Material(
+          type: MaterialType.transparency,
+          child: MiniPlayerGate(child: child!),
+        ),
       ),
       shortcuts: buildAppShortcuts(enabled: status == AppStatus.ready),
       actions: buildAppActions(

@@ -9,6 +9,7 @@ import '../common/artwork.dart';
 import '../common/design_system.dart';
 import '../common/glass.dart';
 import 'cast_button.dart';
+import 'mini_player_artwork_toggle.dart';
 import 'playback_position_slider.dart';
 import 'player_collection_links.dart';
 import 'player_panel_tabs.dart';
@@ -231,21 +232,21 @@ class _TrackSummary extends StatelessWidget {
   final double artworkSize;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(SpotifinRadii.small),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 320),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Artwork(
-            itemId: track.albumId ?? track.id,
-            size: artworkSize,
-            borderRadius: SpotifinRadii.small,
-          ),
-          const SizedBox(width: SpotifinSpacing.sm),
-          Flexible(
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 320),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MiniPlayerArtworkToggle(
+          itemId: track.albumId ?? track.id,
+          size: artworkSize,
+          fallbackOnTap: onTap,
+        ),
+        const SizedBox(width: SpotifinSpacing.sm),
+        Flexible(
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(SpotifinRadii.small),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,8 +265,8 @@ class _TrackSummary extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
