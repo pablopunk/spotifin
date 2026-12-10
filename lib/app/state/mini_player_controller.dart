@@ -8,9 +8,10 @@ class MiniPlayerController extends Notifier<bool> {
   @override
   bool build() => false;
 
-  void toggle() {
+  Future<void> toggle() async {
     if (!MiniPlayerWindow.isSupported) return;
-    state ? _window.exit() : _window.enter();
-    state = !state;
+    final entering = !state;
+    entering ? await _window.enter() : await _window.exit();
+    state = entering;
   }
 }
