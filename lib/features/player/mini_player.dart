@@ -21,7 +21,8 @@ class MiniPlayerGate extends ConsumerWidget {
     return Stack(
       children: [
         Offstage(offstage: mini, child: child),
-        if (mini) const Positioned.fill(child: MiniPlayer()),
+        if (mini)
+          Positioned.fill(child: Overlay.wrap(child: const MiniPlayer())),
       ],
     );
   }
