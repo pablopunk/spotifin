@@ -10,13 +10,14 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'app/app.dart';
 import 'features/common/glass.dart';
+import 'features/player/mini_player_window_host.dart';
 import 'platform/mini_player_window.dart';
 import 'services/updates/sparkle_updater.dart';
 
 Future<void> main() async {
+  MiniPlayerWindow.enableMultiWindow();
   WidgetsFlutterBinding.ensureInitialized();
   unawaited(SparkleUpdater.initialize());
-  await MiniPlayerWindow.restoreFullWindowAfterQuitInMiniMode();
   // just_audio has no native Linux/Windows implementation; register the
   // media_kit backend before JustAudioBackground wraps the platform instance.
   JustAudioMediaKit.title = 'Spotifin';
@@ -31,12 +32,15 @@ Future<void> main() async {
     androidNotificationOngoing: true,
   );
   await LiquidGlassWidgets.initialize();
-  runApp(
-    LiquidGlassWidgets.wrap(
-      brightnessResolver: Theme.maybeBrightnessOf,
-      adaptiveQuality: true,
-      theme: SpotifinGlass.theme,
-      child: const ProviderScope(child: SpotifinApp()),
-    ),
+  final mainWindow = LiquidGlassWidgets.wrap(
+    brightnessResolver: Theme.maybeBrightnessOf,
+    adaptiveQuality: true,
+    theme: SpotifinGlass.theme,
+    child: const SpotifinApp(),
   );
+  if (MiniPlayerWindow.isSupported) {
+    runWidget(ProviderScope(child: SpotifinWindows(mainWindow: mainWindow)));
+  } else {
+    runApp(ProviderScope(child: mainWindow));
+  }
 }

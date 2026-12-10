@@ -11,24 +11,6 @@ import 'mini_player_artwork_toggle.dart';
 import 'playback_position_slider.dart';
 import 'player_collection_links.dart';
 
-class MiniPlayerGate extends ConsumerWidget {
-  const MiniPlayerGate({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mini = ref.watch(miniPlayerProvider);
-    return Stack(
-      children: [
-        Offstage(offstage: mini, child: child),
-        if (mini)
-          Positioned.fill(child: Overlay.wrap(child: const MiniPlayer())),
-      ],
-    );
-  }
-}
-
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key});
 
