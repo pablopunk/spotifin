@@ -179,7 +179,7 @@ void main() {
     await tester.runAsync(database.close);
   });
 
-  testWidgets('hovered row shows hover surface and play overlay', (
+  testWidgets('hovered row shows a translucent tint and play overlay', (
     tester,
   ) async {
     final database = await makeDatabase();
@@ -199,7 +199,11 @@ void main() {
           .ancestor(of: find.text('Song'), matching: find.byType(Material))
           .first,
     );
-    expect(material.color, SpotifinColors.hover);
+    expect(material.color, SpotifinColors.glassFill);
+    expect(
+      tester.widget<ListTile>(find.byType(ListTile)).hoverColor,
+      Colors.transparent,
+    );
     expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(database.close);

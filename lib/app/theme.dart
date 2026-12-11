@@ -117,7 +117,7 @@ ThemeData buildTheme() {
     visualDensity: VisualDensity.standard,
     splashFactory: NoSplash.splashFactory,
     highlightColor: SpotifinColors.hover.withValues(alpha: .6),
-    hoverColor: SpotifinColors.hover.withValues(alpha: .5),
+    hoverColor: SpotifinColors.glassFill,
     focusColor: SpotifinColors.accent.withValues(alpha: .4),
     appBarTheme: const AppBarTheme(
       elevation: 0,
@@ -190,7 +190,7 @@ ThemeData buildTheme() {
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         foregroundColor: SpotifinColors.text,
-        hoverColor: SpotifinColors.hover,
+        hoverColor: SpotifinColors.glassFill,
         highlightColor: SpotifinColors.interactive,
       ),
     ),

@@ -116,12 +116,13 @@ class TrackTileContent extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.sm),
       child: Material(
-        color: hovered ? SpotifinColors.hover : Colors.transparent,
+        color: hovered ? SpotifinColors.glassFill : Colors.transparent,
         borderRadius: BorderRadius.circular(SpotifinRadii.small),
         child: Row(
           children: [
             Expanded(
               child: ListTile(
+                hoverColor: Colors.transparent,
                 minTileHeight: 64,
                 contentPadding: const EdgeInsets.only(left: SpotifinSpacing.xs),
                 leading: SizedBox.square(

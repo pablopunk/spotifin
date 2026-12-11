@@ -72,7 +72,6 @@ class _QueueItemState extends State<_QueueItem> {
       selected: widget.selected,
       selectedColor: SpotifinColors.accent,
       selectedTileColor: SpotifinColors.interactive,
-      hoverColor: SpotifinColors.hover,
       onTap: () => widget.active.playUpcomingIndex(widget.index),
       leading: Row(
         mainAxisSize: MainAxisSize.min,

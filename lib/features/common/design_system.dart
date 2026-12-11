@@ -322,6 +322,7 @@ class _SpotifinCollectionCardState extends State<SpotifinCollectionCard> {
           borderRadius: BorderRadius.circular(SpotifinRadii.panel),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
+            hoverColor: Colors.transparent,
             borderRadius: BorderRadius.circular(SpotifinRadii.panel),
             onTap: widget.onTap,
             child: Padding(

@@ -384,7 +384,6 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                     selectedTileColor:
                                         SpotifinColors.interactive,
                                     selectedColor: SpotifinColors.accent,
-                                    hoverColor: SpotifinColors.hover,
                                     onTap: () =>
                                         active.playUpcomingIndex(index),
                                     leading: Artwork(

@@ -197,7 +197,6 @@ class _HistoryRowState extends ConsumerState<_HistoryRow> {
     onEnter: (_) => setState(() => _hovered = true),
     onExit: (_) => setState(() => _hovered = false),
     child: ListTile(
-      hoverColor: SpotifinColors.hover,
       onTap: () =>
           ref.read(activePlaybackProvider).playHistoryTrack(widget.track),
       leading: ClipRRect(
