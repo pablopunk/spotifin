@@ -146,7 +146,7 @@ class SpotifinEmptyState extends StatelessWidget {
             width: 80,
             height: 80,
             decoration: const BoxDecoration(
-              color: SpotifinColors.interactive,
+              color: SpotifinColors.controlFill,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 38, color: SpotifinColors.textMuted),

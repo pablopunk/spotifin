@@ -130,7 +130,7 @@ class _HistoryErrorBanner extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: SpotifinColors.raised,
+        color: SpotifinColors.glassFill,
         borderRadius: BorderRadius.circular(SpotifinRadii.small),
       ),
       child: Padding(
@@ -162,7 +162,7 @@ class _HistoryOfflineBanner extends StatelessWidget {
     padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: SpotifinColors.raised,
+        color: SpotifinColors.glassFill,
         borderRadius: BorderRadius.all(Radius.circular(8)),
       ),
       child: Padding(

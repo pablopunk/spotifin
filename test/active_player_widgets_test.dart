@@ -433,15 +433,17 @@ void main() {
     tester,
   ) async {
     final active = FakeActivePlayback();
-    await pumpBar(tester, active);
+    await pumpBar(tester, active, size: const Size(390, 1400));
     active.emit(_castState(track: _track('remote', 'Remote Song')));
     await tester.pump();
 
     await tester.tap(find.text('Remote Song'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 1));
-    // Queue is the default details tab.
-    expect(find.text('Remote Song'), findsWidgets);
+    final selectedTile = tester.widget<ListTile>(
+      find.byWidgetPredicate((widget) => widget is ListTile && widget.selected),
+    );
+    expect(selectedTile.selectedTileColor, SpotifinColors.controlFill);
 
     await tester.tap(find.byTooltip('Next').last);
     await tester.pump();

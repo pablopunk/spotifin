@@ -153,7 +153,7 @@ class _MobileTrackQueueActionsState
     required String label,
     required Future<void> Function() onTap,
   }) => Material(
-    color: SpotifinColors.interactive,
+    color: SpotifinColors.controlFill,
     child: InkWell(
       onTap: () async {
         setState(_close);

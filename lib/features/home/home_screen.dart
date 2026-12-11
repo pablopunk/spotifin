@@ -371,7 +371,7 @@ class _SavedLibraryNotice extends StatelessWidget {
     ),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: SpotifinColors.raised,
+        color: SpotifinColors.glassFill,
         borderRadius: BorderRadius.circular(SpotifinRadii.small),
       ),
       child: Padding(

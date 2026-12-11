@@ -374,7 +374,7 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                     horizontalTitleGap: SpotifinSpacing.sm,
                                     selected: state.index != null && index == 0,
                                     selectedTileColor:
-                                        SpotifinColors.interactive,
+                                        SpotifinColors.controlFill,
                                     selectedColor: SpotifinColors.accent,
                                     onTap: () =>
                                         active.playUpcomingIndex(index),
@@ -470,7 +470,7 @@ class _CastingBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     decoration: BoxDecoration(
-      color: SpotifinColors.interactive,
+      color: SpotifinColors.glassFill,
       borderRadius: BorderRadius.circular(SpotifinRadii.small),
     ),
     child: Row(

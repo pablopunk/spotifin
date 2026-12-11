@@ -110,7 +110,7 @@ class _PlaylistTarget extends ConsumerWidget {
     builder: (context, candidates, _) => Material(
       color: candidates.isEmpty
           ? Colors.transparent
-          : SpotifinColors.interactive,
+          : SpotifinColors.controlFill,
       borderRadius: BorderRadius.circular(SpotifinRadii.small),
       child: ListTile(
         dense: true,
