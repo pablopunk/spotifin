@@ -5,6 +5,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotifin/app/providers.dart';
 import 'package:spotifin/app/state/app_controller.dart';
+import 'package:spotifin/app/theme.dart';
 import 'package:spotifin/features/common/artwork.dart';
 import 'package:spotifin/features/player/player_bar.dart';
 import 'package:spotifin/features/player/playback_position_slider.dart';
@@ -411,6 +412,16 @@ void main() {
 
     expect(find.text('hello'), findsOneWidget);
     expect(find.text('world'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.text('hello'),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is ColoredBox && widget.color == SpotifinColors.raised,
+        ),
+      ),
+      findsNothing,
+    );
 
     await tester.tap(find.text('world'));
     await tester.pump();

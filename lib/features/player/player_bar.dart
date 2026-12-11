@@ -340,24 +340,16 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                               horizontal: SpotifinSpacing.sm,
                             ),
                             sliver: SliverToBoxAdapter(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(
-                                  SpotifinRadii.card,
-                                ),
-                                child: ColoredBox(
-                                  color: SpotifinColors.raised,
-                                  child: _LyricsContent(
-                                    track: track,
-                                    active: active,
-                                    embedded: true,
-                                    follow: _followLyrics,
-                                    onLineTap: () {
-                                      if (!_followLyrics) {
-                                        setState(() => _followLyrics = true);
-                                      }
-                                    },
-                                  ),
-                                ),
+                              child: _LyricsContent(
+                                track: track,
+                                active: active,
+                                embedded: true,
+                                follow: _followLyrics,
+                                onLineTap: () {
+                                  if (!_followLyrics) {
+                                    setState(() => _followLyrics = true);
+                                  }
+                                },
                               ),
                             ),
                           )
