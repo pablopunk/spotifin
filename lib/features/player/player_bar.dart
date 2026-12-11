@@ -313,22 +313,13 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                 ],
                               ),
                               const SizedBox(height: 18),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: SpotifinTabBar(
-                                      labels: const [
-                                        'Lyrics',
-                                        'Queue',
-                                        'History',
-                                      ],
-                                      onTap: (index) => setState(() {
-                                        _detailsTab = index;
-                                        if (index == 0) _followLyrics = true;
-                                      }),
-                                    ),
-                                  ),
-                                ],
+                              SpotifinTabBar(
+                                labels: const ['Lyrics', 'Queue', 'History'],
+                                alignment: TabAlignment.center,
+                                onTap: (index) => setState(() {
+                                  _detailsTab = index;
+                                  if (index == 0) _followLyrics = true;
+                                }),
                               ),
                               const SizedBox(height: 8),
                             ],

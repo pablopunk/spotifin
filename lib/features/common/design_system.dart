@@ -89,12 +89,14 @@ class SpotifinTabBar extends StatelessWidget implements PreferredSizeWidget {
   const SpotifinTabBar({
     required this.labels,
     this.icons = const {},
+    this.alignment = TabAlignment.start,
     this.onTap,
     super.key,
   });
 
   final List<String> labels;
   final Map<String, IconData> icons;
+  final TabAlignment alignment;
   final ValueChanged<int>? onTap;
 
   @override
@@ -103,7 +105,7 @@ class SpotifinTabBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) => TabBar(
     isScrollable: true,
-    tabAlignment: TabAlignment.start,
+    tabAlignment: alignment,
     padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.xxs),
     indicatorPadding: const EdgeInsets.symmetric(vertical: 6),
     onTap: onTap,

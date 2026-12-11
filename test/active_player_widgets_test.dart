@@ -440,6 +440,14 @@ void main() {
     await tester.tap(find.text('Remote Song'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 1));
+    final tabBar = find.byType(TabBar);
+    final tabStrip = find.descendant(
+      of: tabBar,
+      matching: find.byType(SingleChildScrollView),
+    );
+    expect(tester.widget<TabBar>(tabBar).tabAlignment, TabAlignment.center);
+    expect(tester.getCenter(tabStrip).dx, closeTo(195, 1));
+
     final selectedTile = tester.widget<ListTile>(
       find.byWidgetPredicate((widget) => widget is ListTile && widget.selected),
     );
