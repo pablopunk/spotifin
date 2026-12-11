@@ -21,11 +21,13 @@ class RemoteSessionService extends ChangeNotifier {
     RemotePlayback playback,
     AppDatabase database, {
     WebSocketChannel Function(Uri)? socketConnector,
-  }) : _commands = RemoteCommandHandler(playback, database),
+  }) : _database = database,
+       _commands = RemoteCommandHandler(playback, database),
        _handoff = PlaybackHandoff(_client, playback, database),
        _socketConnector = socketConnector ?? WebSocketChannel.connect;
 
   final JellyfinClient _client;
+  final AppDatabase _database;
   final RemoteCommandHandler _commands;
   final PlaybackHandoff _handoff;
   final WebSocketChannel Function(Uri) _socketConnector;
@@ -43,12 +45,73 @@ class RemoteSessionService extends ChangeNotifier {
   String? _error;
   int _generation = 0;
   int _reconnectAttempt = 0;
+  String? _controlledSessionId;
+  Map<String, Track> _catalog = const {};
+  DateTime _sessionsReceivedAt = DateTime.now();
 
   List<RemoteSession> get sessions => _sessions;
   Set<String> get pendingSessionIds => _pendingSessionIds;
   bool get connected => _connected;
   bool get loading => _loading;
   String? get error => _error;
+
+  /// The device whose playback the main player controls, if any.
+  RemoteSession? get controlledSession {
+    final id = _controlledSessionId;
+    if (id == null) return null;
+    for (final session in _sessions) {
+      if (session.id == id) return session;
+    }
+    return null;
+  }
+
+  /// Local library tracks by id, loaded while a device is controlled.
+  Map<String, Track> get catalog => _catalog;
+
+  /// When [sessions] last arrived, for interpolating remote positions.
+  DateTime get sessionsReceivedAt => _sessionsReceivedAt;
+
+  Future<void> control(RemoteSession target) async {
+    _controlledSessionId = target.id;
+    notifyListeners();
+    final catalog = await _database.allTracks();
+    if (_controlledSessionId != target.id) return;
+    _catalog = {for (final track in catalog) track.id: track};
+    notifyListeners();
+  }
+
+  void releaseControl() {
+    if (_controlledSessionId == null) return;
+    _controlledSessionId = null;
+    _catalog = const {};
+    notifyListeners();
+  }
+
+  /// Ends remote control and moves the device's playback to this device.
+  Future<void> playHere() async {
+    final source = controlledSession;
+    releaseControl();
+    if (source?.nowPlayingItemId != null) await takeOver(source!);
+  }
+
+  Future<void> playItems(
+    RemoteSession target,
+    List<String> itemIds, {
+    int startIndex = 0,
+    Duration position = Duration.zero,
+  }) => _sendPlay(
+    target,
+    itemIds,
+    startIndex: startIndex,
+    position: position,
+    playCommand: 'PlayNow',
+  );
+
+  Future<void> queueItems(
+    RemoteSession target,
+    List<String> itemIds, {
+    required bool next,
+  }) => _sendPlay(target, itemIds, playCommand: next ? 'PlayNext' : 'PlayLast');
 
   Future<void> configure(JellyfinSession session) async {
     await clear();
@@ -89,7 +152,7 @@ class RemoteSessionService extends ChangeNotifier {
     try {
       final sessions = await _client.fetchSessions(session);
       if (!_isCurrent(generation, session)) return;
-      _sessions = sessions;
+      _replaceSessions(sessions);
       _error = null;
       notifyListeners();
     } catch (error) {
@@ -130,9 +193,29 @@ class RemoteSessionService extends ChangeNotifier {
       _withPending(source.id, () async {
         final session = _session;
         if (session == null) return;
-        _sessions = await _handoff.takeOver(session, source);
+        _replaceSessions(await _handoff.takeOver(session, source));
         notifyListeners();
       });
+
+  Future<void> _sendPlay(
+    RemoteSession target,
+    List<String> itemIds, {
+    int startIndex = 0,
+    Duration position = Duration.zero,
+    required String playCommand,
+  }) => _withPending(target.id, () async {
+    final session = _session;
+    if (session == null || itemIds.isEmpty) return;
+    await _client.sendPlayCommand(
+      session,
+      target.id,
+      itemIds,
+      startIndex: startIndex,
+      position: position,
+      playCommand: playCommand,
+    );
+    await refresh();
+  });
 
   Future<void> _sendPlaystate(
     RemoteSession target,
@@ -232,6 +315,7 @@ class RemoteSessionService extends ChangeNotifier {
       _commandQueue = _commandQueue
           .then<void>((_) async {
             if (generation != _generation) return;
+            if (type == 'Play') releaseControl();
             await _commands.handle(type, data);
           })
           .catchError((Object error) {
@@ -245,7 +329,7 @@ class RemoteSessionService extends ChangeNotifier {
   void _acceptSessions(List<dynamic> rows) {
     final session = _session;
     if (session == null) return;
-    _sessions = rows
+    final sessions = rows
         .whereType<Map<String, dynamic>>()
         .map(RemoteSession.fromJson)
         .where(
@@ -257,7 +341,17 @@ class RemoteSessionService extends ChangeNotifier {
               item.isActive,
         )
         .toList(growable: false);
+    _replaceSessions(sessions);
     notifyListeners();
+  }
+
+  void _replaceSessions(List<RemoteSession> sessions) {
+    _sessions = sessions;
+    _sessionsReceivedAt = DateTime.now();
+    if (_controlledSessionId != null && controlledSession == null) {
+      _controlledSessionId = null;
+      _catalog = const {};
+    }
   }
 
   void _sendSocket(String type, [Object? data]) {
@@ -312,6 +406,8 @@ class RemoteSessionService extends ChangeNotifier {
     _channel = null;
     _session = null;
     _sessions = const [];
+    _controlledSessionId = null;
+    _catalog = const {};
     _pendingSessionIds = const {};
     _connected = false;
     _loading = false;

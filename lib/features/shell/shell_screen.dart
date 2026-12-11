@@ -22,6 +22,7 @@ import '../library/library_screen.dart';
 import '../player/player_bar.dart';
 import '../player/player_bar_controls.dart';
 import '../player/player_side_panel.dart';
+import '../player/playback_device_menu.dart';
 import '../player/remote_devices.dart';
 import '../settings/settings_screen.dart';
 import 'shell_controller.dart';
@@ -385,7 +386,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
             bottom: gap,
             child: hasTrack
                 ? const PlayerBar()
-                : const GlassSurface.circle(child: RemoteDeviceButton()),
+                : const GlassSurface.circle(child: PlaybackDeviceButton()),
           ),
         ],
       ),

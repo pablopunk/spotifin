@@ -14,13 +14,12 @@ import '../common/design_system.dart';
 import '../common/glass.dart';
 import '../common/glass_overlays.dart';
 import '../common/track_tile.dart';
-import 'cast_button.dart';
 import 'history_list.dart';
 import 'playback_position_slider.dart';
 import 'player_bar_controls.dart';
 import 'player_artwork_carousel.dart';
 import 'player_collection_links.dart';
-import 'remote_devices.dart';
+import 'playback_device_menu.dart';
 
 class PlayerBar extends ConsumerWidget {
   const PlayerBar({this.integratedMobile = false, super.key});
@@ -131,6 +130,7 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
           _followLyrics = true;
         }
         final casting = state.destination == PlaybackDestination.cast;
+        final playingElsewhere = state.destination != PlaybackDestination.local;
         final fullQueue = state.queue;
         final queue = state.upcoming;
         final currentIndex = state.index;
@@ -180,14 +180,15 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                 ),
                               ),
                               const SizedBox(height: 32),
-                              if (casting)
+                              if (playingElsewhere)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
-                                  child: _CastingBanner(
+                                  child: _PlayingElsewhereBanner(
+                                    casting: casting,
                                     deviceName:
                                         state.connectedDeviceName ??
-                                        'Chromecast',
-                                    onStop: active.resumeHere,
+                                        'another device',
+                                    onPlayHere: active.resumeHere,
                                   ),
                                 ),
                               Center(
@@ -306,9 +307,7 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                     const AirPlayControl(),
                                     const SizedBox(width: SpotifinSpacing.sm),
                                   ],
-                                  const CastButton(),
-                                  const SizedBox(width: SpotifinSpacing.sm),
-                                  const RemoteDeviceButton(),
+                                  const PlaybackDeviceButton(),
                                   const Spacer(),
                                 ],
                               ),
@@ -451,11 +450,16 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
   }
 }
 
-class _CastingBanner extends StatelessWidget {
-  const _CastingBanner({required this.deviceName, required this.onStop});
+class _PlayingElsewhereBanner extends StatelessWidget {
+  const _PlayingElsewhereBanner({
+    required this.casting,
+    required this.deviceName,
+    required this.onPlayHere,
+  });
 
+  final bool casting;
   final String deviceName;
-  final Future<void> Function() onStop;
+  final Future<void> Function() onPlayHere;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -466,16 +470,23 @@ class _CastingBanner extends StatelessWidget {
     ),
     child: Row(
       children: [
-        const Icon(Icons.cast_connected_rounded, size: 18),
+        Icon(
+          casting ? Icons.cast_connected_rounded : Icons.devices_rounded,
+          size: 18,
+          color: SpotifinColors.accent,
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Casting to $deviceName',
+            casting ? 'Casting to $deviceName' : 'Playing on $deviceName',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        TextButton(onPressed: () => onStop(), child: const Text('Stop')),
+        TextButton(
+          onPressed: () => onPlayHere(),
+          child: const Text('Play here'),
+        ),
       ],
     ),
   );

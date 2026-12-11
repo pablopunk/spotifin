@@ -8,12 +8,11 @@ import '../../storage/database.dart';
 import '../common/artwork.dart';
 import '../common/design_system.dart';
 import '../common/glass.dart';
-import 'cast_button.dart';
 import 'mini_player_artwork_toggle.dart';
 import 'playback_position_slider.dart';
 import 'player_collection_links.dart';
 import 'player_panel_tabs.dart';
-import 'remote_devices.dart';
+import 'playback_device_menu.dart';
 
 class DesktopPlayerBar extends StatelessWidget {
   static const height = 88.0;
@@ -133,7 +132,6 @@ class MobilePlayerBar extends StatelessWidget {
       listenable: active,
       builder: (context, _) {
         final state = active.state;
-        final casting = state.destination == PlaybackDestination.cast;
         final content = Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -172,9 +170,7 @@ class MobilePlayerBar extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
-                                  casting && state.connectedDeviceName != null
-                                      ? 'Casting to ${state.connectedDeviceName} · ${track.artist}'
-                                      : track.artist,
+                                  _subtitleFor(state, track.artist),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: Theme.of(context).textTheme.bodySmall
@@ -187,8 +183,7 @@ class MobilePlayerBar extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           if (constraints.maxWidth >= 480) ...[
-                            const CastButton(),
-                            const RemoteDeviceButton(),
+                            const PlaybackDeviceButton(),
                             IconButton(
                               tooltip: 'Previous',
                               onPressed: active.previous,
@@ -483,8 +478,7 @@ class _DesktopUtilities extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CastButton(),
-            const RemoteDeviceButton(),
+            const PlaybackDeviceButton(),
             if (usesSidePanel)
               const PlayerPanelTabs()
             else ...[
@@ -589,4 +583,14 @@ String _formatTime(Duration value) {
   final minutes = value.inMinutes;
   final seconds = value.inSeconds.remainder(60).toString().padLeft(2, '0');
   return '$minutes:$seconds';
+}
+
+String _subtitleFor(ActivePlaybackState state, String artist) {
+  final device = state.connectedDeviceName;
+  return switch (state.destination) {
+    _ when device == null => artist,
+    PlaybackDestination.cast => 'Casting to $device · $artist',
+    PlaybackDestination.remoteSession => 'Playing on $device · $artist',
+    PlaybackDestination.local => artist,
+  };
 }

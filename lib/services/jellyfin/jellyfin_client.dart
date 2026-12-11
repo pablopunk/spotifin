@@ -464,10 +464,11 @@ class JellyfinClient {
     List<String> itemIds, {
     int startIndex = 0,
     Duration position = Duration.zero,
+    String playCommand = 'PlayNow',
   }) async {
     final response = await _http.post(
       _uri(session, '/Sessions/$sessionId/Playing', {
-        'playCommand': 'PlayNow',
+        'playCommand': playCommand,
         'itemIds': itemIds.join(','),
         'startIndex': '$startIndex',
         'startPositionTicks': '${position.inMicroseconds * 10}',

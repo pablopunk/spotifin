@@ -203,7 +203,7 @@ void main() {
       ),
     );
 
-    final devices = find.byTooltip('Other devices');
+    final devices = find.byTooltip('Connect to a device');
     expect(devices, findsOneWidget);
     expect(tester.getCenter(devices).dx, greaterThan(900));
     expect(tester.getCenter(devices).dy, greaterThan(750));
@@ -249,7 +249,7 @@ void main() {
     await tester.tap(find.text('Hold My Hand'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Previous'), findsOneWidget);
-    expect(find.byTooltip('Other devices'), findsOneWidget);
+    expect(find.byTooltip('Connect to a device'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

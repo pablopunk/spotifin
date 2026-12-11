@@ -9,11 +9,10 @@ import '../common/glass.dart';
 import '../common/artwork.dart';
 import '../common/design_system.dart';
 import '../common/track_tile.dart';
-import 'cast_button.dart';
 import 'player_bar_controls.dart';
 import 'player_collection_links.dart';
 import 'player_panel_tabs.dart';
-import 'remote_devices.dart';
+import 'playback_device_menu.dart';
 
 class PlayerCard extends ConsumerWidget {
   const PlayerCard({super.key});
@@ -216,8 +215,7 @@ class _CardToolbar extends StatelessWidget {
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CastButton(),
-          const RemoteDeviceButton(),
+          const PlaybackDeviceButton(),
           if (AirPlayControl.isSupported) const AirPlayControl(),
         ],
       ),

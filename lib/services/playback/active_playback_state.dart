@@ -3,7 +3,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../storage/database.dart';
 
 /// Which adapter [ActivePlayback] routes ordinary actions to.
-enum PlaybackDestination { local, cast }
+enum PlaybackDestination { local, cast, remoteSession }
 
 /// One ordinary action family gated by [ActivePlaybackState.capabilities].
 enum PlaybackCapability {
@@ -101,6 +101,6 @@ class ActivePlaybackState {
   /// Action families the current destination accepts right now.
   final Set<PlaybackCapability> capabilities;
 
-  /// Receiver friendly name while casting, null on local playback.
+  /// Chromecast or remote device name, null on local playback.
   final String? connectedDeviceName;
 }
