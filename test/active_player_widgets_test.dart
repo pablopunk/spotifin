@@ -10,6 +10,8 @@ import 'package:spotifin/features/common/artwork.dart';
 import 'package:spotifin/features/player/player_bar.dart';
 import 'package:spotifin/features/player/playback_position_slider.dart';
 import 'package:spotifin/features/player/player_card.dart';
+import 'package:spotifin/features/shell/shell_controller.dart';
+import 'package:spotifin/features/shell/shell_screen.dart';
 import 'package:spotifin/services/cast/cast_controller.dart';
 import 'package:spotifin/services/cast/cast_sender.dart';
 import 'package:spotifin/services/jellyfin/session.dart';
@@ -159,6 +161,7 @@ void main() {
           downloadStatusesProvider.overrideWith(
             (ref) => Stream.value(const {}),
           ),
+          allTracksStreamProvider.overrideWithValue(const Stream.empty()),
           castControllerProvider.overrideWithValue(cast),
           if (lyrics != null) lyricsProvider.overrideWithValue(lyrics),
         ],
@@ -181,6 +184,39 @@ void main() {
     expect(find.text('Remote Song'), findsOneWidget);
     expect(find.text('Casting to Living Room · Artist remote'), findsOneWidget);
     expect(find.text('Local Song'), findsNothing);
+  });
+
+  testWidgets('desktop places one devices button along the bottom', (
+    tester,
+  ) async {
+    final controller = ShellController();
+    addTearDown(controller.dispose);
+    final active = FakeActivePlayback();
+    const size = Size(1000, 800);
+    await pumpBar(
+      tester,
+      active,
+      size: size,
+      child: MediaQuery(
+        data: const MediaQueryData(size: size),
+        child: ShellScreen(controller: controller),
+      ),
+    );
+
+    final devices = find.byTooltip('Other devices');
+    expect(devices, findsOneWidget);
+    expect(tester.getCenter(devices).dx, greaterThan(900));
+    expect(tester.getCenter(devices).dy, greaterThan(750));
+
+    active.emit(_localState(_track('local', 'Local Song')));
+    await tester.pump();
+
+    expect(devices, findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(PlayerBar), matching: devices),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('paused cast routes toggle to the owner', (tester) async {

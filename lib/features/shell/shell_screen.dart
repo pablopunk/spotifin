@@ -347,7 +347,6 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                       extendedContent: SidebarPlaylists(
                         onSelected: _openPlaylist,
                       ),
-                      footer: const RemoteDeviceButton(),
                     ),
                   ),
                 ),
@@ -380,11 +379,13 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               ],
             ),
           ),
-          const Positioned(
-            left: gap,
+          Positioned(
+            left: hasTrack ? gap : null,
             right: gap,
             bottom: gap,
-            child: PlayerBar(),
+            child: hasTrack
+                ? const PlayerBar()
+                : const GlassSurface.circle(child: RemoteDeviceButton()),
           ),
         ],
       ),
