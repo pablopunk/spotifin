@@ -26,14 +26,14 @@ class PlayerPanelTabs extends ConsumerWidget {
         PlayerPanelTab(
           tooltip: 'Lyrics',
           label: 'Lyrics',
-          icon: Icons.lyrics_outlined,
+          icon: Icons.mic_rounded,
           selected: panels.lyrics,
           onPressed: controller.toggleLyrics,
         ),
         PlayerPanelTab(
           tooltip: 'Queue',
           label: 'Queue',
-          icon: Icons.queue_music_rounded,
+          icon: Icons.segment_rounded,
           selected: panels.queue,
           onPressed: controller.toggleQueue,
         ),

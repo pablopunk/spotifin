@@ -316,8 +316,8 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                               SpotifinTabBar(
                                 labels: const ['Lyrics', 'Queue', 'History'],
                                 icons: const {
-                                  'Lyrics': Icons.lyrics_outlined,
-                                  'Queue': Icons.queue_music_rounded,
+                                  'Lyrics': Icons.mic_rounded,
+                                  'Queue': Icons.segment_rounded,
                                   'History': Icons.history_rounded,
                                 },
                                 alignment: TabAlignment.center,

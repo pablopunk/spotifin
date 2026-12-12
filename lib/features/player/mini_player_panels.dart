@@ -13,8 +13,8 @@ class MiniPlayerPanelTabs extends ConsumerWidget {
   const MiniPlayerPanelTabs({super.key});
 
   static const _tabs = [
-    (PlayerPanel.lyrics, 'Lyrics', Icons.lyrics_outlined),
-    (PlayerPanel.queue, 'Queue', Icons.queue_music_rounded),
+    (PlayerPanel.lyrics, 'Lyrics', Icons.mic_rounded),
+    (PlayerPanel.queue, 'Queue', Icons.segment_rounded),
     (PlayerPanel.history, 'History', Icons.history_rounded),
   ];
 
