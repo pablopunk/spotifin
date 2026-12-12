@@ -89,10 +89,21 @@ class PlayerPanelTab extends StatelessWidget {
               : SpotifinColors.textMuted,
           visualDensity: VisualDensity.compact,
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            height: 1,
+            leadingDistribution: TextLeadingDistribution.even,
+          ),
         ),
         icon: Icon(icon, size: 18),
-        label: Text(label),
+        label: Text(
+          label,
+          textHeightBehavior: const TextHeightBehavior(
+            applyHeightToFirstAscent: false,
+            applyHeightToLastDescent: false,
+          ),
+        ),
       ),
     );
   }
