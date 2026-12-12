@@ -194,7 +194,8 @@ class QueueState {
   Map<String, int>? _rankWithAppended(String id) {
     final rank = _unshuffledRank;
     if (rank == null) return null;
-    return {...rank, id: _appendedRankBase + rank.length};
+    final lastAppended = rank.values.fold(_appendedRankBase - 1, math.max<int>);
+    return {...rank, id: lastAppended + 1};
   }
 
   static const _appendedRankBase = 1 << 30;
@@ -476,14 +477,20 @@ class QueueState {
     final prefixEnd = windowStart + prefixLength;
     final pool = _entries.sublist(prefixEnd);
     final anchor = _rankOfLastRankedEntry(_entries.sublist(0, prefixEnd));
-    int wrappedRank(QueueEntry entry) {
-      final value = rank[entry.id]!;
-      if (value >= _appendedRankBase || value > anchor) return value;
-      return value + rank.length;
+    int restoreGroup(int value) {
+      if (value >= _appendedRankBase) return 2;
+      return value > anchor ? 0 : 1;
+    }
+
+    int byRestoredOrder(QueueEntry a, QueueEntry b) {
+      final rankA = rank[a.id]!;
+      final rankB = rank[b.id]!;
+      final group = restoreGroup(rankA).compareTo(restoreGroup(rankB));
+      return group != 0 ? group : rankA.compareTo(rankB);
     }
 
     final ranked = pool.where((entry) => rank.containsKey(entry.id)).toList()
-      ..sort((a, b) => wrappedRank(a).compareTo(wrappedRank(b)));
+      ..sort(byRestoredOrder);
     final restored = [
       ...pool.where((entry) => !rank.containsKey(entry.id)),
       ...ranked,

@@ -598,6 +598,26 @@ void main() {
       expect(trackIds(restored), ['0', '1', '2', '3', '4', '5']);
     });
 
+    test('restart after removals keeps wraparound and append order', () {
+      var state = QueueState.prepare(
+        [
+          for (final id in ['A', 'B', 'C', 'D', 'E']) _track(id),
+        ],
+        startIndex: 1,
+        shuffle: true,
+        random: Random(1),
+        newId: _ids(),
+      ).removeTrack('C').removeTrack('D');
+      state = state
+          .append(_track('X'), newId: _ids('x-'))
+          .restartedFromFirst(newId: _ids('again-'))
+          .append(_track('Y'), newId: _ids('y-'));
+
+      final restored = state.toggleShuffle();
+
+      expect(trackIds(restored), ['B', 'E', 'A', 'X', 'Y']);
+    });
+
     test('shuffle off restores order across the unloaded tail', () {
       final state = QueueState.prepare(
         _tracks(250),
