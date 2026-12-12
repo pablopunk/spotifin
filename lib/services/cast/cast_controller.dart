@@ -831,12 +831,7 @@ class CastController extends ChangeNotifier {
       _castSnapshot = snapshot;
     }
     if (at >= queue.loadedEntries.length && castRepeatMode == LoopMode.all) {
-      queue = QueueState.restore(
-        queue.collectionTracks,
-        index: 0,
-        shuffle: queue.shuffle,
-        newId: _newCastId,
-      );
+      queue = queue.restartedFromFirst(newId: _newCastId);
       final first = queue.currentEntry;
       if (first == null) return;
       await _playOnReceiver(

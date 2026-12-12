@@ -177,14 +177,49 @@ class QueueState {
   /// Appends [track] as a distinct occurrence and stops automatic expansion.
   QueueState append(Track track, {required String Function() newId}) {
     final base = _collapsed();
-    final entries = [...base._entries, QueueEntry(id: newId(), track: track)];
+    final appended = QueueEntry(id: newId(), track: track);
+    final entries = [...base._entries, appended];
     return QueueState._(
       entries,
       windowStart: 0,
       windowEnd: entries.length,
       currentIndex: base.currentIndex,
       shuffle: shuffle,
-      unshuffledRank: _unshuffledRank,
+      unshuffledRank: _rankWithAppended(appended.id),
+    );
+  }
+
+  /// Appended entries rank after every collection entry, so shuffle off
+  /// still plays them last.
+  Map<String, int>? _rankWithAppended(String id) {
+    final rank = _unshuffledRank;
+    if (rank == null) return null;
+    return {...rank, id: _appendedRankBase + rank.length};
+  }
+
+  static const _appendedRankBase = 1 << 30;
+
+  /// Restarts from the first entry with fresh occurrence ids and every entry
+  /// loaded, as repeat-all does, keeping the pre-shuffle order.
+  QueueState restartedFromFirst({required String Function() newId}) {
+    if (_entries.isEmpty) return this;
+    final rank = _unshuffledRank;
+    final renamed = [
+      for (final entry in _entries)
+        (entry.id, QueueEntry(id: newId(), track: entry.track)),
+    ];
+    return QueueState._(
+      [for (final (_, entry) in renamed) entry],
+      windowStart: 0,
+      windowEnd: renamed.length,
+      currentIndex: 0,
+      shuffle: shuffle,
+      unshuffledRank: rank == null
+          ? null
+          : {
+              for (final (oldId, entry) in renamed)
+                if (rank[oldId] != null) entry.id: rank[oldId]!,
+            },
     );
   }
 
@@ -428,7 +463,8 @@ class QueueState {
 
   /// Rebuilds everything after the current entry in its pre-shuffle order:
   /// entries queued while shuffled play first, then the rest continue from
-  /// the current entry's original position and wrap around to the start.
+  /// the current entry's original position and wrap around to the start,
+  /// and entries appended while shuffled play last.
   /// The prefix through the current entry and the window size stay fixed.
   QueueState _unshuffleRemaining() {
     final rank = _unshuffledRank;
@@ -442,7 +478,8 @@ class QueueState {
     final anchor = _rankOfLastRankedEntry(_entries.sublist(0, prefixEnd));
     int wrappedRank(QueueEntry entry) {
       final value = rank[entry.id]!;
-      return value > anchor ? value : value + rank.length;
+      if (value >= _appendedRankBase || value > anchor) return value;
+      return value + rank.length;
     }
 
     final ranked = pool.where((entry) => rank.containsKey(entry.id)).toList()
@@ -469,7 +506,7 @@ class QueueState {
     final rank = _unshuffledRank!;
     for (final entry in prefix.reversed) {
       final value = rank[entry.id];
-      if (value != null) return value;
+      if (value != null && value < _appendedRankBase) return value;
     }
     return -1;
   }

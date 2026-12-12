@@ -568,6 +568,36 @@ void main() {
       expect(trackIds(restored), ['0', 'extra', '1', '2', '3', '4']);
     });
 
+    test('tracks appended while shuffled still play last', () {
+      final shuffled = QueueState.prepare(
+        _tracks(5),
+        startIndex: 0,
+        shuffle: true,
+        random: Random(3),
+        newId: _ids(),
+      ).append(_track('last'), newId: _ids('last-'));
+
+      final restored = shuffled.toggleShuffle();
+
+      expect(trackIds(restored), ['0', '1', '2', '3', '4', 'last']);
+    });
+
+    test('restarting from the first entry keeps the pre-shuffle order', () {
+      final shuffled = QueueState.prepare(
+        _tracks(6),
+        startIndex: 0,
+        shuffle: true,
+        random: Random(6),
+        newId: _ids(),
+      );
+
+      final restarted = shuffled.restartedFromFirst(newId: _ids('again-'));
+      final restored = restarted.toggleShuffle();
+
+      expect(restarted.entries.first.id, startsWith('again-'));
+      expect(trackIds(restored), ['0', '1', '2', '3', '4', '5']);
+    });
+
     test('shuffle off restores order across the unloaded tail', () {
       final state = QueueState.prepare(
         _tracks(250),
