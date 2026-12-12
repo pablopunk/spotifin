@@ -68,7 +68,7 @@ class _GlassAnchoredMenuRoute<T> extends PopupRoute<T> {
     delegate: _AboveAnchorLayout(anchor, MediaQuery.paddingOf(context)),
     child: ConstrainedBox(
       constraints: constraints,
-      child: GlassSurface(
+      child: GlassSurface.overContent(
         radius: SpotifinRadii.panel,
         child: Material(
           type: MaterialType.transparency,
