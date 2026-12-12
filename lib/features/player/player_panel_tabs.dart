@@ -19,7 +19,6 @@ class PlayerPanelTabs extends ConsumerWidget {
         if (includePlayer)
           PlayerPanelTab(
             tooltip: 'Now playing',
-            label: 'Player',
             icon: Icons.album_rounded,
             selected: panels.player,
             onPressed: controller.togglePlayer,
@@ -68,10 +67,13 @@ class PlayerPanelTab extends StatelessWidget {
   final String? label;
   final bool compact;
 
-  Color get _foreground =>
-      selected ? SpotifinColors.accent : SpotifinColors.textMuted;
+  Color get _selectedForeground =>
+      compact ? SpotifinColors.accent : SpotifinColors.text;
 
-  Color get _background => selected
+  Color get _foreground =>
+      selected ? _selectedForeground : SpotifinColors.textMuted;
+
+  Color get _background => selected && compact
       ? SpotifinColors.accent.withValues(alpha: .16)
       : Colors.transparent;
 
@@ -84,9 +86,7 @@ class PlayerPanelTab extends StatelessWidget {
       child: TextButton.icon(
         onPressed: onPressed,
         style: TextButton.styleFrom(
-          foregroundColor: selected
-              ? SpotifinColors.text
-              : SpotifinColors.textMuted,
+          foregroundColor: _foreground,
           visualDensity: VisualDensity.compact,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           textStyle: const TextStyle(
