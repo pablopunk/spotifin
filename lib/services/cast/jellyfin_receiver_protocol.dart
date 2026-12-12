@@ -17,6 +17,11 @@ abstract final class JellyfinReceiverProtocol {
   /// Cast messages are capped at 64 KiB; each item stub is ~130 bytes.
   static const maxItemsPerMessage = 300;
 
+  /// Sending a bitrate skips the receiver's bandwidth probe, which downloads
+  /// test files until one takes 2 s and so delays every first play. This is
+  /// the receiver's own device maximum, so it never limits audio quality.
+  static const receiverMaxBitrate = 120000000;
+
   static Map<String, Object?> playNow(
     JellyfinSession session, {
     required List<String> itemIds,
@@ -67,6 +72,7 @@ abstract final class JellyfinReceiverProtocol {
     'userId': session.userId,
     'accessToken': session.accessToken,
     'deviceId': session.deviceId,
+    'maxBitrate': receiverMaxBitrate,
   };
 
   static List<Map<String, Object?>> _itemStubs(
