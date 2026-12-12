@@ -318,11 +318,29 @@ class ChromeCastSender implements CastSender {
       if (!ended && GoogleCastSessionManager.instance.hasConnectedSession) {
         throw const CastException('Could not stop Chromecast playback.');
       }
+      await _untilNativeSessionEnds();
     } catch (error) {
       if (error is CastException) rethrow;
       throw CastException(_friendly(error));
     }
     _applyConnection(GoogleCastConnectState.disconnected, null);
+  }
+
+  /// `endSession` returns before the SDK tears the session down; local
+  /// playback must start after that teardown, not race it.
+  Future<void> _untilNativeSessionEnds() async {
+    final manager = GoogleCastSessionManager.instance;
+    if (manager.connectionState == GoogleCastConnectState.disconnected) return;
+    try {
+      await manager.currentSessionStream
+          .firstWhere(
+            (_) =>
+                manager.connectionState == GoogleCastConnectState.disconnected,
+          )
+          .timeout(const Duration(seconds: 3));
+    } on TimeoutException {
+      // Fall through: local playback reclaims the audio session anyway.
+    }
   }
 
   @override
