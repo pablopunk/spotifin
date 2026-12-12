@@ -126,6 +126,7 @@ void main() {
     when(() => cast.addListener(any())).thenReturn(null);
     when(() => cast.removeListener(any())).thenReturn(null);
     when(() => cast.isSupported).thenReturn(false);
+    when(cast.discoverInBackground).thenAnswer((_) async {});
     when(() => cast.isCasting).thenReturn(false);
     when(() => cast.connectionState)
         .thenReturn(CastConnectionState.disconnected);

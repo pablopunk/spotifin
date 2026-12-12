@@ -1289,13 +1289,19 @@ class CastController extends ChangeNotifier {
   /// return; the rejoin only runs when that automatic resume does not.
   Future<void> handleAppForeground() async {
     _foreground = true;
-    if (!_initialized) return;
+    if (!_initialized) return discoverInBackground();
     try {
       await _sender.startDiscovery();
     } catch (_) {}
     _connection = _sender.connectionState;
     if (_ownership == CastOwnership.recovering) _startSessionLossTimer();
     _safeNotify();
+  }
+
+  /// Starts Cast discovery early so devices are already known when the
+  /// device menu opens, like other Cast apps do at launch.
+  Future<void> discoverInBackground() async {
+    if (_isSupported()) await initialize();
   }
 
   /// Pauses discovery and rejoin attempts in the background. The receiver
