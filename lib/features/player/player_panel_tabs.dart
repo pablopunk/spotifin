@@ -19,24 +19,28 @@ class PlayerPanelTabs extends ConsumerWidget {
         if (includePlayer)
           PlayerPanelTab(
             tooltip: 'Now playing',
+            label: 'Player',
             icon: Icons.album_rounded,
             selected: panels.player,
             onPressed: controller.togglePlayer,
           ),
         PlayerPanelTab(
           tooltip: 'Lyrics',
+          label: 'Lyrics',
           icon: Icons.lyrics_outlined,
           selected: panels.lyrics,
           onPressed: controller.toggleLyrics,
         ),
         PlayerPanelTab(
           tooltip: 'Queue',
+          label: 'Queue',
           icon: Icons.queue_music_rounded,
           selected: panels.queue,
           onPressed: controller.toggleQueue,
         ),
         PlayerPanelTab(
           tooltip: 'History',
+          label: 'History',
           icon: Icons.history_rounded,
           selected: panels.history,
           onPressed: controller.toggleHistory,
@@ -53,6 +57,7 @@ class PlayerPanelTab extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onPressed,
+    this.label,
     this.compact = false,
   });
 
@@ -60,19 +65,45 @@ class PlayerPanelTab extends StatelessWidget {
   final IconData icon;
   final bool selected;
   final VoidCallback onPressed;
+  final String? label;
   final bool compact;
 
+  Color get _foreground =>
+      selected ? SpotifinColors.accent : SpotifinColors.textMuted;
+
+  Color get _background => selected
+      ? SpotifinColors.accent.withValues(alpha: .16)
+      : Colors.transparent;
+
   @override
-  Widget build(BuildContext context) => IconButton(
+  Widget build(BuildContext context) {
+    final label = this.label;
+    if (label == null || compact) return _buildIconOnly();
+    return Tooltip(
+      message: tooltip,
+      child: TextButton.icon(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          foregroundColor: _foreground,
+          backgroundColor: _background,
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+        icon: Icon(icon, size: 18),
+        label: Text(label),
+      ),
+    );
+  }
+
+  Widget _buildIconOnly() => IconButton(
     tooltip: tooltip,
     isSelected: selected,
     onPressed: onPressed,
     visualDensity: VisualDensity.compact,
-    color: selected ? SpotifinColors.accent : SpotifinColors.textMuted,
+    color: _foreground,
     style: IconButton.styleFrom(
-      backgroundColor: selected
-          ? SpotifinColors.accent.withValues(alpha: .16)
-          : Colors.transparent,
+      backgroundColor: _background,
       minimumSize: compact ? const Size.square(28) : null,
       fixedSize: compact ? const Size.square(28) : null,
       padding: compact ? EdgeInsets.zero : null,
