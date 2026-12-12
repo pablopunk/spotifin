@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../services/cast/cast_controller.dart';
+import '../common/glass_anchored_menu.dart';
 import '../../services/cast/cast_device.dart';
 import '../../services/jellyfin/remote_session.dart';
 import '../../services/playback/active_playback.dart';
@@ -52,12 +53,9 @@ Future<void> showPlaybackDeviceMenu(BuildContext context, WidgetRef ref) async {
   final active = ref.read(activePlaybackProvider);
   if (cast.isSupported) unawaited(cast.initialize());
   unawaited(remote.refresh());
-  final choice = await showMenu<PlaybackDeviceChoice>(
-    context: context,
-    useRootNavigator: true,
-    constraints: const BoxConstraints(minWidth: 260, maxWidth: 320),
-    position: _menuPositionFor(context),
-    items: [_LiveDeviceList(cast: cast, remote: remote, active: active)],
+  final choice = await showGlassAnchoredMenu<PlaybackDeviceChoice>(
+    anchorContext: context,
+    builder: (_) => _LiveDeviceList(cast: cast, remote: remote, active: active),
   );
   if (choice == null || !context.mounted) return;
   final switcher = ref.read(playbackDeviceSwitcherProvider);
@@ -77,28 +75,8 @@ Future<void> showPlaybackDeviceMenu(BuildContext context, WidgetRef ref) async {
   }
 }
 
-RelativeRect _menuPositionFor(BuildContext context) {
-  final button = context.findRenderObject()! as RenderBox;
-  final overlay =
-      Navigator.of(
-            context,
-            rootNavigator: true,
-          ).overlay!.context.findRenderObject()!
-          as RenderBox;
-  return RelativeRect.fromRect(
-    Rect.fromPoints(
-      button.localToGlobal(Offset.zero, ancestor: overlay),
-      button.localToGlobal(
-        button.size.bottomRight(Offset.zero),
-        ancestor: overlay,
-      ),
-    ),
-    Offset.zero & overlay.size,
-  );
-}
-
 /// Rebuilds while open so devices appear as discovery finds them.
-class _LiveDeviceList extends PopupMenuEntry<PlaybackDeviceChoice> {
+class _LiveDeviceList extends StatefulWidget {
   const _LiveDeviceList({
     required this.cast,
     required this.remote,
@@ -108,12 +86,6 @@ class _LiveDeviceList extends PopupMenuEntry<PlaybackDeviceChoice> {
   final CastController cast;
   final RemoteSessionService remote;
   final ActivePlayback active;
-
-  @override
-  double get height => kMinInteractiveDimension;
-
-  @override
-  bool represents(PlaybackDeviceChoice? value) => false;
 
   @override
   State<_LiveDeviceList> createState() => _LiveDeviceListState();
