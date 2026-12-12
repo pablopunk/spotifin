@@ -127,14 +127,14 @@ var SpotifinJellyfin = (function () {
       item.Id +
       '/universal?UserId=' +
       this.userId +
-      '&DeviceId=' +
-      encodeURIComponent(this.deviceId) +
       '&MaxStreamingBitrate=' +
       MAX_BITRATE +
       '&Container=' +
       encodeURIComponent(DIRECT_CONTAINERS) +
       '&TranscodingContainer=mp3&TranscodingProtocol=http&AudioCodec=mp3' +
-      '&EnableRedirection=true&EnableRemoteMedia=false&api_key=' +
+      '&EnableRedirection=false&EnableRemoteMedia=false&ApiKey=' +
+      this.token +
+      '&api_key=' +
       this.token
     );
   };

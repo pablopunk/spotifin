@@ -17,6 +17,13 @@
   var player = context.getPlayerManager();
 
   var server = null;
+
+  function reportReceiverError(event, detail) {
+    try {
+      var text = JSON.stringify({ event: event, detail: detail }).replace(/(api_key|ApiKey)=[^&"]+/g, '$1=…');
+      fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: text });
+    } catch (_) {}
+  }
   var repeatMode = messages.RepeatMode.REPEAT_OFF;
   var reported = null;
   var lastProgressAt = 0;
@@ -172,6 +179,7 @@
   // Errors back to the app (sender maps these types to messages)
 
   function onLoadFailure(error) {
+    reportReceiverError('loadFailure', { message: String(error), stack: error && error.stack });
     var unreachable = error instanceof TypeError || /Jellyfin answered/.test(String(error));
     broadcast(unreachable ? { type: 'connectionerror' } : playbackError('NoCompatibleStream'));
   }
@@ -255,7 +263,15 @@
   });
   player.addEventListener(events.TIME_UPDATE, onTimeUpdate);
   player.addEventListener(events.MEDIA_FINISHED, onFinished);
-  player.addEventListener(events.ERROR, function () {
+  player.addEventListener(events.ERROR, function (event) {
+    var media = player.getMediaInformation();
+    reportReceiverError('error', {
+      detailedErrorCode: event.detailedErrorCode,
+      reason: event.reason,
+      error: event.error && (event.error.message || String(event.error)),
+      contentType: media && media.contentType,
+      url: media && media.contentUrl,
+    });
     broadcastError('NoCompatibleStream');
   });
 
