@@ -89,7 +89,7 @@ class PlayerPanelTab extends StatelessWidget {
           foregroundColor: _foreground,
           visualDensity: VisualDensity.compact,
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          textStyle: const TextStyle(
+          textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             height: 1,
