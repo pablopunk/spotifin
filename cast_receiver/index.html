@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Spotifin</title>
+    <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+      }
+      cast-media-player {
+        --theme-hue: 170;
+        --progress-color: #39f4d1;
+        --background-color: #000;
+        --splash-image: url('logo.png');
+        --logo-image: url('logo.png');
+        --font-family: -apple-system, 'Helvetica Neue', Roboto, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <cast-media-player></cast-media-player>
+    <script src="jellyfin.js"></script>
+    <script src="receiver.js"></script>
+  </body>
+</html>

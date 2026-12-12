@@ -40,6 +40,7 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_googlecast._tcp</string>
+		<string>_41043E83._googlecast._tcp</string>
 		<string>_F007D354._googlecast._tcp</string>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>

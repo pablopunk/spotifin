@@ -219,7 +219,7 @@ void main() {
       await cast.connect(livingRoom);
       await pump();
 
-      expect(sender.initializedAppId, 'F007D354');
+      expect(sender.initializedAppId, '41043E83');
       expect(sender.commandNames, ['SetRepeatMode', 'PlayNow']);
       final playNow = sender.lastCommand('PlayNow');
       expect(playNow['serverAddress'], 'https://music.example.com/jellyfin');

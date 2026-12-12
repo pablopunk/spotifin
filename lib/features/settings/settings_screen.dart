@@ -58,7 +58,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               if (ref.watch(castControllerProvider).isSupported) ...[
                 const Divider(indent: 16, endIndent: 16),
-                const _UnstableCastReceiverSwitch(),
+                const _JellyfinCastReceiverSwitch(),
               ],
               const Divider(indent: 16, endIndent: 16),
               ListTile(
@@ -266,8 +266,8 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-class _UnstableCastReceiverSwitch extends ConsumerWidget {
-  const _UnstableCastReceiverSwitch();
+class _JellyfinCastReceiverSwitch extends ConsumerWidget {
+  const _JellyfinCastReceiverSwitch();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -275,10 +275,10 @@ class _UnstableCastReceiverSwitch extends ConsumerWidget {
     return ListenableBuilder(
       listenable: cast,
       builder: (context, _) => SwitchListTile.adaptive(
-        value: cast.useUnstableReceiver,
-        onChanged: cast.busy ? null : cast.setReceiverChannel,
-        title: const Text('Unstable Chromecast receiver'),
-        subtitle: const Text('Tracks the receiver main branch'),
+        value: cast.useJellyfinReceiver,
+        onChanged: cast.busy ? null : cast.setJellyfinReceiver,
+        title: const Text('Use Jellyfin’s Chromecast receiver'),
+        subtitle: const Text('Slower to start; use it if casting fails'),
       ),
     );
   }
