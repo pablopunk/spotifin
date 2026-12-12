@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -208,18 +209,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 actions: [
-                  IconButton(
-                    tooltip: 'Refresh library',
-                    onPressed: ref.watch(appControllerProvider).syncing
-                        ? null
-                        : ref.read(appControllerProvider.notifier).refresh,
-                    icon: ref.watch(appControllerProvider).syncing
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.refresh_rounded),
-                  ),
+                  if (!_usesPullToRefresh)
+                    IconButton(
+                      tooltip: 'Refresh library',
+                      onPressed: ref.watch(appControllerProvider).syncing
+                          ? null
+                          : ref.read(appControllerProvider.notifier).refresh,
+                      icon: ref.watch(appControllerProvider).syncing
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.refresh_rounded),
+                    ),
                   const SizedBox(width: 8),
                 ],
               ),
@@ -811,3 +813,7 @@ class _EmptyCatalog extends StatelessWidget {
     message: 'Check that this Jellyfin account can access a music library.',
   );
 }
+
+bool get _usesPullToRefresh =>
+    defaultTargetPlatform == TargetPlatform.iOS ||
+    defaultTargetPlatform == TargetPlatform.android;
