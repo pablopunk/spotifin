@@ -485,12 +485,12 @@ class _DesktopUtilities extends StatelessWidget {
               IconButton(
                 tooltip: 'Lyrics',
                 onPressed: onOpenLyrics,
-                icon: const Icon(Icons.lyrics_outlined, size: 19),
+                icon: const Icon(Icons.mic_rounded, size: 19),
               ),
               IconButton(
                 tooltip: 'Queue',
                 onPressed: onOpenQueue,
-                icon: const Icon(Icons.queue_music_rounded, size: 20),
+                icon: const Icon(Icons.segment_rounded, size: 20),
               ),
             ],
             const SizedBox(width: SpotifinSpacing.sm),

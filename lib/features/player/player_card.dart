@@ -219,7 +219,7 @@ class _CardToolbar extends StatelessWidget {
           if (AirPlayControl.isSupported) const AirPlayControl(),
         ],
       ),
-      const PlayerPanelTabs(includePlayer: false),
+      const PlayerPanelTabs(includePlayer: false, showLabels: false),
     ],
   );
 }

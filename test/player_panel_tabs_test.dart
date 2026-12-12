@@ -18,8 +18,10 @@ void main() {
     );
 
     bool selected(String tooltip) => tester
-        .widget<IconButton>(find.widgetWithIcon(IconButton, _icon(tooltip)))
-        .isSelected!;
+        .widget<PlayerPanelTab>(
+          find.widgetWithIcon(PlayerPanelTab, _icon(tooltip)),
+        )
+        .selected;
 
     expect(selected('Now playing'), isTrue);
     expect(selected('Queue'), isTrue);
@@ -58,7 +60,7 @@ void main() {
 
 IconData _icon(String tooltip) => switch (tooltip) {
   'Now playing' => Icons.album_rounded,
-  'Lyrics' => Icons.lyrics_outlined,
-  'Queue' => Icons.queue_music_rounded,
+  'Lyrics' => Icons.mic_rounded,
+  'Queue' => Icons.segment_rounded,
   _ => Icons.history_rounded,
 };

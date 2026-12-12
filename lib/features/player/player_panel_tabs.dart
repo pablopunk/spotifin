@@ -5,9 +5,14 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 
 class PlayerPanelTabs extends ConsumerWidget {
-  const PlayerPanelTabs({this.includePlayer = true, super.key});
+  const PlayerPanelTabs({
+    this.includePlayer = true,
+    this.showLabels = true,
+    super.key,
+  });
 
   final bool includePlayer;
+  final bool showLabels;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,18 +30,21 @@ class PlayerPanelTabs extends ConsumerWidget {
           ),
         PlayerPanelTab(
           tooltip: 'Lyrics',
-          icon: Icons.lyrics_outlined,
+          label: showLabels ? 'Lyrics' : null,
+          icon: Icons.mic_rounded,
           selected: panels.lyrics,
           onPressed: controller.toggleLyrics,
         ),
         PlayerPanelTab(
           tooltip: 'Queue',
-          icon: Icons.queue_music_rounded,
+          label: showLabels ? 'Queue' : null,
+          icon: Icons.segment_rounded,
           selected: panels.queue,
           onPressed: controller.toggleQueue,
         ),
         PlayerPanelTab(
           tooltip: 'History',
+          label: showLabels ? 'History' : null,
           icon: Icons.history_rounded,
           selected: panels.history,
           onPressed: controller.toggleHistory,
@@ -53,6 +61,7 @@ class PlayerPanelTab extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onPressed,
+    this.label,
     this.compact = false,
   });
 
@@ -60,19 +69,58 @@ class PlayerPanelTab extends StatelessWidget {
   final IconData icon;
   final bool selected;
   final VoidCallback onPressed;
+  final String? label;
   final bool compact;
 
+  Color get _selectedForeground =>
+      compact ? SpotifinColors.accent : SpotifinColors.text;
+
+  Color get _foreground =>
+      selected ? _selectedForeground : SpotifinColors.textMuted;
+
+  Color get _background => selected && compact
+      ? SpotifinColors.accent.withValues(alpha: .16)
+      : Colors.transparent;
+
   @override
-  Widget build(BuildContext context) => IconButton(
+  Widget build(BuildContext context) {
+    final label = this.label;
+    if (label == null || compact) return _buildIconOnly();
+    return Tooltip(
+      message: tooltip,
+      child: TextButton.icon(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          foregroundColor: _foreground,
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            height: 1,
+            leadingDistribution: TextLeadingDistribution.even,
+          ),
+        ),
+        icon: Icon(icon, size: 18),
+        label: Text(
+          label,
+          textHeightBehavior: const TextHeightBehavior(
+            applyHeightToFirstAscent: false,
+            applyHeightToLastDescent: false,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIconOnly() => IconButton(
     tooltip: tooltip,
     isSelected: selected,
     onPressed: onPressed,
     visualDensity: VisualDensity.compact,
-    color: selected ? SpotifinColors.accent : SpotifinColors.textMuted,
+    color: _foreground,
     style: IconButton.styleFrom(
-      backgroundColor: selected
-          ? SpotifinColors.accent.withValues(alpha: .16)
-          : Colors.transparent,
+      backgroundColor: _background,
       minimumSize: compact ? const Size.square(28) : null,
       fixedSize: compact ? const Size.square(28) : null,
       padding: compact ? EdgeInsets.zero : null,

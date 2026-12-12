@@ -314,6 +314,11 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                               const SizedBox(height: 18),
                               SpotifinTabBar(
                                 labels: const ['Lyrics', 'Queue', 'History'],
+                                icons: const {
+                                  'Lyrics': Icons.mic_rounded,
+                                  'Queue': Icons.segment_rounded,
+                                  'History': Icons.history_rounded,
+                                },
                                 alignment: TabAlignment.center,
                                 onTap: (index) => setState(() {
                                   _detailsTab = index;

@@ -76,7 +76,7 @@ class _PlayerLyricsPanelState extends ConsumerState<PlayerLyricsPanel> {
       final lines = snapshot.data ?? const [];
       if (lines.isEmpty) {
         return const SpotifinEmptyState(
-          icon: Icons.lyrics_outlined,
+          icon: Icons.mic_rounded,
           title: 'No lyrics found',
         );
       }
