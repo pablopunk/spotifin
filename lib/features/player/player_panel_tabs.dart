@@ -5,9 +5,14 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 
 class PlayerPanelTabs extends ConsumerWidget {
-  const PlayerPanelTabs({this.includePlayer = true, super.key});
+  const PlayerPanelTabs({
+    this.includePlayer = true,
+    this.showLabels = true,
+    super.key,
+  });
 
   final bool includePlayer;
+  final bool showLabels;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,21 +30,21 @@ class PlayerPanelTabs extends ConsumerWidget {
           ),
         PlayerPanelTab(
           tooltip: 'Lyrics',
-          label: 'Lyrics',
+          label: showLabels ? 'Lyrics' : null,
           icon: Icons.mic_rounded,
           selected: panels.lyrics,
           onPressed: controller.toggleLyrics,
         ),
         PlayerPanelTab(
           tooltip: 'Queue',
-          label: 'Queue',
+          label: showLabels ? 'Queue' : null,
           icon: Icons.segment_rounded,
           selected: panels.queue,
           onPressed: controller.toggleQueue,
         ),
         PlayerPanelTab(
           tooltip: 'History',
-          label: 'History',
+          label: showLabels ? 'History' : null,
           icon: Icons.history_rounded,
           selected: panels.history,
           onPressed: controller.toggleHistory,
