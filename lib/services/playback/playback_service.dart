@@ -762,11 +762,8 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
     final session = _session;
     if (session == null) return;
     final state = _state;
-    final enabled = !state.shuffle;
-    final candidate = enabled
-        ? state.withShuffle(true).shuffleRemaining(random: _random)
-        : state.withShuffle(false);
-    if (enabled && state.loadedEntries.isNotEmpty) {
+    final candidate = state.toggleShuffle(random: _random);
+    if (state.loadedEntries.isNotEmpty) {
       await _syncShuffleSources(
         before: state,
         after: candidate,

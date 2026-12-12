@@ -551,7 +551,7 @@ void main() {
   });
 
   test(
-    'toggling shuffle keeps the playing source and position intact',
+    'toggling shuffle on and off restores the order and keeps the source',
     () async {
       final harness = PlaybackHarness();
       addTearDown(harness.dispose);
@@ -596,18 +596,18 @@ void main() {
       expect(harness.player.stopCalls, stopCalls);
       expect(harness.player.playCalls, playCalls);
 
-      final shuffledUpcoming = harness.service.queue
-          .skip(21)
-          .map((track) => track.id)
-          .toList();
       await harness.service.toggleShuffle();
       await harness.settle();
 
       expect(harness.service.shuffle, isFalse);
+      expect(harness.service.queue.map((track) => track.id), originalOrder);
       expect(
-        harness.service.queue.skip(21).map((track) => track.id),
-        shuffledUpcoming,
+        harness.player.sources.map(
+          (source) => (source as IndexedAudioSource).tag.id as String,
+        ),
+        originalOrder,
       );
+      expect(identical(harness.player.sources[20], activeSource), isTrue);
       expect(harness.service.currentTrack?.id, 'track-80');
       expect(harness.player.position, const Duration(seconds: 42));
       expect(harness.player.stopCalls, stopCalls);

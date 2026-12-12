@@ -494,6 +494,94 @@ void main() {
       );
     });
   });
+
+  group('QueueState.toggleShuffle', () {
+    List<String> trackIds(QueueState state) =>
+        state.entries.map((entry) => entry.track.id).toList();
+
+    test('shuffle off after playing the first track continues in order', () {
+      final state = QueueState.prepare(
+        _tracks(10),
+        startIndex: 0,
+        shuffle: false,
+        newId: _ids(),
+      );
+
+      final shuffled = state.toggleShuffle(random: Random(4));
+      final restored = shuffled.toggleShuffle();
+
+      expect(trackIds(shuffled), isNot(trackIds(state)));
+      expect(restored.shuffle, isFalse);
+      expect(trackIds(restored), trackIds(state));
+    });
+
+    test('shuffle off on a shuffled start restores the collection order', () {
+      final shuffled = QueueState.prepare(
+        _tracks(10),
+        startIndex: 3,
+        shuffle: true,
+        random: Random(5),
+        newId: _ids(),
+      );
+
+      final restored = shuffled.toggleShuffle();
+
+      expect(restored.currentEntry!.track.id, '3');
+      expect(trackIds(restored), [
+        '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', //
+      ]);
+    });
+
+    test('shuffle off keeps played tracks and skips them ahead', () {
+      var state = QueueState.prepare(
+        _tracks(6),
+        startIndex: 0,
+        shuffle: true,
+        random: Random(2),
+        newId: _ids(),
+      );
+      final secondEntry = state.loadedEntries[1];
+      state = state.selectEntry(secondEntry.id);
+
+      final restored = state.toggleShuffle();
+      final played = trackIds(state).take(2).toList();
+      final current = int.parse(played.last);
+      final expectedUpcoming = [
+        for (var offset = 1; offset < 6; offset++) '${(current + offset) % 6}',
+      ].where((id) => !played.contains(id));
+
+      expect(trackIds(restored).take(2), played);
+      expect(trackIds(restored).skip(2), expectedUpcoming);
+    });
+
+    test('tracks queued while shuffled play next after shuffle off', () {
+      final shuffled = QueueState.prepare(
+        _tracks(5),
+        startIndex: 0,
+        shuffle: true,
+        random: Random(3),
+        newId: _ids(),
+      ).insertNext([_track('extra')], newId: _ids('next-'));
+
+      final restored = shuffled.toggleShuffle();
+
+      expect(trackIds(restored), ['0', 'extra', '1', '2', '3', '4']);
+    });
+
+    test('shuffle off restores order across the unloaded tail', () {
+      final state = QueueState.prepare(
+        _tracks(250),
+        startIndex: 0,
+        shuffle: false,
+        newId: _ids(),
+      );
+
+      final restored = state.toggleShuffle(random: Random(8)).toggleShuffle();
+
+      expect(trackIds(restored), trackIds(state));
+      expect(restored.windowEnd, state.windowEnd);
+    });
+  });
 }
 
 String Function() _ids([String prefix = 'id-']) {

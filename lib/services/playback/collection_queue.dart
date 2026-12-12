@@ -14,20 +14,33 @@ class CollectionQueue {
     math.Random? random,
     int? startIndex,
   }) {
-    if (tracks.isEmpty) {
-      return const CollectionQueue(context: [], index: 0);
-    }
+    final prepared = prepareOrder(
+      tracks,
+      shuffle: shuffle,
+      random: random,
+      startIndex: startIndex,
+    );
+    return CollectionQueue(context: prepared.context, index: prepared.index);
+  }
+
+  static PreparedOrder<T> prepareOrder<T>(
+    List<T> items, {
+    required bool shuffle,
+    math.Random? random,
+    int? startIndex,
+  }) {
+    if (items.isEmpty) return PreparedOrder<T>(context: const [], index: 0);
     if (!shuffle) {
-      final index = (startIndex ?? 0).clamp(0, tracks.length - 1);
-      return CollectionQueue(context: List.of(tracks), index: index);
+      final index = (startIndex ?? 0).clamp(0, items.length - 1);
+      return PreparedOrder(context: List.of(items), index: index);
     }
     final rng = random ?? math.Random();
-    final remaining = List.of(tracks);
+    final remaining = List.of(items);
     final requested = startIndex ?? rng.nextInt(remaining.length);
     final clamped = requested.clamp(0, remaining.length - 1);
     final first = remaining.removeAt(clamped);
     remaining.shuffle(rng);
-    return CollectionQueue(context: [first, ...remaining], index: 0);
+    return PreparedOrder(context: [first, ...remaining], index: 0);
   }
 
   static RemainderShuffle shuffleRemainder({
@@ -53,6 +66,13 @@ class CollectionQueue {
       tail: [for (final entry in shuffledTail) entry.track],
     );
   }
+}
+
+class PreparedOrder<T> {
+  const PreparedOrder({required this.context, required this.index});
+
+  final List<T> context;
+  final int index;
 }
 
 class RemainderShuffle {
