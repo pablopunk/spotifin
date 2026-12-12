@@ -494,6 +494,144 @@ void main() {
       );
     });
   });
+
+  group('QueueState.toggleShuffle', () {
+    List<String> trackIds(QueueState state) =>
+        state.entries.map((entry) => entry.track.id).toList();
+
+    test('shuffle off after playing the first track continues in order', () {
+      final state = QueueState.prepare(
+        _tracks(10),
+        startIndex: 0,
+        shuffle: false,
+        newId: _ids(),
+      );
+
+      final shuffled = state.toggleShuffle(random: Random(4));
+      final restored = shuffled.toggleShuffle();
+
+      expect(trackIds(shuffled), isNot(trackIds(state)));
+      expect(restored.shuffle, isFalse);
+      expect(trackIds(restored), trackIds(state));
+    });
+
+    test('shuffle off on a shuffled start restores the collection order', () {
+      final shuffled = QueueState.prepare(
+        _tracks(10),
+        startIndex: 3,
+        shuffle: true,
+        random: Random(5),
+        newId: _ids(),
+      );
+
+      final restored = shuffled.toggleShuffle();
+
+      expect(restored.currentEntry!.track.id, '3');
+      expect(trackIds(restored), [
+        '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', //
+      ]);
+    });
+
+    test('shuffle off keeps played tracks and skips them ahead', () {
+      var state = QueueState.prepare(
+        _tracks(6),
+        startIndex: 0,
+        shuffle: true,
+        random: Random(2),
+        newId: _ids(),
+      );
+      final secondEntry = state.loadedEntries[1];
+      state = state.selectEntry(secondEntry.id);
+
+      final restored = state.toggleShuffle();
+      final played = trackIds(state).take(2).toList();
+      final current = int.parse(played.last);
+      final expectedUpcoming = [
+        for (var offset = 1; offset < 6; offset++) '${(current + offset) % 6}',
+      ].where((id) => !played.contains(id));
+
+      expect(trackIds(restored).take(2), played);
+      expect(trackIds(restored).skip(2), expectedUpcoming);
+    });
+
+    test('tracks queued while shuffled play next after shuffle off', () {
+      final shuffled = QueueState.prepare(
+        _tracks(5),
+        startIndex: 0,
+        shuffle: true,
+        random: Random(3),
+        newId: _ids(),
+      ).insertNext([_track('extra')], newId: _ids('next-'));
+
+      final restored = shuffled.toggleShuffle();
+
+      expect(trackIds(restored), ['0', 'extra', '1', '2', '3', '4']);
+    });
+
+    test('tracks appended while shuffled still play last', () {
+      final shuffled = QueueState.prepare(
+        _tracks(5),
+        startIndex: 0,
+        shuffle: true,
+        random: Random(3),
+        newId: _ids(),
+      ).append(_track('last'), newId: _ids('last-'));
+
+      final restored = shuffled.toggleShuffle();
+
+      expect(trackIds(restored), ['0', '1', '2', '3', '4', 'last']);
+    });
+
+    test('restarting from the first entry keeps the pre-shuffle order', () {
+      final shuffled = QueueState.prepare(
+        _tracks(6),
+        startIndex: 0,
+        shuffle: true,
+        random: Random(6),
+        newId: _ids(),
+      );
+
+      final restarted = shuffled.restartedFromFirst(newId: _ids('again-'));
+      final restored = restarted.toggleShuffle();
+
+      expect(restarted.entries.first.id, startsWith('again-'));
+      expect(trackIds(restored), ['0', '1', '2', '3', '4', '5']);
+    });
+
+    test('restart after removals keeps wraparound and append order', () {
+      var state = QueueState.prepare(
+        [
+          for (final id in ['A', 'B', 'C', 'D', 'E']) _track(id),
+        ],
+        startIndex: 1,
+        shuffle: true,
+        random: Random(1),
+        newId: _ids(),
+      ).removeTrack('C').removeTrack('D');
+      state = state
+          .append(_track('X'), newId: _ids('x-'))
+          .restartedFromFirst(newId: _ids('again-'))
+          .append(_track('Y'), newId: _ids('y-'));
+
+      final restored = state.toggleShuffle();
+
+      expect(trackIds(restored), ['B', 'E', 'A', 'X', 'Y']);
+    });
+
+    test('shuffle off restores order across the unloaded tail', () {
+      final state = QueueState.prepare(
+        _tracks(250),
+        startIndex: 0,
+        shuffle: false,
+        newId: _ids(),
+      );
+
+      final restored = state.toggleShuffle(random: Random(8)).toggleShuffle();
+
+      expect(trackIds(restored), trackIds(state));
+      expect(restored.windowEnd, state.windowEnd);
+    });
+  });
 }
 
 String Function() _ids([String prefix = 'id-']) {

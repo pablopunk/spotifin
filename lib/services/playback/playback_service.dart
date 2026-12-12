@@ -762,11 +762,8 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
     final session = _session;
     if (session == null) return;
     final state = _state;
-    final enabled = !state.shuffle;
-    final candidate = enabled
-        ? state.withShuffle(true).shuffleRemaining(random: _random)
-        : state.withShuffle(false);
-    if (enabled && state.loadedEntries.isNotEmpty) {
+    final candidate = state.toggleShuffle(random: _random);
+    if (state.loadedEntries.isNotEmpty) {
       await _syncShuffleSources(
         before: state,
         after: candidate,
@@ -957,6 +954,11 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
       if (selectedIndex < 0) selectedIndex = retained.length - 1;
     }
     final tracks = [for (final entry in retained) entry.$2];
+    final savedRanks = (snapshot['unshuffledRanks'] as List<dynamic>?)
+        ?.cast<int?>();
+    final ranks = savedRanks?.length == ids.length
+        ? [for (final entry in retained) savedRanks![entry.$1]]
+        : null;
     // Older snapshots may contain a persisted 'history' list from when the
     // app maintained its own duplicate history. It is intentionally ignored:
     // Jellyfin is the durable history store and the session overlay starts
@@ -966,6 +968,7 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
       index: selectedIndex,
       shuffle: snapshot['shuffle'] as bool? ?? false,
       newId: _newPlaylistItemId,
+      unshuffledRanks: ranks,
     );
     final milliseconds = selectedOccurrenceSurvived
         ? snapshot['positionMilliseconds'] as int? ?? 0
@@ -1391,6 +1394,7 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
     'index': state.currentIndex ?? 0,
     'positionMilliseconds': position.inMilliseconds,
     'shuffle': state.shuffle,
+    'unshuffledRanks': state.loadedUnshuffledRanks,
   });
 
   Future<void> _persistCommittedState(int generation) =>

@@ -34,6 +34,7 @@ class QueueState {
     required this.windowEnd,
     required this.currentIndex,
     required this.shuffle,
+    this._unshuffledRank,
   });
 
   /// Empty queue: no entries, zero window bounds, null current index.
@@ -56,16 +57,16 @@ class QueueState {
     required String Function() newId,
   }) {
     if (tracks.isEmpty) return QueueState.empty();
-    final prepared = CollectionQueue.prepare(
-      tracks,
+    final original = [
+      for (final track in tracks) QueueEntry(id: newId(), track: track),
+    ];
+    final prepared = CollectionQueue.prepareOrder(
+      original,
       shuffle: shuffle,
       random: random,
       startIndex: startIndex,
     );
-    final entries = [
-      for (final track in prepared.context)
-        QueueEntry(id: newId(), track: track),
-    ];
+    final entries = prepared.context;
     final start = math.max(0, prepared.index - _queueLookBehind);
     final end = math.min(entries.length, start + _initialQueueSize);
     return QueueState._(
@@ -74,29 +75,53 @@ class QueueState {
       windowEnd: end,
       currentIndex: prepared.index - start,
       shuffle: shuffle,
+      unshuffledRank: shuffle ? _rankOf(original) : null,
     );
   }
 
+  static Map<String, int> _rankOf(List<QueueEntry> entries) => {
+    for (var index = 0; index < entries.length; index++)
+      entries[index].id: index,
+  };
+
   /// Restores state from a saved legacy queue: every supplied track is
   /// loaded, the selected index is clamped, and fresh occurrence ids are
-  /// allocated. Empty input stays empty.
+  /// allocated. [unshuffledRanks], aligned with [tracks], brings back the
+  /// pre-shuffle order. Empty input stays empty.
   factory QueueState.restore(
     List<Track> tracks, {
     required int index,
     required bool shuffle,
     required String Function() newId,
+    List<int?>? unshuffledRanks,
   }) {
     if (tracks.isEmpty) return QueueState.empty();
     final entries = [
       for (final track in tracks) QueueEntry(id: newId(), track: track),
     ];
+    final ranks = shuffle && unshuffledRanks?.length == entries.length
+        ? unshuffledRanks
+        : null;
     return QueueState._(
       entries,
       windowStart: 0,
       windowEnd: entries.length,
       currentIndex: index.clamp(0, entries.length - 1),
       shuffle: shuffle,
+      unshuffledRank: ranks == null
+          ? null
+          : {
+              for (var i = 0; i < entries.length; i++)
+                if (ranks[i] != null) entries[i].id: ranks[i]!,
+            },
     );
+  }
+
+  /// Pre-shuffle position of each loaded entry, or null when not shuffled.
+  List<int?>? get loadedUnshuffledRanks {
+    final rank = _unshuffledRank;
+    if (rank == null) return null;
+    return [for (final entry in loadedEntries) rank[entry.id]];
   }
 
   static const _initialQueueSize = 100;
@@ -112,6 +137,10 @@ class QueueState {
   final int? currentIndex;
 
   final bool shuffle;
+
+  /// Position of each occurrence id in the order the queue had before
+  /// shuffle reordered it, so turning shuffle off can restore that order.
+  final Map<String, int>? _unshuffledRank;
 
   /// Full collection of entries (loaded plus any unloaded tail).
   List<QueueEntry> get entries => UnmodifiableListView(_entries);
@@ -166,13 +195,50 @@ class QueueState {
   /// Appends [track] as a distinct occurrence and stops automatic expansion.
   QueueState append(Track track, {required String Function() newId}) {
     final base = _collapsed();
-    final entries = [...base._entries, QueueEntry(id: newId(), track: track)];
+    final appended = QueueEntry(id: newId(), track: track);
+    final entries = [...base._entries, appended];
     return QueueState._(
       entries,
       windowStart: 0,
       windowEnd: entries.length,
       currentIndex: base.currentIndex,
       shuffle: shuffle,
+      unshuffledRank: _rankWithAppended(appended.id),
+    );
+  }
+
+  /// Appended entries rank after every collection entry, so shuffle off
+  /// still plays them last.
+  Map<String, int>? _rankWithAppended(String id) {
+    final rank = _unshuffledRank;
+    if (rank == null) return null;
+    final lastAppended = rank.values.fold(_appendedRankBase - 1, math.max<int>);
+    return {...rank, id: lastAppended + 1};
+  }
+
+  static const _appendedRankBase = 1 << 30;
+
+  /// Restarts from the first entry with fresh occurrence ids and every entry
+  /// loaded, as repeat-all does, keeping the pre-shuffle order.
+  QueueState restartedFromFirst({required String Function() newId}) {
+    if (_entries.isEmpty) return this;
+    final rank = _unshuffledRank;
+    final renamed = [
+      for (final entry in _entries)
+        (entry.id, QueueEntry(id: newId(), track: entry.track)),
+    ];
+    return QueueState._(
+      [for (final (_, entry) in renamed) entry],
+      windowStart: 0,
+      windowEnd: renamed.length,
+      currentIndex: 0,
+      shuffle: shuffle,
+      unshuffledRank: rank == null
+          ? null
+          : {
+              for (final (oldId, entry) in renamed)
+                if (rank[oldId] != null) entry.id: rank[oldId]!,
+            },
     );
   }
 
@@ -198,6 +264,7 @@ class QueueState {
       windowEnd: entries.length,
       currentIndex: base.currentIndex,
       shuffle: shuffle,
+      unshuffledRank: _unshuffledRank,
     );
   }
 
@@ -221,6 +288,7 @@ class QueueState {
       windowEnd: entries.length,
       currentIndex: entries.isEmpty ? null : base.currentIndex,
       shuffle: shuffle,
+      unshuffledRank: _unshuffledRank,
     );
   }
 
@@ -239,6 +307,7 @@ class QueueState {
         windowEnd: 0,
         currentIndex: null,
         shuffle: shuffle,
+        unshuffledRank: _unshuffledRank,
       );
     }
     final current = base.currentIndex;
@@ -258,6 +327,7 @@ class QueueState {
       windowEnd: entries.length,
       currentIndex: nextCurrent,
       shuffle: shuffle,
+      unshuffledRank: _unshuffledRank,
     );
   }
 
@@ -294,6 +364,7 @@ class QueueState {
         windowEnd: 0,
         currentIndex: null,
         shuffle: shuffle,
+        unshuffledRank: _unshuffledRank,
       );
     }
     if (currentId != null) {
@@ -305,6 +376,7 @@ class QueueState {
           windowEnd: entries.length,
           currentIndex: retained,
           shuffle: shuffle,
+          unshuffledRank: _unshuffledRank,
         );
       }
     }
@@ -318,6 +390,7 @@ class QueueState {
       windowEnd: entries.length,
       currentIndex: nextCurrent,
       shuffle: shuffle,
+      unshuffledRank: _unshuffledRank,
     );
   }
 
@@ -348,6 +421,7 @@ class QueueState {
       windowEnd: entries.length,
       currentIndex: nextCurrent,
       shuffle: shuffle,
+      unshuffledRank: _unshuffledRank,
     );
   }
 
@@ -364,6 +438,7 @@ class QueueState {
       windowEnd: windowEnd,
       currentIndex: index,
       shuffle: shuffle,
+      unshuffledRank: _unshuffledRank,
     );
   }
 
@@ -395,8 +470,79 @@ class QueueState {
       windowEnd: windowStart + prefixLength + newSuffix.length,
       currentIndex: current,
       shuffle: shuffle,
+      unshuffledRank: _unshuffledRank ?? _rankOf(_entries),
     );
   }
+
+  /// Turns shuffle on by shuffling what has not played yet, or off by
+  /// putting it back in the order it had before shuffle.
+  QueueState toggleShuffle({math.Random? random}) => shuffle
+      ? _unshuffleRemaining()._withoutUnshuffledRank().withShuffle(false)
+      : withShuffle(true).shuffleRemaining(random: random);
+
+  /// Rebuilds everything after the current entry in its pre-shuffle order:
+  /// entries queued while shuffled play first, then the rest continue from
+  /// the current entry's original position and wrap around to the start,
+  /// and entries appended while shuffled play last.
+  /// The prefix through the current entry and the window size stay fixed.
+  QueueState _unshuffleRemaining() {
+    final rank = _unshuffledRank;
+    if (rank == null) return this;
+    final loadedLength = windowEnd - windowStart;
+    final current = currentIndex;
+    final prefixLength = current == null ? 0 : current + 1;
+    if (prefixLength > loadedLength) return this;
+    final prefixEnd = windowStart + prefixLength;
+    final pool = _entries.sublist(prefixEnd);
+    final anchor = _rankOfLastRankedEntry(_entries.sublist(0, prefixEnd));
+    int restoreGroup(int value) {
+      if (value >= _appendedRankBase) return 2;
+      return value > anchor ? 0 : 1;
+    }
+
+    int byRestoredOrder(QueueEntry a, QueueEntry b) {
+      final rankA = rank[a.id]!;
+      final rankB = rank[b.id]!;
+      final group = restoreGroup(rankA).compareTo(restoreGroup(rankB));
+      return group != 0 ? group : rankA.compareTo(rankB);
+    }
+
+    final ranked = pool.where((entry) => rank.containsKey(entry.id)).toList()
+      ..sort(byRestoredOrder);
+    final restored = [
+      ...pool.where((entry) => !rank.containsKey(entry.id)),
+      ...ranked,
+    ];
+    final suffixLength = (loadedLength - prefixLength).clamp(
+      0,
+      restored.length,
+    );
+    return QueueState._(
+      [..._entries.sublist(0, prefixEnd), ...restored],
+      windowStart: windowStart,
+      windowEnd: prefixEnd + suffixLength,
+      currentIndex: current,
+      shuffle: shuffle,
+      unshuffledRank: rank,
+    );
+  }
+
+  int _rankOfLastRankedEntry(List<QueueEntry> prefix) {
+    final rank = _unshuffledRank!;
+    for (final entry in prefix.reversed) {
+      final value = rank[entry.id];
+      if (value != null && value < _appendedRankBase) return value;
+    }
+    return -1;
+  }
+
+  QueueState _withoutUnshuffledRank() => QueueState._(
+    _entries,
+    windowStart: windowStart,
+    windowEnd: windowEnd,
+    currentIndex: currentIndex,
+    shuffle: shuffle,
+  );
 
   /// Enables or disables the shuffle flag without reordering entries.
   /// Enabling alone does not shuffle; disabling preserves the current order.
@@ -408,6 +554,7 @@ class QueueState {
       windowEnd: windowEnd,
       currentIndex: currentIndex,
       shuffle: enabled,
+      unshuffledRank: _unshuffledRank,
     );
   }
 
@@ -422,6 +569,7 @@ class QueueState {
       windowEnd: end,
       currentIndex: currentIndex,
       shuffle: shuffle,
+      unshuffledRank: _unshuffledRank,
     );
   }
 
@@ -439,6 +587,7 @@ class QueueState {
       windowEnd: loaded.length,
       currentIndex: currentIndex,
       shuffle: shuffle,
+      unshuffledRank: _unshuffledRank,
     );
   }
 }

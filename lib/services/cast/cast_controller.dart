@@ -831,12 +831,7 @@ class CastController extends ChangeNotifier {
       _castSnapshot = snapshot;
     }
     if (at >= queue.loadedEntries.length && castRepeatMode == LoopMode.all) {
-      queue = QueueState.restore(
-        queue.collectionTracks,
-        index: 0,
-        shuffle: queue.shuffle,
-        newId: _newCastId,
-      );
+      queue = queue.restartedFromFirst(newId: _newCastId);
       final first = queue.currentEntry;
       if (first == null) return;
       await _playOnReceiver(
@@ -986,11 +981,8 @@ class CastController extends ChangeNotifier {
   Future<void> reorder(int oldIndex, int newIndex) =>
       _editQueue((queue) => queue.reorder(oldIndex, newIndex));
 
-  Future<void> toggleShuffle() => _editQueue(
-    (queue) => queue.shuffle
-        ? queue.withShuffle(false)
-        : queue.withShuffle(true).shuffleRemaining(random: _random),
-  );
+  Future<void> toggleShuffle() =>
+      _editQueue((queue) => queue.toggleShuffle(random: _random));
 
   /// Applies an edit that keeps the current entry playing, then brings the
   /// receiver in line without interrupting audio when possible.
