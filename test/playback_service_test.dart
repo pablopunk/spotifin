@@ -225,6 +225,37 @@ void main() {
     expect(harness.player.pauseCalls, greaterThanOrEqualTo(1));
   });
 
+  test('shuffle off after restore brings back the saved order', () async {
+    final harness = PlaybackHarness();
+    addTearDown(harness.dispose);
+    await harness.configure();
+
+    final catalog = playbackCatalog(5);
+    harness.stateStore.seed(
+      PlaybackHarness.accountId,
+      jsonEncode({
+        'queue': ['track-0', 'track-4', 'track-2', 'track-1', 'track-3'],
+        'index': 0,
+        'positionMilliseconds': 0,
+        'shuffle': true,
+        'unshuffledRanks': [0, 4, 2, 1, 3],
+      }),
+    );
+
+    await harness.service.restore(catalog);
+    await harness.settle();
+    await harness.service.toggleShuffle();
+    await harness.settle();
+
+    expect(harness.service.queue.map((track) => track.id), [
+      'track-0',
+      'track-1',
+      'track-2',
+      'track-3',
+      'track-4',
+    ]);
+  });
+
   test(
     'restore keeps the saved occurrence when an earlier track is missing',
     () async {

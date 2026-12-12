@@ -635,6 +635,14 @@ void main() {
     final decoded = jsonDecode(saved!) as Map<String, dynamic>;
     expect((decoded['queue'] as List), hasLength(100));
     expect(decoded['index'], 21);
+    expect(decoded['unshuffledRanks'], isNull);
+
+    await harness.service.toggleShuffle();
+    await harness.settle();
+    final shuffled = jsonDecode(
+      harness.stateStore.values[PlaybackHarness.accountId]!,
+    ) as Map<String, dynamic>;
+    expect((shuffled['unshuffledRanks'] as List), hasLength(100));
   });
 }
 

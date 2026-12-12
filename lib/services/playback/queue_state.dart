@@ -86,24 +86,42 @@ class QueueState {
 
   /// Restores state from a saved legacy queue: every supplied track is
   /// loaded, the selected index is clamped, and fresh occurrence ids are
-  /// allocated. Empty input stays empty.
+  /// allocated. [unshuffledRanks], aligned with [tracks], brings back the
+  /// pre-shuffle order. Empty input stays empty.
   factory QueueState.restore(
     List<Track> tracks, {
     required int index,
     required bool shuffle,
     required String Function() newId,
+    List<int?>? unshuffledRanks,
   }) {
     if (tracks.isEmpty) return QueueState.empty();
     final entries = [
       for (final track in tracks) QueueEntry(id: newId(), track: track),
     ];
+    final ranks = shuffle && unshuffledRanks?.length == entries.length
+        ? unshuffledRanks
+        : null;
     return QueueState._(
       entries,
       windowStart: 0,
       windowEnd: entries.length,
       currentIndex: index.clamp(0, entries.length - 1),
       shuffle: shuffle,
+      unshuffledRank: ranks == null
+          ? null
+          : {
+              for (var i = 0; i < entries.length; i++)
+                if (ranks[i] != null) entries[i].id: ranks[i]!,
+            },
     );
+  }
+
+  /// Pre-shuffle position of each loaded entry, or null when not shuffled.
+  List<int?>? get loadedUnshuffledRanks {
+    final rank = _unshuffledRank;
+    if (rank == null) return null;
+    return [for (final entry in loadedEntries) rank[entry.id]];
   }
 
   static const _initialQueueSize = 100;
