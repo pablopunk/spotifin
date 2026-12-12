@@ -17,6 +17,7 @@ import '../services/downloads/download_service.dart';
 import '../services/playback/playback_service.dart';
 import '../services/playback/active_playback.dart';
 import '../services/playback/local_playback_target.dart';
+import '../services/playback/playback_device_switcher.dart';
 import '../services/playback/remote_session_service.dart';
 import '../services/cast/cast_controller.dart';
 import '../services/cast/cast_sender.dart';
@@ -175,11 +176,11 @@ final remoteSessionProvider = Provider<RemoteSessionService>((ref) {
 /// [activePlaybackProvider]; incoming remote commands and "Play here" run
 /// through this adapter so they stop Cast first and never duplicate audio.
 final localPlaybackTargetProvider = Provider<LocalPlaybackTarget>((ref) {
-  final active = ref.watch(activePlaybackProvider);
-  return LocalPlaybackTarget(
-    ref.watch(playbackProvider),
-    active.stopCastingForLocalTransfer,
-  );
+  final cast = ref.watch(castControllerProvider);
+  return LocalPlaybackTarget(ref.watch(playbackProvider), () async {
+    if (cast.ownership == CastOwnership.local) return;
+    await cast.disconnect(resumeLocal: false);
+  });
 });
 
 final castSenderProvider = Provider<CastSender>((ref) {
@@ -201,10 +202,19 @@ final activePlaybackProvider = Provider<ActivePlayback>((ref) {
   final owner = ActivePlayback(
     local: ref.watch(playbackProvider),
     cast: ref.watch(castControllerProvider),
+    remote: ref.watch(remoteSessionProvider),
   );
   ref.onDispose(owner.dispose);
   return owner;
 });
+
+final playbackDeviceSwitcherProvider = Provider<PlaybackDeviceSwitcher>(
+  (ref) => PlaybackDeviceSwitcher(
+    local: ref.watch(playbackProvider),
+    cast: ref.watch(castControllerProvider),
+    remote: ref.watch(remoteSessionProvider),
+  ),
+);
 
 final appControllerProvider = NotifierProvider<AppController, AppState>(
   AppController.new,

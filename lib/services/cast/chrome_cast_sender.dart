@@ -14,13 +14,14 @@ import 'package:flutter_chrome_cast/session.dart';
 import '../redaction.dart';
 import 'cast_device.dart';
 import 'cast_sender.dart';
+import 'jellyfin_cast_adapter.dart';
 import 'jellyfin_receiver_protocol.dart';
 
 /// Real [CastSender] backed by the Google Cast SDK via `flutter_chrome_cast`.
 ///
 /// iOS uses the official Cast SDK (~4.8.4 XCFramework with arm64 simulator
 /// slices); Android uses the Cast framework. Initialization launches the
-/// Jellyfin Web Receiver ([receiverAppId], stable `F007D354` by default) so
+/// Spotifin receiver ([receiverAppId], `41043E83` by default) so
 /// playback reporting stays server-side. Music keeps playing when the app is
 /// killed (`stopCastingOnAppTerminated=false`) and sessions suspend in
 /// background for lockscreen/Control Center control.
@@ -41,7 +42,7 @@ class ChromeCastSender implements CastSender {
   CastConnectionState _connection = CastConnectionState.disconnected;
   CastDevice? _connectedDevice;
   CastRemoteState _remote = const CastRemoteState();
-  String _receiverAppId = 'F007D354';
+  String _receiverAppId = JellyfinCastAdapter.spotifinReceiverAppId;
   bool _initialized = false;
 
   StreamSubscription<List<GoogleCastDevice>>? _devicesSub;
@@ -317,11 +318,29 @@ class ChromeCastSender implements CastSender {
       if (!ended && GoogleCastSessionManager.instance.hasConnectedSession) {
         throw const CastException('Could not stop Chromecast playback.');
       }
+      await _untilNativeSessionEnds();
     } catch (error) {
       if (error is CastException) rethrow;
       throw CastException(_friendly(error));
     }
     _applyConnection(GoogleCastConnectState.disconnected, null);
+  }
+
+  /// `endSession` returns before the SDK tears the session down; local
+  /// playback must start after that teardown, not race it.
+  Future<void> _untilNativeSessionEnds() async {
+    final manager = GoogleCastSessionManager.instance;
+    if (manager.connectionState == GoogleCastConnectState.disconnected) return;
+    try {
+      await manager.currentSessionStream
+          .firstWhere(
+            (_) =>
+                manager.connectionState == GoogleCastConnectState.disconnected,
+          )
+          .timeout(const Duration(seconds: 3));
+    } on TimeoutException {
+      // Fall through: local playback reclaims the audio session anyway.
+    }
   }
 
   @override
@@ -332,7 +351,10 @@ class ChromeCastSender implements CastSender {
     try {
       sent = await GoogleCastSessionManager.instance.sendMessage(
         JellyfinReceiverProtocol.namespace,
-        jsonEncode(command),
+        jsonEncode({
+          ...command,
+          'receiverName': ?_connectedDevice?.friendlyName,
+        }),
       );
     } catch (error) {
       throw CastException(_friendly(error));

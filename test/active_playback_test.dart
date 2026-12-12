@@ -9,11 +9,14 @@ import 'package:spotifin/app/providers.dart';
 import 'package:spotifin/services/cast/cast_controller.dart';
 import 'package:spotifin/services/cast/cast_sender.dart';
 import 'package:spotifin/services/playback/active_playback.dart';
+import 'package:spotifin/services/playback/remote_session_service.dart';
 import 'package:spotifin/storage/database.dart';
 
 import 'support/playback_harness.dart';
 
 class _MockCast extends Mock implements CastController {}
+
+class _MockRemote extends Mock implements RemoteSessionService {}
 
 Track _track(String id) => Track(
   id: id,
@@ -401,10 +404,15 @@ void main() {
 
       final cast = _MockCast();
       _stubCastIdle(cast);
+      final remote = _MockRemote();
+      when(() => remote.controlledSession).thenReturn(null);
+      when(() => remote.addListener(any())).thenReturn(null);
+      when(() => remote.removeListener(any())).thenReturn(null);
       final container = ProviderContainer(
         overrides: [
           playbackProvider.overrideWithValue(harness.service),
           castControllerProvider.overrideWithValue(cast),
+          remoteSessionProvider.overrideWithValue(remote),
         ],
       );
 

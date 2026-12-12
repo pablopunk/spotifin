@@ -2,11 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotifin/services/cast/jellyfin_cast_adapter.dart';
 
 void main() {
-  test('pins Jellyfin receiver app IDs with stable default', () {
-    expect(JellyfinCastAdapter.stableReceiverAppId, 'F007D354');
-    expect(JellyfinCastAdapter.unstableReceiverAppId, '6F511C87');
-    expect(JellyfinCastAdapter.receiverAppId(), 'F007D354');
-    expect(JellyfinCastAdapter.receiverAppId(unstable: true), '6F511C87');
+  test('defaults to the Spotifin receiver with Jellyfin as fallback', () {
+    expect(JellyfinCastAdapter.receiverAppId(), '41043E83');
+    expect(JellyfinCastAdapter.receiverAppId(jellyfin: true), 'F007D354');
   });
 
   test('rejects plain-http and local servers for Cast', () {

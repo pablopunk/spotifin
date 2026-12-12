@@ -28,6 +28,7 @@
 
 * Build web only through `bash scripts/build-web.sh`; do not call `mise exec -- flutter build web` directly.
 * Release through `./scripts/release.sh x.y.z`; it owns the `pubspec.yaml` version — do not bump it by hand.
+* The Chromecast receiver (`cast_receiver/`, Cast app `41043E83`) is a separate Vercel project: deploy it with `cd cast_receiver && vercel deploy --prod`. Keep it speaking the Jellyfin receiver commands in `jellyfin_receiver_protocol.dart`.
 
 ### Security
 

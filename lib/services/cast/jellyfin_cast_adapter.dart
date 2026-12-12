@@ -4,18 +4,16 @@
 /// [JellyfinReceiverProtocol]), so the phone only picks the receiver app and
 /// checks the server address is one a Chromecast can reach.
 abstract final class JellyfinCastAdapter {
-  /// Jellyfin Web Receiver app IDs shipped with the server.
-  ///
-  /// `F007D354` is the production receiver registered with Google;
-  /// `6F511C87` tracks the receiver `master` branch. Resolved from the
-  /// server `CastReceiverApplications` model where available; these pinned
-  /// values are the fallback (see jellyfin-web `chromecastPlayer/plugin.js`
-  /// and server `system.xml` defaults).
-  static const String stableReceiverAppId = 'F007D354';
-  static const String unstableReceiverAppId = '6F511C87';
+  /// Spotifin's own receiver (`cast_receiver/`, hosted on Vercel) speaks the
+  /// same commands as Jellyfin's but plays direct streams from a native Cast
+  /// queue, so it starts faster and preloads the next track.
+  static const String spotifinReceiverAppId = '41043E83';
 
-  static String receiverAppId({bool unstable = false}) =>
-      unstable ? unstableReceiverAppId : stableReceiverAppId;
+  /// Jellyfin's production Web Receiver, kept as a fallback.
+  static const String jellyfinReceiverAppId = 'F007D354';
+
+  static String receiverAppId({bool jellyfin = false}) =>
+      jellyfin ? jellyfinReceiverAppId : spotifinReceiverAppId;
 
   /// Whether the server URL can plausibly be fetched by a Chromecast.
   ///

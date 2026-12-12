@@ -245,6 +245,17 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
   static Future<void> _defaultConfigureAudioSession() async {
     final audioSession = await AudioSession.instance;
     await audioSession.configure(const AudioSessionConfiguration.music());
+    await _reclaimAudioOutputFromCastSdk(audioSession);
+  }
+
+  /// Ending a Cast session lets the Cast SDK deactivate the shared iOS audio
+  /// session, which silences local playback while its position keeps moving.
+  static Future<void> _reclaimAudioOutputFromCastSdk(
+    AudioSession session,
+  ) async {
+    try {
+      await session.setActive(true);
+    } catch (_) {}
   }
 
   Future<void> replaceQueue(
@@ -1020,6 +1031,8 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
   ) async {
     final session = _session;
     if (session == null || snapshot.queue.loadedEntries.isEmpty) return;
+    await _configureAudioSession();
+    if (generation != _accountGeneration) return;
     await _installCollection(
       candidate: snapshot.queue,
       session: session,

@@ -56,6 +56,10 @@ class SettingsScreen extends ConsumerWidget {
                 title: const Text('Volume normalization'),
                 subtitle: const Text('Use Jellyfin gain data when available'),
               ),
+              if (ref.watch(castControllerProvider).isSupported) ...[
+                const Divider(indent: 16, endIndent: 16),
+                const _JellyfinCastReceiverSwitch(),
+              ],
               const Divider(indent: 16, endIndent: 16),
               ListTile(
                 leading: const Icon(Icons.high_quality_rounded),
@@ -259,5 +263,23 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
     if (selected != null) await save(selected);
+  }
+}
+
+class _JellyfinCastReceiverSwitch extends ConsumerWidget {
+  const _JellyfinCastReceiverSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cast = ref.watch(castControllerProvider);
+    return ListenableBuilder(
+      listenable: cast,
+      builder: (context, _) => SwitchListTile.adaptive(
+        value: cast.useJellyfinReceiver,
+        onChanged: cast.busy ? null : cast.setJellyfinReceiver,
+        title: const Text('Use Jellyfin’s Chromecast receiver'),
+        subtitle: const Text('Slower to start; use it if casting fails'),
+      ),
+    );
   }
 }

@@ -26,6 +26,7 @@ void main() {
     expect(message['accessToken'], 'token');
     expect(message['userId'], 'user');
     expect(message['serverId'], 'server');
+    expect(message['maxBitrate'], JellyfinReceiverProtocol.receiverMaxBitrate);
     final options = message['options']! as Map<String, Object?>;
     expect(options['startIndex'], 1);
     expect(options['startPositionTicks'], 120000000);

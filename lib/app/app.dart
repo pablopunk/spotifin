@@ -46,6 +46,7 @@ class _SpotifinAppState extends ConsumerState<SpotifinApp>
     );
     Future.microtask(ref.read(appControllerProvider.notifier).initialize);
     Future.microtask(() => configurePlayLibraryShortcut(ref));
+    Future.microtask(ref.read(castControllerProvider).discoverInBackground);
     Future.microtask(
       ref.read(updateControllerProvider.notifier).checkOnStartup,
     );

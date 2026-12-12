@@ -80,7 +80,7 @@ class CastController extends ChangeNotifier {
   static const _awaitTimeout = Duration(seconds: 20);
 
   JellyfinSession? _session;
-  bool _unstableReceiver = false;
+  bool _jellyfinReceiver = false;
   bool _initialized = false;
   bool _initializing = false;
   bool _disposed = false;
@@ -159,7 +159,7 @@ class CastController extends ChangeNotifier {
       _ownership == CastOwnership.recovering;
 
   bool get isSupported => _isSupported();
-  bool get useUnstableReceiver => _unstableReceiver;
+  bool get useJellyfinReceiver => _jellyfinReceiver;
 
   List<CastDevice> get devices => _devices;
   CastConnectionState get connectionState => _connection;
@@ -232,7 +232,7 @@ class CastController extends ChangeNotifier {
     try {
       await _sender.initialize(
         receiverAppId: JellyfinCastAdapter.receiverAppId(
-          unstable: _unstableReceiver,
+          jellyfin: _jellyfinReceiver,
         ),
       );
       _devicesSub ??= _sender.devicesStream.listen((devices) {
@@ -304,9 +304,9 @@ class CastController extends ChangeNotifier {
     _safeNotify();
   }
 
-  Future<void> setReceiverChannel(bool unstable) => _enqueue((_) async {
-    if (_unstableReceiver == unstable) return;
-    _unstableReceiver = unstable;
+  Future<void> setJellyfinReceiver(bool jellyfin) => _enqueue((_) async {
+    if (_jellyfinReceiver == jellyfin) return;
+    _jellyfinReceiver = jellyfin;
     _initialized = false;
     await _initializeNow();
   });
@@ -1281,13 +1281,19 @@ class CastController extends ChangeNotifier {
   /// return; the rejoin only runs when that automatic resume does not.
   Future<void> handleAppForeground() async {
     _foreground = true;
-    if (!_initialized) return;
+    if (!_initialized) return discoverInBackground();
     try {
       await _sender.startDiscovery();
     } catch (_) {}
     _connection = _sender.connectionState;
     if (_ownership == CastOwnership.recovering) _startSessionLossTimer();
     _safeNotify();
+  }
+
+  /// Starts Cast discovery early so devices are already known when the
+  /// device menu opens, like other Cast apps do at launch.
+  Future<void> discoverInBackground() async {
+    if (_isSupported()) await initialize();
   }
 
   /// Pauses discovery and rejoin attempts in the background. The receiver
