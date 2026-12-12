@@ -84,8 +84,9 @@ class PlayerPanelTab extends StatelessWidget {
       child: TextButton.icon(
         onPressed: onPressed,
         style: TextButton.styleFrom(
-          foregroundColor: _foreground,
-          backgroundColor: _background,
+          foregroundColor: selected
+              ? SpotifinColors.text
+              : SpotifinColors.textMuted,
           visualDensity: VisualDensity.compact,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
