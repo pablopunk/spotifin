@@ -52,10 +52,7 @@ class SpotifinContextMenuRegion extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.translucent,
     onSecondaryTapDown: (details) => onOpen(details.globalPosition),
-    onLongPressStart:
-        MediaQuery.sizeOf(context).width < SpotifinBreakpoints.mobile
-        ? (_) => onOpen(null)
-        : null,
+    onLongPressStart: (_) => onOpen(null),
     child: child,
   );
 }

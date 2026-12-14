@@ -62,7 +62,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
   });
 
-  testWidgets('opens album actions with a long press on a phone', (
+  testWidgets('opens album actions with a long press on a wide unfolded screen', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -72,7 +72,7 @@ void main() {
         ],
         child: MaterialApp(
           home: MediaQuery(
-            data: const MediaQueryData(size: Size(390, 844)),
+            data: const MediaQueryData(size: Size(1000, 844)),
             child: Scaffold(
               body: AlbumContextMenu(
                 title: 'Album',
