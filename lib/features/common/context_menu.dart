@@ -5,19 +5,6 @@ import 'design_system.dart';
 
 const spotifinMenuConstraints = BoxConstraints(minWidth: 196, maxWidth: 224);
 
-RelativeRect spotifinMenuPosition(BuildContext context, Offset globalPosition) {
-  final overlay =
-      Overlay.of(context, rootOverlay: true).context.findRenderObject()!
-          as RenderBox;
-  final position = overlay.globalToLocal(globalPosition);
-  return RelativeRect.fromLTRB(
-    position.dx,
-    position.dy,
-    overlay.size.width - position.dx,
-    overlay.size.height - position.dy,
-  );
-}
-
 class SpotifinMenuLabel extends StatelessWidget {
   const SpotifinMenuLabel({
     required this.icon,
@@ -49,4 +36,23 @@ class SpotifinMenuLabel extends StatelessWidget {
       ],
     );
   }
+}
+
+class SpotifinContextMenuRegion extends StatelessWidget {
+  const SpotifinContextMenuRegion({
+    required this.onOpen,
+    required this.child,
+    super.key,
+  });
+
+  final void Function(Offset? pointerPosition) onOpen;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    onSecondaryTapDown: (details) => onOpen(details.globalPosition),
+    onLongPressStart: (_) => onOpen(null),
+    child: child,
+  );
 }

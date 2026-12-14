@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../storage/database.dart';
 import 'context_menu.dart';
+import 'glass_popup_menu.dart';
 import 'glass_overlays.dart';
 
 class AlbumContextMenu extends ConsumerWidget {
@@ -20,12 +21,11 @@ class AlbumContextMenu extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    onSecondaryTapDown: (details) =>
-        _showMenu(context, ref, details.globalPosition),
-    child: child,
-  );
+  Widget build(BuildContext context, WidgetRef ref) =>
+      SpotifinContextMenuRegion(
+        onOpen: (pointerPosition) => _showMenu(context, ref, pointerPosition),
+        child: child,
+      );
 
   List<PopupMenuEntry<String>> _items() => const [
     PopupMenuItem(
@@ -69,14 +69,11 @@ class AlbumContextMenu extends ConsumerWidget {
   Future<void> _showMenu(
     BuildContext context,
     WidgetRef ref,
-    Offset globalPosition,
+    Offset? pointerPosition,
   ) async {
-    final action = await showMenu<String>(
-      context: context,
-      useRootNavigator: true,
-      color: SpotifinColors.raised,
-      constraints: spotifinMenuConstraints,
-      position: spotifinMenuPosition(context, globalPosition),
+    final action = await showGlassPopupMenu<String>(
+      anchorContext: context,
+      anchorPoint: pointerPosition,
       items: _items(),
     );
     if (action == null || !context.mounted) return;

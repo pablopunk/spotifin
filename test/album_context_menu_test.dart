@@ -61,6 +61,36 @@ void main() {
     expect(find.textContaining('cannot be undone'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
   });
+
+  testWidgets(
+    'opens album actions with a long press on a wide unfolded screen',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            activePlaybackProvider.overrideWithValue(FakeActivePlayback()),
+          ],
+          child: MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(size: Size(1000, 844)),
+              child: Scaffold(
+                body: AlbumContextMenu(
+                  title: 'Album',
+                  tracks: [_track()],
+                  child: const SizedBox(width: 200, height: 200),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.longPress(find.byType(AlbumContextMenu));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Play next'), findsOneWidget);
+    },
+  );
 }
 
 Track _track() => const Track(

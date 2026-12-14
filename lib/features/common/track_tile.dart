@@ -9,6 +9,7 @@ import 'artist_links.dart';
 import 'artwork.dart';
 import 'context_menu.dart';
 import 'design_system.dart';
+import 'glass_popup_menu.dart';
 import 'mobile_track_queue_actions.dart';
 import 'glass_overlays.dart';
 
@@ -255,27 +256,12 @@ class TrackContextMenu extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    onSecondaryTapDown: (details) => _showTrackMenu(
-      context,
-      ref,
-      track,
-      contextTracks,
-      details.globalPosition,
-    ),
-    onLongPressStart:
-        MediaQuery.sizeOf(context).width < SpotifinBreakpoints.mobile
-        ? (details) => _showTrackMenu(
-            context,
-            ref,
-            track,
-            contextTracks,
-            details.globalPosition,
-          )
-        : null,
-    child: child,
-  );
+  Widget build(BuildContext context, WidgetRef ref) =>
+      SpotifinContextMenuRegion(
+        onOpen: (pointerPosition) =>
+            _showTrackMenu(context, ref, track, contextTracks, pointerPosition),
+        child: child,
+      );
 }
 
 class TrackMenuButton extends ConsumerWidget {
@@ -292,10 +278,7 @@ class TrackMenuButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      PopupMenuButton<_TrackAction>(
-        useRootNavigator: true,
-        color: SpotifinColors.raised,
-        constraints: spotifinMenuConstraints,
+      GlassPopupMenuButton<_TrackAction>(
         tooltip: 'More options',
         onSelected: (action) =>
             _handleTrackAction(context, ref, track, contextTracks, action),
@@ -391,14 +374,11 @@ Future<void> _showTrackMenu(
   WidgetRef ref,
   Track track,
   List<Track> contextTracks,
-  Offset globalPosition,
+  Offset? pointerPosition,
 ) async {
-  final action = await showMenu<_TrackAction>(
-    context: context,
-    useRootNavigator: true,
-    color: SpotifinColors.raised,
-    constraints: spotifinMenuConstraints,
-    position: spotifinMenuPosition(context, globalPosition),
+  final action = await showGlassPopupMenu<_TrackAction>(
+    anchorContext: context,
+    anchorPoint: pointerPosition,
     items: _trackMenuItems(
       track,
       ref.read(downloadStatusesProvider).value?[track.id],
