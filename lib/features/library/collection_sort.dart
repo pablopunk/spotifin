@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../storage/database.dart';
+import '../common/glass_popup_menu.dart';
 import '../coverflow/coverflow_model.dart';
 
 /// Ordering options for collection grids (albums, artists, playlists).
@@ -271,8 +272,7 @@ class SortMenuButton<T extends Enum> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
-      useRootNavigator: true,
+    return GlassPopupMenuButton<T>(
       icon: const Icon(Icons.sort_rounded),
       iconColor: SpotifinColors.textMuted,
       tooltip: tooltip,

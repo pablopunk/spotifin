@@ -6,11 +6,13 @@ import 'glass.dart';
 const _anchorGap = 8.0;
 const _screenMargin = 8.0;
 
-/// Opens [builder] on glass right above the widget of [anchorContext]
-/// (below it when there is no room above), so the anchor stays visible.
+/// Opens [builder] on glass right above the widget of [anchorContext], or
+/// above [anchorPoint] when given (below either when there is no room above),
+/// so the anchor stays visible.
 Future<T?> showGlassAnchoredMenu<T>({
   required BuildContext anchorContext,
   required WidgetBuilder builder,
+  Offset? anchorPoint,
   BoxConstraints constraints = const BoxConstraints(
     minWidth: 260,
     maxWidth: 320,
@@ -19,7 +21,9 @@ Future<T?> showGlassAnchoredMenu<T>({
   final navigator = Navigator.of(anchorContext, rootNavigator: true);
   return navigator.push(
     _GlassAnchoredMenuRoute<T>(
-      anchor: _anchorRectIn(anchorContext, navigator),
+      anchor: anchorPoint == null
+          ? _anchorRectIn(anchorContext, navigator)
+          : _pointRectIn(anchorPoint, navigator),
       constraints: constraints,
       builder: builder,
       barrierLabel: MaterialLocalizations.of(anchorContext)
@@ -33,6 +37,11 @@ Rect _anchorRectIn(BuildContext anchorContext, NavigatorState navigator) {
   final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
   final topLeft = anchor.localToGlobal(Offset.zero, ancestor: overlay);
   return topLeft & anchor.size;
+}
+
+Rect _pointRectIn(Offset globalPoint, NavigatorState navigator) {
+  final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
+  return overlay.globalToLocal(globalPoint) & Size.zero;
 }
 
 class _GlassAnchoredMenuRoute<T> extends PopupRoute<T> {

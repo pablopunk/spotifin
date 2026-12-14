@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../storage/database.dart';
 import '../common/design_system.dart';
+import '../common/glass_popup_menu.dart';
 import '../common/playlist_actions.dart';
 import '../common/playlist_artwork.dart';
 
@@ -121,7 +122,7 @@ class _PlaylistTarget extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
         ),
         onTap: onTap,
-        trailing: PopupMenuButton<String>(
+        trailing: GlassPopupMenuButton<String>(
           tooltip: 'Playlist options',
           onSelected: (value) => value == 'rename' ? onRename() : onDelete(),
           itemBuilder: (_) => const [
