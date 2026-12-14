@@ -20,12 +20,11 @@ class AlbumContextMenu extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    onSecondaryTapDown: (details) =>
-        _showMenu(context, ref, details.globalPosition),
-    child: child,
-  );
+  Widget build(BuildContext context, WidgetRef ref) =>
+      SpotifinContextMenuRegion(
+        onOpen: (globalPosition) => _showMenu(context, ref, globalPosition),
+        child: child,
+      );
 
   List<PopupMenuEntry<String>> _items() => const [
     PopupMenuItem(

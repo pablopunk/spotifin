@@ -50,3 +50,25 @@ class SpotifinMenuLabel extends StatelessWidget {
     );
   }
 }
+
+class SpotifinContextMenuRegion extends StatelessWidget {
+  const SpotifinContextMenuRegion({
+    required this.onOpen,
+    required this.child,
+    super.key,
+  });
+
+  final void Function(Offset globalPosition) onOpen;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    onSecondaryTapDown: (details) => onOpen(details.globalPosition),
+    onLongPressStart:
+        MediaQuery.sizeOf(context).width < SpotifinBreakpoints.mobile
+        ? (details) => onOpen(details.globalPosition)
+        : null,
+    child: child,
+  );
+}

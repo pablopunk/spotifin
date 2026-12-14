@@ -255,27 +255,12 @@ class TrackContextMenu extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    onSecondaryTapDown: (details) => _showTrackMenu(
-      context,
-      ref,
-      track,
-      contextTracks,
-      details.globalPosition,
-    ),
-    onLongPressStart:
-        MediaQuery.sizeOf(context).width < SpotifinBreakpoints.mobile
-        ? (details) => _showTrackMenu(
-            context,
-            ref,
-            track,
-            contextTracks,
-            details.globalPosition,
-          )
-        : null,
-    child: child,
-  );
+  Widget build(BuildContext context, WidgetRef ref) =>
+      SpotifinContextMenuRegion(
+        onOpen: (globalPosition) =>
+            _showTrackMenu(context, ref, track, contextTracks, globalPosition),
+        child: child,
+      );
 }
 
 class TrackMenuButton extends ConsumerWidget {
