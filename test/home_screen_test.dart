@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:spotifin/app/providers.dart';
+import 'package:spotifin/app/theme.dart';
 import 'package:spotifin/features/common/artwork.dart';
 import 'package:spotifin/features/common/design_system.dart';
 import 'package:spotifin/features/common/playlist_artwork.dart';
@@ -75,7 +76,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   });
 
-  testWidgets('Shuffle library is visible near search and shuffles all songs', (
+  testWidgets('Home plays the full library shuffled or latest first', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(375, 670));
@@ -84,7 +85,12 @@ void main() {
     addTearDown(database.close);
     await database.upsertTracks([
       TracksCompanion.insert(id: 'a', name: 'Song A'),
-      TracksCompanion.insert(id: 'b', name: 'Song B'),
+      for (var i = 1; i <= 14; i++)
+        TracksCompanion.insert(
+          id: 'b$i',
+          name: 'Song B$i',
+          dateCreated: Value(DateTime(2026, 1, i)),
+        ),
     ]);
     final active = FakeActivePlayback();
 
@@ -94,12 +100,18 @@ void main() {
           databaseProvider.overrideWithValue(database),
           activePlaybackProvider.overrideWithValue(active),
         ],
-        child: const MaterialApp(home: Scaffold(body: HomeScreen())),
+        child: MaterialApp(
+          theme: buildTheme(),
+          home: const Scaffold(body: HomeScreen()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
-    final shuffleButton = find.widgetWithText(FilledButton, 'Shuffle library');
+    final shuffleButton = find.widgetWithText(
+      OutlinedButton,
+      'Shuffle library',
+    );
     expect(
       tester.getTopLeft(shuffleButton).dy,
       lessThan(tester.getTopLeft(find.text('Recently added')).dy),
@@ -108,8 +120,23 @@ void main() {
     await tester.pumpAndSettle();
 
     final [tracks, _, shuffle] = active.actionArguments['replaceQueue']!;
-    expect((tracks! as List<Track>).map((track) => track.id), {'a', 'b'});
+    expect(tracks! as List<Track>, hasLength(15));
     expect(shuffle, isTrue);
+
+    final latest = find.text('Latest first');
+    expect(
+      tester.getBottomLeft(latest).dy,
+      lessThan(tester.getTopLeft(find.text('Recently added')).dy),
+    );
+    await tester.tap(latest);
+    await tester.pumpAndSettle();
+    final [ordered, start, shuffled] = active.actionArguments['replaceQueue']!;
+    expect(start, 0);
+    expect(shuffled, isFalse);
+    expect((ordered! as List<Track>).map((track) => track.id), [
+      for (var i = 14; i > 0; i--) 'b$i',
+      'a',
+    ]);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
@@ -136,7 +163,10 @@ void main() {
           databaseProvider.overrideWithValue(database),
           activePlaybackProvider.overrideWithValue(active),
         ],
-        child: const MaterialApp(home: Scaffold(body: HomeScreen())),
+        child: MaterialApp(
+          theme: buildTheme(),
+          home: const Scaffold(body: HomeScreen()),
+        ),
       ),
     );
     await tester.pump();
@@ -149,6 +179,16 @@ void main() {
     expect(find.byType(SearchBar), findsOneWidget);
     expect(find.byTooltip('Save Rock mix as playlist'), findsOneWidget);
     expect(find.text('Playlists'), findsNothing);
+    await tester.binding.setSurfaceSize(const Size(375, 670));
+    await tester.pumpAndSettle();
+    final card = find.byType(Card).first;
+    final center = tester.getCenter(card).dy;
+    for (final type in [PlaylistArtwork, IconButton]) {
+      final child = find.descendant(of: card, matching: find.byType(type));
+      expect(tester.getCenter(child).dy, closeTo(center, 1));
+    }
+    await tester.binding.setSurfaceSize(const Size(1200, 5000));
+    await tester.pumpAndSettle();
 
     await database.replacePlaylists([
       PlaylistsCompanion.insert(
@@ -210,6 +250,7 @@ void main() {
     expect(find.byType(ListTile), findsOneWidget);
     expect(find.text('Recently added'), findsNothing);
     expect(find.text('Shuffle library'), findsNothing);
+    expect(find.text('Latest first'), findsNothing);
     expect(find.text('Made for you'), findsNothing);
 
     await tester.enterText(find.byType(SearchBar), 'Artist');

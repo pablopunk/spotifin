@@ -24,6 +24,7 @@ import '../common/playlist_artwork.dart';
 import '../common/track_tile.dart';
 import '../downtify/downtify_song_results.dart';
 import '../downtify/downtify_tab.dart';
+import '../library/collection_sort.dart';
 import '../library/library_screen.dart';
 import 'playlists_section.dart';
 import '../common/glass_overlays.dart';
@@ -266,15 +267,40 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       SpotifinSpacing.lg,
                       SpotifinSpacing.xl,
                     ),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FilledButton.icon(
-                        onPressed: () => ref
-                            .read(activePlaybackProvider)
-                            .replaceQueue(tracks, shuffle: true),
-                        icon: const Icon(Icons.shuffle_rounded),
-                        label: const Text('Shuffle library'),
-                      ),
+                    child: Wrap(
+                      spacing: SpotifinSpacing.xs,
+                      runSpacing: SpotifinSpacing.xs,
+                      children: [
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SpotifinSpacing.sm,
+                            ),
+                          ),
+                          onPressed: () => ref
+                              .read(activePlaybackProvider)
+                              .replaceQueue(
+                                catalog.added,
+                                startIndex: 0,
+                                shuffle: false,
+                              ),
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: const Text('Latest first'),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SpotifinSpacing.sm,
+                            ),
+                            minimumSize: const Size(48, 48),
+                          ),
+                          onPressed: () => ref
+                              .read(activePlaybackProvider)
+                              .replaceQueue(tracks, shuffle: true),
+                          icon: const Icon(Icons.shuffle_rounded),
+                          label: const Text('Shuffle library'),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -628,12 +654,7 @@ class _HomeCatalog {
   // A sync during search should not sort Home rows or regenerate mixes.
   late final recent = tracks.where((track) => track.lastPlayed != null).toList()
     ..sort((a, b) => b.lastPlayed!.compareTo(a.lastPlayed!));
-  late final added = [...tracks]
-    ..sort(
-      (a, b) => (b.dateCreated ?? DateTime(0)).compareTo(
-        a.dateCreated ?? DateTime(0),
-      ),
-    );
+  late final added = sortTracks(tracks, TrackSort.recentlyAdded);
   late final favorites = tracks.where((track) => track.favorite).toList();
   late final mixes = const MixGenerator().generate(tracks, DateTime.now());
 }
@@ -685,7 +706,7 @@ class _MadeForYouSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final textHeight = MediaQuery.textScalerOf(context).scale(44);
     final cardHeight =
-        textHeight.clamp(64.0, double.infinity) + 2 * SpotifinSpacing.sm;
+        textHeight.clamp(56.0, double.infinity) + 2 * SpotifinSpacing.sm;
     return Padding(
       padding: const EdgeInsets.only(bottom: SpotifinSpacing.xl),
       child: Column(
@@ -716,6 +737,8 @@ class _MadeForYouSection extends StatelessWidget {
                     margin: EdgeInsets.zero,
                     clipBehavior: Clip.antiAlias,
                     child: ListTile(
+                      minTileHeight: cardHeight,
+                      titleAlignment: ListTileTitleAlignment.center,
                       contentPadding: const EdgeInsets.only(
                         left: SpotifinSpacing.sm,
                         right: SpotifinSpacing.xxs,
