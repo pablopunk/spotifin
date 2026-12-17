@@ -43,7 +43,7 @@ class HomeSection extends StatelessWidget {
         ),
         const SizedBox(height: SpotifinSpacing.sm),
         SizedBox(
-          height: compact ? 188 : 224,
+          height: compact ? 164 : 224,
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.lg),
             scrollDirection: Axis.horizontal,
@@ -51,7 +51,7 @@ class HomeSection extends StatelessWidget {
             separatorBuilder: (_, _) =>
                 const SizedBox(width: SpotifinSpacing.md),
             itemBuilder: (context, index) => SizedBox(
-              width: compact ? 128 : 164,
+              width: compact ? 104 : 164,
               child: itemBuilder(context, index),
             ),
           ),

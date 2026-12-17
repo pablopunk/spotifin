@@ -49,12 +49,10 @@ void main() {
 
     expect(find.text('Recently played'), findsOneWidget);
     final covers = find.byType(CollectionArtwork);
-    expect(
-      tester.getSize(covers.first).width,
-      lessThan(tester.getSize(covers.last).width),
-    );
+    expect(tester.getSize(covers.first).width, 80);
+    expect(tester.getSize(covers.last).width, 140);
     final header = tester.getCenter(find.text('Recently added')).dy;
-    for (final label in ['Latest first', 'Shuffle library']) {
+    for (final label in ['Play library', 'Shuffle']) {
       expect(tester.getCenter(find.text(label)).dy, closeTo(header, 1));
     }
     expect(
@@ -117,8 +115,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final shuffleButton = find.byTooltip('Shuffle library');
-    final latest = find.byTooltip('Latest first');
+    final shuffleButton = find.byTooltip('Shuffle');
+    final latest = find.byTooltip('Play library');
     final header = tester.getCenter(find.text('Recently added')).dy;
     for (final action in [latest, shuffleButton]) {
       expect(tester.getCenter(action).dy, closeTo(header, 1));
@@ -278,8 +276,8 @@ void main() {
     expect(find.byType(SearchBar), findsOneWidget);
     expect(find.byType(ListTile), findsOneWidget);
     expect(find.text('Recently added'), findsNothing);
-    expect(find.text('Shuffle library'), findsNothing);
-    expect(find.text('Latest first'), findsNothing);
+    expect(find.text('Shuffle'), findsNothing);
+    expect(find.text('Play library'), findsNothing);
     expect(find.text('Made for you'), findsNothing);
 
     await tester.enterText(find.byType(SearchBar), 'Artist');

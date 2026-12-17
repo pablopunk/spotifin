@@ -680,25 +680,21 @@ class _LibraryActions extends ConsumerWidget {
           FilledButton.icon(
             onPressed: latest,
             icon: playIcon,
-            label: const Text('Latest first'),
+            label: const Text('Play library'),
           ),
           OutlinedButton.icon(
             onPressed: shuffle,
             icon: shuffleIcon,
-            label: const Text('Shuffle library'),
+            label: const Text('Shuffle'),
           ),
         ] else ...[
           IconButton.filled(
-            tooltip: 'Latest first',
+            tooltip: 'Play library',
             color: SpotifinColors.background,
             onPressed: latest,
             icon: playIcon,
           ),
-          IconButton(
-            tooltip: 'Shuffle library',
-            onPressed: shuffle,
-            icon: shuffleIcon,
-          ),
+          IconButton(tooltip: 'Shuffle', onPressed: shuffle, icon: shuffleIcon),
         ],
       ],
     );
