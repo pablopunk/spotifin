@@ -9,6 +9,7 @@ import 'package:spotifin/storage/database.dart';
 /// adapters. All state fields start from safe empty defaults.
 class FakeActivePlayback extends ChangeNotifier implements ActivePlayback {
   ActivePlaybackState _state = const ActivePlaybackState.empty();
+  final _position = ValueNotifier(Duration.zero);
 
   /// Action names in call order (for example `toggle`, `seek`).
   final List<String> actions = [];
@@ -19,7 +20,13 @@ class FakeActivePlayback extends ChangeNotifier implements ActivePlayback {
   /// Emits a complete owner state to listeners.
   void emit(ActivePlaybackState state) {
     _state = state;
+    _position.value = state.position;
     notifyListeners();
+  }
+
+  void emitPosition(Duration position) {
+    _state = _state.withPosition(position);
+    _position.value = position;
   }
 
   void _record(String action, [List<Object?> arguments = const []]) {
@@ -29,6 +36,15 @@ class FakeActivePlayback extends ChangeNotifier implements ActivePlayback {
 
   @override
   ActivePlaybackState get state => _state;
+
+  @override
+  ValueListenable<Duration> get position => _position;
+
+  @override
+  void dispose() {
+    _position.dispose();
+    super.dispose();
+  }
 
   @override
   Future<void> toggle() async {

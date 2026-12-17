@@ -4,9 +4,14 @@ import '../../services/playback/active_playback.dart';
 import 'scrub_slider.dart';
 
 class PlaybackPositionSlider extends StatelessWidget {
-  const PlaybackPositionSlider({required this.active, super.key});
+  const PlaybackPositionSlider({
+    required this.active,
+    this.showTimes = false,
+    super.key,
+  });
 
   final ActivePlayback active;
+  final bool showTimes;
 
   @override
   Widget build(BuildContext context) {
@@ -19,20 +24,40 @@ class PlaybackPositionSlider extends StatelessWidget {
     final canSeek =
         duration > Duration.zero &&
         state.capabilities.contains(PlaybackCapability.seek);
-    return MergeSemantics(
-      child: Semantics(
-        label: 'Playback position',
-        child: ScrubSlider(
-          value: state.position.inMilliseconds.toDouble(),
-          max: maximum,
-          semanticFormatterCallback: (value) =>
-              '${_formatTime(Duration(milliseconds: value.round()))} of '
-              '${_formatTime(duration)}',
-          onSeek: canSeek
-              ? (value) => active.seek(Duration(milliseconds: value.round()))
-              : null,
-        ),
-      ),
+    return ValueListenableBuilder(
+      valueListenable: active.position,
+      builder: (context, position, _) {
+        final slider = MergeSemantics(
+          child: Semantics(
+            label: 'Playback position',
+            child: ScrubSlider(
+              value: position.inMilliseconds.toDouble(),
+              max: maximum,
+              semanticFormatterCallback: (value) =>
+                  '${_formatTime(Duration(milliseconds: value.round()))} of '
+                  '${_formatTime(duration)}',
+              onSeek: canSeek
+                  ? (value) =>
+                        active.seek(Duration(milliseconds: value.round()))
+                  : null,
+            ),
+          ),
+        );
+        if (!showTimes) return slider;
+        final style = Theme.of(context).textTheme.bodySmall;
+        return Column(
+          children: [
+            slider,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(_formatTime(position), style: style),
+                Text(_formatTime(duration), style: style),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

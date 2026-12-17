@@ -12,7 +12,7 @@ import '../../app/state/downtify_controller.dart';
 import '../../app/theme.dart';
 import '../../services/playback/recently_played.dart';
 import '../../storage/database.dart';
-import '../../storage/track_artists.dart';
+import '../../services/jellyfin/library/track_collection_index.dart';
 import '../../services/mixes/mix_generator.dart';
 import '../../services/downtify/downtify_matcher.dart';
 import '../../services/downtify/downtify_models.dart';
@@ -20,7 +20,7 @@ import '../common/artwork.dart';
 import '../common/album_context_menu.dart';
 import '../common/design_system.dart';
 import '../common/glass.dart';
-import '../common/go_shuffle_button.dart';
+import '../common/playlist_artwork.dart';
 import '../common/track_tile.dart';
 import '../downtify/downtify_song_results.dart';
 import '../downtify/downtify_tab.dart';
@@ -41,7 +41,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  List<Track>? _cachedTracks;
   _HomeCatalog? _cachedCatalog;
   final _searchController = TextEditingController();
   late final FocusNode _searchFocusNode;
@@ -91,9 +90,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   _HomeCatalog _catalogFor(List<Track> tracks) {
-    if (identical(_cachedTracks, tracks)) return _cachedCatalog!;
-    _cachedTracks = tracks;
-    return _cachedCatalog = _HomeCatalog.fromTracks(tracks);
+    if (identical(_cachedCatalog?.tracks, tracks)) return _cachedCatalog!;
+    return _cachedCatalog = _HomeCatalog(tracks);
   }
 
   void _openLibraryTab(int tabIndex) {
@@ -109,13 +107,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _openCollection(String title, List<Track> tracks) {
+  void _openCollection(String title, List<Track> tracks, {Widget? artwork}) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => CollectionScreen(
           title: title,
           tracks: tracks,
           kind: CollectionKind.library,
+          artwork: artwork,
         ),
       ),
     );
@@ -145,7 +144,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
     );
-    if (name == null || name.trim().isEmpty) return;
+    if (!mounted || name == null || name.trim().isEmpty) return;
     await ref
         .read(appControllerProvider.notifier)
         .createPlaylist(name, mix.tracks.map((track) => track.id).toList());
@@ -259,17 +258,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: _EmptyCatalog(),
                 )
               else ...[
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      SpotifinSpacing.lg,
+                      0,
+                      SpotifinSpacing.lg,
+                      SpotifinSpacing.xl,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilledButton.icon(
+                        onPressed: () => ref
+                            .read(activePlaybackProvider)
+                            .replaceQueue(tracks, shuffle: true),
+                        icon: const Icon(Icons.shuffle_rounded),
+                        label: const Text('Shuffle library'),
+                      ),
+                    ),
+                  ),
+                ),
                 _RecentlyPlayedSliver(
                   serverTracks: catalog.recent,
                   onOpenCollection: _openCollection,
                 ),
+                if (catalog.mixes.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: _MadeForYouSection(
+                      mixes: catalog.mixes,
+                      onOpen: (mix) => _openCollection(
+                        mix.name,
+                        mix.tracks,
+                        artwork: PlaylistArtwork(tracks: mix.tracks, size: 160),
+                      ),
+                      onSave: _saveMix,
+                    ),
+                  ),
                 SliverToBoxAdapter(
                   child: _HorizontalSection(
                     title: 'Recently added',
                     tracks: catalog.added.take(12).toList(),
                     contextTracks: catalog.added,
                     onTitleTap: () => _openLibraryTab(0),
-                    action: GoShuffleButton(tracks: tracks),
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -288,31 +318,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           _openCollection('Favorites', catalog.favorites),
                     ),
                   ),
-                ...catalog.mixes
-                    .take(3)
-                    .map(
-                      (mix) => SliverToBoxAdapter(
-                        child: _HorizontalSection(
-                          title: mix.name,
-                          tracks: mix.tracks.take(12).toList(),
-                          contextTracks: mix.tracks,
-                          onTitleTap: () =>
-                              _openCollection(mix.name, mix.tracks),
-                          action: IconButton(
-                            tooltip: 'Save ${mix.name} as playlist',
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () => _saveMix(mix),
-                            icon: const Icon(Icons.playlist_add_rounded),
-                          ),
-                        ),
-                      ),
-                    ),
-                const SliverToBoxAdapter(child: SpotifinPageTitle('All songs')),
-                SliverList.builder(
-                  itemCount: tracks.length,
-                  itemBuilder: (context, index) =>
-                      TrackTile(track: tracks[index], contextTracks: tracks),
-                ),
               ],
               SliverToBoxAdapter(
                 child: SizedBox(height: SpotifinChromeInsets.bottomOf(context)),
@@ -393,7 +398,7 @@ class _SavedLibraryNotice extends StatelessWidget {
   );
 }
 
-class _SearchResults extends StatelessWidget {
+class _SearchResults extends ConsumerWidget {
   const _SearchResults({
     required this.query,
     required this.filter,
@@ -411,102 +416,114 @@ class _SearchResults extends StatelessWidget {
   final bool externalSearching;
 
   @override
-  Widget build(BuildContext context) => StreamBuilder<List<Track>>(
-    stream: results,
-    builder: (context, snapshot) {
-      final tracks = snapshot.data ?? const [];
-      // Song search is capped; collection membership must use the full library.
-      final artists = _matchingArtistGroups(libraryTracks, query);
-      final albums = _matchingGroups(
-        libraryTracks,
-        query,
-        (track) => [track.album],
-      );
-      final visibleExternal = filter == _SearchFilter.all
-          ? externalResults
-                .where(
-                  (song) =>
-                      !const DowntifyMatcher().isDuplicate(song, libraryTracks),
-                )
-                .toList()
-          : filter == _SearchFilter.downtify
-          ? externalResults
-          : const <DowntifySong>[];
-      final localHasResults = switch (filter) {
-        _SearchFilter.all =>
-          tracks.isNotEmpty || artists.isNotEmpty || albums.isNotEmpty,
-        _SearchFilter.songs => tracks.isNotEmpty,
-        _SearchFilter.artists => artists.isNotEmpty,
-        _SearchFilter.albums => albums.isNotEmpty,
-        _SearchFilter.downtify => false,
-      };
-      final hasResults = filter == _SearchFilter.downtify
-          ? visibleExternal.isNotEmpty
-          : localHasResults || visibleExternal.isNotEmpty;
-      if (!hasResults) {
-        if (filter == _SearchFilter.downtify && externalSearching) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = splitSearchWords(query);
+    final showArtists =
+        filter == _SearchFilter.all || filter == _SearchFilter.artists;
+    final showAlbums =
+        filter == _SearchFilter.all || filter == _SearchFilter.albums;
+    final groups = tokens.isNotEmpty && (showArtists || showAlbums)
+        ? ref.watch(trackCollectionIndexProvider)(libraryTracks)
+        : null;
+
+    List<TrackCollection> matching(List<TrackCollection> collections) {
+      final matches = collections.where((group) => group.matches(tokens));
+      return (filter == _SearchFilter.all ? matches.take(4) : matches).toList();
+    }
+
+    final artists = groups != null && showArtists
+        ? matching(groups.artists)
+        : const <TrackCollection>[];
+    final albums = groups != null && showAlbums
+        ? matching(groups.albums)
+        : const <TrackCollection>[];
+    final matcher = DowntifyMatcher.forTracks(libraryTracks);
+    final visibleExternal = filter == _SearchFilter.all
+        ? externalResults.where((song) => !matcher.isDuplicate(song)).toList()
+        : filter == _SearchFilter.downtify
+        ? externalResults
+        : const <DowntifySong>[];
+    return StreamBuilder<List<Track>>(
+      stream: filter == _SearchFilter.all || filter == _SearchFilter.songs
+          ? results
+          : null,
+      builder: (context, snapshot) {
+        final tracks = snapshot.data ?? const [];
+        final localHasResults = switch (filter) {
+          _SearchFilter.all =>
+            tracks.isNotEmpty || artists.isNotEmpty || albums.isNotEmpty,
+          _SearchFilter.songs => tracks.isNotEmpty,
+          _SearchFilter.artists => artists.isNotEmpty,
+          _SearchFilter.albums => albums.isNotEmpty,
+          _SearchFilter.downtify => false,
+        };
+        final hasResults = filter == _SearchFilter.downtify
+            ? visibleExternal.isNotEmpty
+            : localHasResults || visibleExternal.isNotEmpty;
+        if (!hasResults) {
+          if (filter == _SearchFilter.downtify && externalSearching) {
+            return const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
           return const SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: CircularProgressIndicator()),
+            child: SpotifinEmptyState(
+              icon: Icons.search_off_rounded,
+              title: 'No matches',
+              message: 'Try another song, artist, or album.',
+            ),
           );
         }
-        return const SliverFillRemaining(
-          hasScrollBody: false,
-          child: SpotifinEmptyState(
-            icon: Icons.search_off_rounded,
-            title: 'No matches',
-            message: 'Try another song, artist, or album.',
-          ),
+        return SliverMainAxisGroup(
+          slivers: filter == _SearchFilter.downtify
+              ? [
+                  DowntifySongResults(
+                    songs: visibleExternal,
+                    libraryTracks: libraryTracks,
+                  ),
+                ]
+              : switch (filter) {
+                  _SearchFilter.all => [
+                    if (artists.isNotEmpty) ...[
+                      const SliverToBoxAdapter(
+                        child: SpotifinPageTitle('Artists'),
+                      ),
+                      _CollectionResults(entries: artists, artist: true),
+                    ],
+                    if (albums.isNotEmpty) ...[
+                      const SliverToBoxAdapter(
+                        child: SpotifinPageTitle('Albums'),
+                      ),
+                      _CollectionResults(entries: albums),
+                    ],
+                    if (tracks.isNotEmpty) ...[
+                      const SliverToBoxAdapter(
+                        child: SpotifinPageTitle('Songs'),
+                      ),
+                      _SongResults(tracks: tracks),
+                    ],
+                    if (visibleExternal.isNotEmpty) ...[
+                      const SliverToBoxAdapter(
+                        child: SpotifinPageTitle('Add to library'),
+                      ),
+                      DowntifySongResults(songs: visibleExternal),
+                    ],
+                  ],
+                  _SearchFilter.songs => [
+                    if (tracks.isNotEmpty) _SongResults(tracks: tracks),
+                  ],
+                  _SearchFilter.artists => [
+                    _CollectionResults(entries: artists, artist: true),
+                  ],
+                  _SearchFilter.albums => [_CollectionResults(entries: albums)],
+                  _SearchFilter.downtify => const [],
+                },
         );
-      }
-      return SliverMainAxisGroup(
-        slivers: filter == _SearchFilter.downtify
-            ? [
-                DowntifySongResults(
-                  songs: visibleExternal,
-                  libraryTracks: libraryTracks,
-                ),
-              ]
-            : switch (filter) {
-                _SearchFilter.all => [
-                  if (artists.isNotEmpty) ...[
-                    const SliverToBoxAdapter(
-                      child: SpotifinPageTitle('Artists'),
-                    ),
-                    _CollectionResults(
-                      entries: artists.take(4).toList(),
-                      artist: true,
-                    ),
-                  ],
-                  if (albums.isNotEmpty) ...[
-                    const SliverToBoxAdapter(
-                      child: SpotifinPageTitle('Albums'),
-                    ),
-                    _CollectionResults(entries: albums.take(4).toList()),
-                  ],
-                  if (tracks.isNotEmpty) ...[
-                    const SliverToBoxAdapter(child: SpotifinPageTitle('Songs')),
-                    _SongResults(tracks: tracks),
-                  ],
-                  if (visibleExternal.isNotEmpty) ...[
-                    const SliverToBoxAdapter(
-                      child: SpotifinPageTitle('Add to library'),
-                    ),
-                    DowntifySongResults(songs: visibleExternal),
-                  ],
-                ],
-                _SearchFilter.songs => [
-                  if (tracks.isNotEmpty) _SongResults(tracks: tracks),
-                ],
-                _SearchFilter.artists => [
-                  _CollectionResults(entries: artists, artist: true),
-                ],
-                _SearchFilter.albums => [_CollectionResults(entries: albums)],
-                _SearchFilter.downtify => const [],
-              },
-      );
-    },
-  );
+      },
+    );
+  }
 }
 
 class _SearchFilters extends StatelessWidget {
@@ -551,7 +568,7 @@ class _SongResults extends StatelessWidget {
 class _CollectionResults extends ConsumerWidget {
   const _CollectionResults({required this.entries, this.artist = false});
 
-  final List<MapEntry<String, List<Track>>> entries;
+  final List<TrackCollection> entries;
   final bool artist;
 
   @override
@@ -567,76 +584,32 @@ class _CollectionResults extends ConsumerWidget {
       itemCount: entries.length,
       itemBuilder: (context, index) {
         final entry = entries[index];
-        final first = entry.value.first;
         final card = SpotifinCollectionCard(
-          artwork: CollectionArtwork(
-            itemId: first.albumId ?? first.id,
-            circular: artist,
-          ),
-          title: entry.key,
-          subtitle: songCountLabel(entry.value.length),
+          artwork: CollectionArtwork(itemId: entry.artItemId, circular: artist),
+          title: entry.name,
+          subtitle: songCountLabel(entry.tracks.length),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => CollectionScreen(
-                title: entry.key,
-                tracks: entry.value,
+                title: entry.name,
+                tracks: entry.tracks,
                 kind: artist ? CollectionKind.artist : CollectionKind.album,
               ),
             ),
           ),
           onPlay: () =>
-              ref.read(activePlaybackProvider).replaceQueue(entry.value),
+              ref.read(activePlaybackProvider).replaceQueue(entry.tracks),
         );
         return artist
             ? card
             : AlbumContextMenu(
-                title: entry.key,
-                tracks: entry.value,
+                title: entry.name,
+                tracks: entry.tracks,
                 child: card,
               );
       },
     ),
   );
-}
-
-List<MapEntry<String, List<Track>>> _matchingArtistGroups(
-  List<Track> tracks,
-  String query,
-) {
-  final tokens = splitSearchWords(query);
-  if (tokens.isEmpty) return const [];
-  final groups = <String, MapEntry<String, List<Track>>>{};
-  for (final track in tracks) {
-    for (final artist in track.artistCredits) {
-      final name = artist.name.trim();
-      if (name.isEmpty || !matchesAllTokens(name, tokens)) continue;
-      final key = artist.id ?? 'name:$name';
-      (groups[key] ??= MapEntry(name, [])).value.add(track);
-    }
-  }
-  final entries = groups.values.toList();
-  entries.sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
-  return entries;
-}
-
-List<MapEntry<String, List<Track>>> _matchingGroups(
-  List<Track> tracks,
-  String query,
-  Iterable<String> Function(Track) names,
-) {
-  final tokens = splitSearchWords(query);
-  if (tokens.isEmpty) return const [];
-  final groups = <String, List<Track>>{};
-  for (final track in tracks) {
-    for (final rawName in names(track)) {
-      final name = rawName.trim();
-      if (name.isEmpty || !matchesAllTokens(name, tokens)) continue;
-      groups.putIfAbsent(name, () => []).add(track);
-    }
-  }
-  final entries = groups.entries.toList();
-  entries.sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
-  return entries;
 }
 
 String _filterLabel(_SearchFilter filter) => switch (filter) {
@@ -648,34 +621,21 @@ String _filterLabel(_SearchFilter filter) => switch (filter) {
 };
 
 class _HomeCatalog {
-  const _HomeCatalog({
-    required this.recent,
-    required this.added,
-    required this.favorites,
-    required this.mixes,
-  });
+  _HomeCatalog(this.tracks);
 
-  factory _HomeCatalog.fromTracks(List<Track> tracks) {
-    final recent = tracks.where((track) => track.lastPlayed != null).toList()
-      ..sort((a, b) => b.lastPlayed!.compareTo(a.lastPlayed!));
-    final added = [...tracks]
-      ..sort(
-        (a, b) => (b.dateCreated ?? DateTime(0)).compareTo(
-          a.dateCreated ?? DateTime(0),
-        ),
-      );
-    return _HomeCatalog(
-      recent: recent,
-      added: added,
-      favorites: tracks.where((track) => track.favorite).toList(),
-      mixes: const MixGenerator().generate(tracks, DateTime.now()),
+  final List<Track> tracks;
+
+  // A sync during search should not sort Home rows or regenerate mixes.
+  late final recent = tracks.where((track) => track.lastPlayed != null).toList()
+    ..sort((a, b) => b.lastPlayed!.compareTo(a.lastPlayed!));
+  late final added = [...tracks]
+    ..sort(
+      (a, b) => (b.dateCreated ?? DateTime(0)).compareTo(
+        a.dateCreated ?? DateTime(0),
+      ),
     );
-  }
-
-  final List<Track> recent;
-  final List<Track> added;
-  final List<Track> favorites;
-  final List<DailyMix> mixes;
+  late final favorites = tracks.where((track) => track.favorite).toList();
+  late final mixes = const MixGenerator().generate(tracks, DateTime.now());
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -710,19 +670,97 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+class _MadeForYouSection extends StatelessWidget {
+  const _MadeForYouSection({
+    required this.mixes,
+    required this.onOpen,
+    required this.onSave,
+  });
+
+  final List<DailyMix> mixes;
+  final ValueChanged<DailyMix> onOpen;
+  final ValueChanged<DailyMix> onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final textHeight = MediaQuery.textScalerOf(context).scale(44);
+    final cardHeight =
+        textHeight.clamp(64.0, double.infinity) + 2 * SpotifinSpacing.sm;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SpotifinSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: SpotifinSpacing.lg),
+            child: _SectionTitle(title: 'Made for you'),
+          ),
+          const SizedBox(height: SpotifinSpacing.sm),
+          SizedBox(
+            height: cardHeight,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SpotifinSpacing.lg,
+              ),
+              scrollDirection: Axis.horizontal,
+              itemCount: mixes.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(width: SpotifinSpacing.sm),
+              itemBuilder: (context, index) {
+                final mix = mixes[index];
+                return SizedBox(
+                  width: 260,
+                  child: Card(
+                    color: SpotifinColors.glassFill,
+                    elevation: 0,
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.only(
+                        left: SpotifinSpacing.sm,
+                        right: SpotifinSpacing.xxs,
+                      ),
+                      horizontalTitleGap: SpotifinSpacing.sm,
+                      onTap: () => onOpen(mix),
+                      leading: PlaylistArtwork(tracks: mix.tracks, size: 56),
+                      title: Text(
+                        mix.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        songCountLabel(mix.tracks.length),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: IconButton(
+                        tooltip: 'Save ${mix.name} as playlist',
+                        onPressed: () => onSave(mix),
+                        icon: const Icon(Icons.playlist_add_rounded),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _HorizontalSection extends ConsumerWidget {
   const _HorizontalSection({
     required this.title,
     required this.tracks,
     required this.contextTracks,
     this.onTitleTap,
-    this.action,
   });
   final String title;
   final List<Track> tracks;
   final List<Track> contextTracks;
   final VoidCallback? onTitleTap;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -734,15 +772,7 @@ class _HorizontalSection extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.lg),
-            child: Row(
-              children: [
-                Flexible(
-                  child: _SectionTitle(title: title, onTap: onTitleTap),
-                ),
-                if (action != null) const SizedBox(width: SpotifinSpacing.xs),
-                ?action,
-              ],
-            ),
+            child: _SectionTitle(title: title, onTap: onTitleTap),
           ),
           const SizedBox(height: SpotifinSpacing.sm),
           SizedBox(

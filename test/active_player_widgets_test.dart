@@ -12,6 +12,7 @@ import 'package:spotifin/features/player/playback_position_slider.dart';
 import 'package:spotifin/features/player/player_card.dart';
 import 'package:spotifin/features/shell/shell_controller.dart';
 import 'package:spotifin/features/shell/shell_screen.dart';
+import 'package:spotifin/features/shell/sidebar.dart';
 import 'package:spotifin/services/cast/cast_controller.dart';
 import 'package:spotifin/services/cast/cast_sender.dart';
 import 'package:spotifin/services/jellyfin/session.dart';
@@ -216,6 +217,13 @@ void main() {
       find.descendant(of: find.byType(PlayerBar), matching: devices),
       findsOneWidget,
     );
+    final sidebar = find.byType(SpotifinSidebar);
+    final original = tester.widget<SpotifinSidebar>(sidebar);
+    active.emit(_localState(_track('next', 'Next Song')));
+    await tester.pump();
+
+    expect(find.text('Next Song'), findsOneWidget);
+    expect(tester.widget<SpotifinSidebar>(sidebar), same(original));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -303,6 +311,16 @@ void main() {
       find.bySemanticsLabel('Playback position'),
     );
     expect(position.getSemanticsData().value, '0:30 of 3:00');
+    active.emitPosition(const Duration(seconds: 42));
+    await tester.pump();
+    expect(
+      tester
+          .getSemantics(find.bySemanticsLabel('Playback position'))
+          .getSemanticsData()
+          .value,
+      '0:42 of 3:00',
+    );
+    expect(find.text('0:42'), findsOneWidget);
     final volume = tester.getSemantics(find.bySemanticsLabel('Volume'));
     expect(volume.getSemanticsData().value, '40%');
     await tester.tap(find.byType(Slider).first);
@@ -448,16 +466,13 @@ void main() {
 
     expect(find.text('hello'), findsOneWidget);
     expect(find.text('world'), findsOneWidget);
-    expect(
-      find.ancestor(
-        of: find.text('hello'),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is ColoredBox && widget.color == SpotifinColors.raised,
-        ),
-      ),
-      findsNothing,
-    );
+    Color? lineColor(String line) =>
+        tester.widget<Text>(find.text(line)).style?.color;
+    expect(lineColor('hello'), SpotifinColors.accent);
+    active.emitPosition(const Duration(seconds: 65));
+    await tester.pump();
+    expect(lineColor('hello'), SpotifinColors.textMuted);
+    expect(lineColor('world'), SpotifinColors.accent);
 
     await tester.tap(find.text('world'));
     await tester.pump();

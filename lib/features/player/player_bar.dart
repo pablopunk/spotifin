@@ -244,7 +244,10 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                 ],
                               ),
                               const SizedBox(height: 18),
-                              _PositionSlider(active: active),
+                              PlaybackPositionSlider(
+                                active: active,
+                                showTimes: true,
+                              ),
                               Wrap(
                                 alignment: WrapAlignment.spaceEvenly,
                                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -447,12 +450,6 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
       },
     );
   }
-
-  static String _time(Duration value) {
-    final minutes = value.inMinutes;
-    final seconds = value.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
 }
 
 class _PlayingElsewhereBanner extends StatelessWidget {
@@ -495,37 +492,6 @@ class _PlayingElsewhereBanner extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _PositionSlider extends StatelessWidget {
-  const _PositionSlider({required this.active});
-
-  final ActivePlayback active;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = active.state;
-    final position = state.position;
-    final duration = state.duration ?? Duration.zero;
-    return Column(
-      children: [
-        PlaybackPositionSlider(active: active),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              _NowPlayingState._time(position),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            Text(
-              _NowPlayingState._time(duration),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 }
 
 class _LyricsContent extends ConsumerStatefulWidget {
@@ -589,10 +555,9 @@ class _LyricsContentState extends ConsumerState<_LyricsContent> {
         }
         // Lyric highlighting and seeking share the active owner, so the
         // highlighted line and the seek target never diverge by destination.
-        return ListenableBuilder(
-          listenable: widget.active,
-          builder: (context, _) {
-            final position = widget.active.state.position;
+        return ValueListenableBuilder(
+          valueListenable: widget.active.position,
+          builder: (context, position, _) {
             final active = _activeLine(lines, position);
             _followActiveLine(active);
             return ListView.builder(

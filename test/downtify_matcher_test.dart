@@ -4,7 +4,22 @@ import 'package:spotifin/services/downtify/downtify_models.dart';
 import 'package:spotifin/storage/database.dart';
 
 void main() {
-  const matcher = DowntifyMatcher();
+  test('reuses a title index only within the same library snapshot', () {
+    final song = DowntifySong.fromJson({
+      'song_id': 'external',
+      'name': 'Cafe',
+      'artists': ['Artist'],
+    });
+    final tracks = [_track('old', 'Café', 'Guest; Artist', 200)];
+    final first = DowntifyMatcher.forTracks(tracks);
+    expect(first.isDuplicate(song), isTrue);
+    expect(DowntifyMatcher.forTracks(tracks), same(first));
+    final next = DowntifyMatcher.forTracks([
+      _track('new', 'Cafe', 'Other', 200),
+    ]);
+    expect(next.isDuplicate(song), isFalse);
+    expect(first.findMatch(song)?.id, 'old');
+  });
 
   test('matches punctuation and case without hiding another artist', () {
     final song = DowntifySong.fromJson({
@@ -18,7 +33,7 @@ void main() {
       _track('different', 'One More Time', 'Daft Funk', 321),
     ];
 
-    expect(matcher.findMatch(song, tracks)?.id, 'matching');
+    expect(DowntifyMatcher.forTracks(tracks).findMatch(song)?.id, 'matching');
   });
 
   test('uses duration to resolve otherwise identical songs', () {
@@ -33,7 +48,7 @@ void main() {
       _track('matching', 'Song', 'Artist', 202),
     ];
 
-    expect(matcher.findMatch(song, tracks)?.id, 'matching');
+    expect(DowntifyMatcher.forTracks(tracks).findMatch(song)?.id, 'matching');
   });
 }
 

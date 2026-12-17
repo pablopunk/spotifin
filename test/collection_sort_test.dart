@@ -33,39 +33,40 @@ Track _track(
 );
 
 void main() {
-  test('collection entries sort by name both ways', () {
-    final entries = [
-      MapEntry('Beta', [_track('1', 'B')]),
-      MapEntry('alpha', [_track('2', 'A')]),
-    ];
+  test('collections sort by name or by song count with a name tie-break', () {
+    final items = albumCoverflowItems([
+      _track('1', 'B', album: 'Beta'),
+      _track('2', 'A', album: 'alpha'),
+      _track('3', 'C', album: 'alpha'),
+      _track('4', 'D', album: 'Gamma'),
+      _track('5', 'E', album: 'Gamma'),
+    ]).reversed.toList();
     expect(
-      sortCollectionEntries(entries, CollectionSort.nameAsc).map((e) => e.key),
-      ['alpha', 'Beta'],
+      sortCoverflowCollections(
+        items,
+        CollectionSort.nameAsc,
+      ).map((e) => e.title),
+      ['alpha', 'Beta', 'Gamma'],
     );
     expect(
-      sortCollectionEntries(entries, CollectionSort.nameDesc).map((e) => e.key),
-      ['Beta', 'alpha'],
+      sortCoverflowCollections(
+        items,
+        CollectionSort.nameDesc,
+      ).map((e) => e.title),
+      ['Gamma', 'Beta', 'alpha'],
     );
-  });
-
-  test('collection entries sort by song count with name tie-break', () {
-    final entries = [
-      MapEntry('Beta', [_track('1', 'B')]),
-      MapEntry('alpha', [_track('2', 'A'), _track('3', 'C')]),
-      MapEntry('Gamma', [_track('4', 'D'), _track('5', 'E')]),
-    ];
     expect(
-      sortCollectionEntries(
-        entries,
+      sortCoverflowCollections(
+        items,
         CollectionSort.mostSongs,
-      ).map((e) => e.key),
+      ).map((e) => e.title),
       ['alpha', 'Gamma', 'Beta'],
     );
     expect(
-      sortCollectionEntries(
-        entries,
+      sortCoverflowCollections(
+        items,
         CollectionSort.fewestSongs,
-      ).map((e) => e.key),
+      ).map((e) => e.title),
       ['Beta', 'alpha', 'Gamma'],
     );
   });
@@ -144,41 +145,6 @@ void main() {
         CollectionSort.fewestSongs,
       ).map((p) => p.id),
       ['b', 'a'],
-    );
-  });
-
-  test('coverflow collections follow the grid sort', () {
-    final items = [
-      const CoverflowItem(
-        id: 'a',
-        title: 'Beta',
-        subtitle: '1 song',
-        artItemId: 'a',
-        tracks: [],
-        collection: true,
-      ),
-      CoverflowItem(
-        id: 'b',
-        title: 'alpha',
-        subtitle: '2 songs',
-        artItemId: 'b',
-        tracks: [_track('1', 'One'), _track('2', 'Two')],
-        collection: true,
-      ),
-    ];
-    expect(
-      sortCoverflowCollections(
-        items,
-        CollectionSort.mostSongs,
-      ).map((item) => item.title),
-      ['alpha', 'Beta'],
-    );
-    expect(
-      sortCoverflowCollections(
-        items,
-        CollectionSort.nameDesc,
-      ).map((item) => item.title),
-      ['Beta', 'alpha'],
     );
   });
 

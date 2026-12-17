@@ -18,9 +18,9 @@ class DowntifySongResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const matcher = DowntifyMatcher();
+    final matcher = DowntifyMatcher.forTracks(libraryTracks);
     final matches = {
-      for (final song in songs) song.id: matcher.findMatch(song, libraryTracks),
+      for (final song in songs) song.id: matcher.findMatch(song),
     };
     final matchedTracks = matches.values.whereType<Track>().toList();
     return SliverList.builder(

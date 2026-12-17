@@ -47,6 +47,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 
   late final ActivePlayback _active;
   late final RemoteSessionService _remoteSessions;
+  late bool _hasTrack;
+  late bool _hasRemoteSessions;
   double _playerPanelWidth = _defaultPlayerPanelWidth;
   OverlayEntry? _coverflowOverlayEntry;
   MobileCoverflowCollection? _lastCoverflowCollection;
@@ -72,6 +74,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       ..addListener(_refreshPlaybackLayout);
     _remoteSessions = ref.read(remoteSessionProvider)
       ..addListener(_refreshPlaybackLayout);
+    _hasTrack = _active.state.track != null;
+    _hasRemoteSessions = _remoteSessions.sessions.isNotEmpty;
   }
 
   @override
@@ -83,7 +87,16 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   }
 
   void _refreshPlaybackLayout() {
-    if (mounted) setState(() {});
+    final hasTrack = _active.state.track != null;
+    final hasRemoteSessions = _remoteSessions.sessions.isNotEmpty;
+    if (!mounted ||
+        (hasTrack == _hasTrack && hasRemoteSessions == _hasRemoteSessions)) {
+      return;
+    }
+    setState(() {
+      _hasTrack = hasTrack;
+      _hasRemoteSessions = hasRemoteSessions;
+    });
   }
 
   void _openPlaylist(Playlist playlist) {
@@ -223,7 +236,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         verticalBar == null &&
         SpotifinBreakpoints.showsRail(MediaQuery.sizeOf(context));
     final playerPanels = ref.watch(playerPanelProvider);
-    final hasTrack = _active.state.track != null;
+    final hasTrack = _hasTrack;
     final selectedIndex = widget.controller.selectedIndex;
     _visitedDestinations.add(selectedIndex);
     final content = SpotifinChromeInsets(
@@ -246,7 +259,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         content: content,
       );
     }
-    final showAccessory = hasTrack || _remoteSessions.sessions.isNotEmpty;
+    final showAccessory = hasTrack || _hasRemoteSessions;
     final accessory = hasTrack
         ? const PlayerBar()
         : const GlassSurface.bottomBar(child: RemoteNowPlayingBar());

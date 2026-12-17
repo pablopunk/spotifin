@@ -409,33 +409,24 @@ class _ProgressSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: active,
-      builder: (context, _) {
-        final state = active.state;
-        final position = state.position;
-        final duration = state.duration ?? Duration.zero;
-        return Row(
-          children: [
-            _TimeLabel(position),
-            Expanded(
-              child: SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  trackHeight: 4,
-                  thumbShape: const RoundSliderThumbShape(
-                    enabledThumbRadius: 5,
-                  ),
-                  overlayShape: const RoundSliderOverlayShape(
-                    overlayRadius: 12,
-                  ),
-                ),
-                child: PlaybackPositionSlider(active: active),
-              ),
+    return Row(
+      children: [
+        ValueListenableBuilder(
+          valueListenable: active.position,
+          builder: (_, position, _) => _TimeLabel(position),
+        ),
+        Expanded(
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 4,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
             ),
-            _TimeLabel(duration),
-          ],
-        );
-      },
+            child: PlaybackPositionSlider(active: active),
+          ),
+        ),
+        _TimeLabel(active.state.duration ?? Duration.zero),
+      ],
     );
   }
 }
@@ -562,19 +553,14 @@ class _MobileProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: active,
-      builder: (context, _) {
-        final state = active.state;
-        final maximum = (state.duration?.inMilliseconds.toDouble() ?? 0).clamp(
-          1.0,
-          double.infinity,
-        );
-        return LinearProgressIndicator(
-          value: state.position.inMilliseconds.clamp(0, maximum) / maximum,
-          minHeight: 2,
-        );
-      },
+    final maximum = (active.state.duration?.inMilliseconds.toDouble() ?? 0)
+        .clamp(1.0, double.infinity);
+    return ValueListenableBuilder(
+      valueListenable: active.position,
+      builder: (_, position, _) => LinearProgressIndicator(
+        value: position.inMilliseconds.clamp(0, maximum) / maximum,
+        minHeight: 2,
+      ),
     );
   }
 }

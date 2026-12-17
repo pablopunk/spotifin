@@ -91,11 +91,22 @@ void main() {
 
       var notifications = 0;
       owner.addListener(() => notifications++);
+      final positions = <Duration>[];
+      owner.position.addListener(() => positions.add(owner.position.value));
+      final queue = owner.state.queue;
+      final upcoming = owner.state.upcoming;
       harness.player.emitPosition(const Duration(seconds: 45));
       await harness.settle();
 
       expect(owner.state.position, const Duration(seconds: 45));
-      expect(notifications, greaterThan(0));
+      expect(positions, [const Duration(seconds: 45)]);
+      expect(notifications, 0);
+      expect(owner.state.queue, same(queue));
+      expect(owner.state.upcoming, same(upcoming));
+
+      await owner.seek(const Duration(seconds: 80));
+      expect(owner.state.position, const Duration(seconds: 80));
+      expect(owner.position.value, const Duration(seconds: 80));
     });
 
     test('remote updates switch destination and linear volume', () async {
@@ -135,11 +146,21 @@ void main() {
         PlaybackCapability.shuffle,
       });
 
-      positions.add(const Duration(seconds: 20));
+      var notifications = 0;
+      owner.addListener(() => notifications++);
+      final queue = owner.state.queue;
+      final upcoming = owner.state.upcoming;
+      const position = Duration(seconds: 20);
+      when(() => cast.remotePosition).thenReturn(position);
+      positions.add(position);
       for (var i = 0; i < 10; i++) {
         await Future<void>.delayed(Duration.zero);
       }
-      expect(owner.state.position, const Duration(seconds: 20));
+      expect(owner.state.position, position);
+      expect(owner.position.value, position);
+      expect(notifications, 0);
+      expect(owner.state.queue, same(queue));
+      expect(owner.state.upcoming, same(upcoming));
 
       for (final listener in List.of(castListeners)) {
         listener();

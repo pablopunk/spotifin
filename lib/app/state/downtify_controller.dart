@@ -921,13 +921,13 @@ class DowntifyController extends Notifier<DowntifyState> {
           .refreshTracks(scope.lease);
       if (!_scopeValid(scope)) return;
       if (!result.isCommitted) return;
-      final tracks = result.catalog;
+      final matcher = DowntifyMatcher.forTracks(result.catalog);
       for (final item in waiting) {
         if (!_scopeValid(scope)) return;
         final current = _currentRow(item.id);
         if (current == null) continue;
         final song = _songFromImport(current);
-        final match = const DowntifyMatcher().findMatch(song, tracks);
+        final match = matcher.findMatch(song);
         if (match != null) {
           final applied = await _updateExisting(
             scope,

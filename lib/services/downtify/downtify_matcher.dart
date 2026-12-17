@@ -3,16 +3,34 @@ import '../../storage/database.dart';
 import 'downtify_models.dart';
 
 class DowntifyMatcher {
-  const DowntifyMatcher();
+  DowntifyMatcher._(this._tracks);
 
-  Track? findMatch(DowntifySong song, Iterable<Track> tracks) {
-    final title = _normalize(song.name);
+  // Drift emits a new list for each library snapshot. Weak keys let old
+  // snapshots go when the last screen stops using them.
+  static final _matchers = Expando<DowntifyMatcher>();
+
+  factory DowntifyMatcher.forTracks(List<Track> tracks) =>
+      _matchers[tracks] ??= DowntifyMatcher._(tracks);
+
+  final List<Track> _tracks;
+  late final _byTitle = _indexTitles();
+
+  Map<String, List<Track>> _indexTitles() {
+    final titles = <String, List<Track>>{};
+    for (final track in _tracks) {
+      (titles[_normalize(track.name)] ??= []).add(track);
+    }
+    return titles;
+  }
+
+  Track? findMatch(DowntifySong song) {
+    final candidates = _byTitle[_normalize(song.name)];
+    if (candidates == null) return null;
     final artists = song.artists
         .map(_normalize)
         .where((value) => value.isNotEmpty)
         .toSet();
-    final matches = tracks.where((track) {
-      if (_normalize(track.name) != title) return false;
+    final matches = candidates.where((track) {
       final localArtists = track.artist
           .split(RegExp(r'[,;]'))
           .map(_normalize)
@@ -29,8 +47,7 @@ class DowntifyMatcher {
     }).firstOrNull;
   }
 
-  bool isDuplicate(DowntifySong song, Iterable<Track> tracks) =>
-      findMatch(song, tracks) != null;
+  bool isDuplicate(DowntifySong song) => findMatch(song) != null;
 
   String _normalize(String value) =>
       normalizeSearchText(value)

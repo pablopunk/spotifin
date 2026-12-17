@@ -83,10 +83,10 @@ class _PlayerLyricsPanelState extends ConsumerState<PlayerLyricsPanel> {
       if (_lineKeys.length != lines.length) {
         _lineKeys = List.generate(lines.length, (_) => GlobalKey());
       }
-      return ListenableBuilder(
-        listenable: widget.active,
-        builder: (context, _) {
-          final active = _activeLine(lines, widget.active.state.position);
+      return ValueListenableBuilder(
+        valueListenable: widget.active.position,
+        builder: (context, position, _) {
+          final active = _activeLine(lines, position);
           _followActiveLine(active, lines.length);
           return NotificationListener<UserScrollNotification>(
             onNotification: (notification) {

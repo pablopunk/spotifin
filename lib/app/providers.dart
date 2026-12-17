@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../services/jellyfin/account_scope.dart';
 import '../services/jellyfin/jellyfin_client.dart';
 import '../services/jellyfin/library/jellyfin_library.dart';
+import '../services/jellyfin/library/track_collection_index.dart';
 import '../services/downtify/downtify_client.dart';
 import '../services/downtify/downtify_store.dart';
 import '../services/downtify/import_scheduler.dart';
@@ -47,6 +48,13 @@ final allTracksStreamProvider = Provider<Stream<List<Track>>>(
 final tracksByDateAddedStreamProvider = Provider<Stream<List<Track>>>(
   (ref) => ref.watch(databaseProvider).watchTracksByDateAdded(),
 );
+
+/// Lazily reuse groups while their ordered snapshot is in use.
+final trackCollectionIndexProvider =
+    Provider<TrackCollectionIndex Function(List<Track>)>((ref) {
+      final indexes = Expando<TrackCollectionIndex>();
+      return (tracks) => indexes[tracks] ??= TrackCollectionIndex(tracks);
+    });
 
 /// Cached Jellyfin Recently Played history (see `watchRecentlyPlayed`).
 ///

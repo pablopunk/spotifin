@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:spotifin/app/providers.dart';
+import 'package:spotifin/features/common/artwork.dart';
 import 'package:spotifin/features/common/design_system.dart';
 import 'package:spotifin/features/common/playlist_artwork.dart';
 import 'package:spotifin/features/common/track_tile.dart';
@@ -74,10 +75,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   });
 
-  testWidgets('recently added Shuffle plays the whole library shuffled', (
+  testWidgets('Shuffle library is visible near search and shuffles all songs', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(1200, 1400));
+    await tester.binding.setSurfaceSize(const Size(375, 670));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
@@ -98,7 +99,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Shuffle'));
+    final shuffleButton = find.widgetWithText(FilledButton, 'Shuffle library');
+    expect(
+      tester.getTopLeft(shuffleButton).dy,
+      lessThan(tester.getTopLeft(find.text('Recently added')).dy),
+    );
+    await tester.tap(shuffleButton);
     await tester.pumpAndSettle();
 
     final [tracks, _, shuffle] = active.actionArguments['replaceQueue']!;
@@ -109,7 +115,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   });
 
-  testWidgets('renders generated mixes as valid slivers', (tester) async {
+  testWidgets('Home groups mixes and opens them for playback', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1200, 5000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -119,21 +125,27 @@ void main() {
           id: 'track-$index',
           name: 'Track $index',
           artist: const Value('Artist'),
-          labels: const Value('["rock"]'),
+          labels: const Value('["rock","electronic"]'),
         ),
     ]);
+    final active = FakeActivePlayback();
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
+        overrides: [
+          databaseProvider.overrideWithValue(database),
+          activePlaybackProvider.overrideWithValue(active),
+        ],
         child: const MaterialApp(home: Scaffold(body: HomeScreen())),
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('Rock mix'), findsOneWidget);
-    expect(find.text('Good listening'), findsNothing);
+    expect(find.text('Made for you'), findsOneWidget);
+    final rock = find.text('Rock mix');
+    final electronic = find.text('Electronic mix');
+    expect(tester.getTopLeft(rock).dy, tester.getTopLeft(electronic).dy);
     expect(find.byType(SearchBar), findsOneWidget);
     expect(find.byTooltip('Save Rock mix as playlist'), findsOneWidget);
     expect(find.text('Playlists'), findsNothing);
@@ -149,7 +161,7 @@ void main() {
 
     expect(find.text('Playlists'), findsOneWidget);
     expect(find.text('Road trip'), findsOneWidget);
-    expect(find.byType(PlaylistArtwork), findsOneWidget);
+    expect(find.byType(PlaylistArtwork), findsNWidgets(3));
 
     await _secondaryTap(tester, find.byType(TrackContextMenu).first);
     await tester.pumpAndSettle();
@@ -177,6 +189,19 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
 
+    await tester.tap(rock);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(SpotifinPlayButton));
+    await tester.pumpAndSettle();
+    final tracks = active.actionArguments['replaceQueue']!.first as List<Track>;
+    expect(tracks.map((track) => track.id).toSet(), {
+      'track-0',
+      'track-1',
+      'track-2',
+    });
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.enterText(find.byType(SearchBar), 'Track 1');
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump();
@@ -184,6 +209,8 @@ void main() {
     expect(find.byType(SearchBar), findsOneWidget);
     expect(find.byType(ListTile), findsOneWidget);
     expect(find.text('Recently added'), findsNothing);
+    expect(find.text('Shuffle library'), findsNothing);
+    expect(find.text('Made for you'), findsNothing);
 
     await tester.enterText(find.byType(SearchBar), 'Artist');
     await tester.pump(const Duration(milliseconds: 50));
@@ -223,7 +250,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('All songs'), findsOneWidget);
+    expect(find.text('All songs'), findsNothing);
     expect(find.byType(SpotifinCollectionCard), findsWidgets);
     expect(find.byType(SpotifinPlayButton), findsNothing);
 
@@ -301,7 +328,7 @@ void main() {
     );
   }
 
-  testWidgets('search album results keep artwork on the detail page', (
+  testWidgets('search keeps same-name albums and their artwork separate', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(1200, 2000));
@@ -310,10 +337,17 @@ void main() {
     await database.upsertTracks([
       TracksCompanion.insert(
         id: 'track-0',
-        name: 'Song',
+        name: 'First song',
         artist: const Value('Artist'),
         album: const Value('Album'),
         albumId: const Value('album-0'),
+      ),
+      TracksCompanion.insert(
+        id: 'track-1',
+        name: 'Second song',
+        artist: const Value('Artist'),
+        album: const Value('Album'),
+        albumId: const Value('album-1'),
       ),
     ]);
 
@@ -328,12 +362,26 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SpotifinCollectionCard), findsWidgets);
-    await tester.tap(find.byType(SpotifinCollectionCard).first);
+    await tester.tap(find.widgetWithText(Tab, 'Albums'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpotifinCollectionCard), findsNWidgets(2));
+    expect(
+      tester
+          .widgetList<CollectionArtwork>(find.byType(CollectionArtwork))
+          .map((art) => art.itemId),
+      unorderedEquals(['album-0', 'album-1']),
+    );
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is CollectionArtwork && widget.itemId == 'album-1',
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('ALBUM'), findsOneWidget);
     expect(find.text('Album'), findsWidgets);
+    expect(find.text('Second song'), findsOneWidget);
+    expect(find.text('First song'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));

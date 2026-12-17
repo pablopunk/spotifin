@@ -324,7 +324,7 @@ class _PlayerPanel extends StatelessWidget {
         ),
       ),
       const SizedBox(height: SpotifinSpacing.xs),
-      _PanelProgress(active: active),
+      PlaybackPositionSlider(active: active, showTimes: true),
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
@@ -385,35 +385,4 @@ class _ActiveControl extends StatelessWidget {
     onPressed: onPressed,
     icon: Icon(icon),
   );
-}
-
-class _PanelProgress extends StatelessWidget {
-  const _PanelProgress({required this.active});
-
-  final ActivePlayback active;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = active.state;
-    final position = state.position;
-    final duration = state.duration ?? Duration.zero;
-    return Column(
-      children: [
-        PlaybackPositionSlider(active: active),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(_time(position), style: Theme.of(context).textTheme.bodySmall),
-            Text(_time(duration), style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-String _time(Duration value) {
-  final minutes = value.inMinutes;
-  final seconds = value.inSeconds.remainder(60).toString().padLeft(2, '0');
-  return '$minutes:$seconds';
 }

@@ -289,6 +289,31 @@ void main() {
       await pump();
       expect(cast.remoteVolume, 0.6);
     });
+
+    test(
+      'position ticks update the mirror and handoff without notifying',
+      () async {
+        final sender = FakeReceiverSender(devices: const [livingRoom]);
+        final playback = FakePlayback(queue: [track('a')]);
+        final cast = await casting(['a'], sender: sender, playback: playback);
+        var notifications = 0;
+        cast.addListener(() => notifications++);
+        final positions = <Duration>[];
+        final subscription = cast.positionStream.listen(positions.add);
+        addTearDown(subscription.cancel);
+
+        const position = Duration(seconds: 37);
+        sender.emitRemote(sender.remoteState.copyWith(position: position));
+        await pump();
+
+        expect(cast.remotePosition, position);
+        expect(positions, [position]);
+        expect(notifications, 0);
+
+        await cast.disconnect(resumeLocal: true);
+        expect(playback.restoredSnapshots.single.position, position);
+      },
+    );
   });
 
   group('receiver-owned queue', () {

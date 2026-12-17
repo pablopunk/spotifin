@@ -47,18 +47,14 @@ class ActivePlayback extends ChangeNotifier {
        _cast = cast,
        // ignore: prefer_initializing_formals
        _remote = remote {
-    _localPosition = _local.player.position;
-    _remotePosition = _cast.remotePosition;
     _local.addListener(_rebuild);
     _positionSub = _local.player.positionStream.listen((position) {
-      _localPosition = position;
-      _rebuild();
+      _updatePosition(PlaybackDestination.local, position);
     });
     _volumeSub = _local.volumeStream.listen((_) => _rebuild());
     _cast.addListener(_rebuild);
     _castPositionSub = _cast.positionStream.listen((position) {
-      _remotePosition = position;
-      _rebuild();
+      _updatePosition(PlaybackDestination.cast, position);
     });
     _remote?.addListener(_rebuild);
     _rebuild();
@@ -73,17 +69,23 @@ class ActivePlayback extends ChangeNotifier {
   late StreamSubscription<double> _volumeSub;
   late StreamSubscription<Duration> _castPositionSub;
 
-  Duration _localPosition = Duration.zero;
-  Duration _remotePosition = Duration.zero;
+  final _position = ValueNotifier(Duration.zero);
   int _inflight = 0;
   bool _disposed = false;
   String? _error;
   ActivePlaybackState _state = const ActivePlaybackState.empty();
 
-  /// Current complete snapshot. Consumers use
-  /// `ListenableBuilder(listenable: active, ...)` and never read an
-  /// `AudioPlayer` or choose a destination stream themselves.
-  ActivePlaybackState get state => _state;
+  /// Complete snapshot, including the latest position for one-off reads.
+  ActivePlaybackState get state =>
+      _state = _state.withPosition(_position.value);
+
+  /// Live position for sliders, elapsed time and synced lyrics.
+  ValueListenable<Duration> get position => _position;
+
+  void _updatePosition(PlaybackDestination destination, Duration position) {
+    if (_disposed || _state.destination != destination) return;
+    _position.value = position;
+  }
 
   PlaybackDestination _destination() {
     switch (_cast.ownership) {
@@ -154,7 +156,7 @@ class ActivePlayback extends ChangeNotifier {
         upcomingOffset: MobileQueueView.offsetFor(index, queue.length),
         history: _local.history,
         playing: _local.playing,
-        position: _localPosition,
+        position: _local.player.position,
         duration: track == null
             ? null
             : Duration(microseconds: track.durationTicks ~/ 10),
@@ -183,7 +185,7 @@ class ActivePlayback extends ChangeNotifier {
         ),
         history: _cast.castHistory,
         playing: _cast.remotePlaying,
-        position: _remotePosition,
+        position: _cast.remotePosition,
         duration: _cast.remoteDuration,
         volumeSlider: _cast.remoteVolume.clamp(0.0, 1.0),
         shuffle: _cast.castShuffle,
@@ -192,11 +194,10 @@ class ActivePlayback extends ChangeNotifier {
         recovering: _cast.ownership == CastOwnership.recovering,
         error: _error,
         capabilities: _capabilities(destination),
-        connectedDeviceName: destination == PlaybackDestination.local
-            ? null
-            : _cast.connectedDeviceName,
+        connectedDeviceName: _cast.connectedDeviceName,
       );
     }
+    _position.value = _state.position;
     notifyListeners();
   }
 
@@ -210,7 +211,15 @@ class ActivePlayback extends ChangeNotifier {
     } else {
       _remotePositionTicker ??= Timer.periodic(
         const Duration(milliseconds: 500),
-        (_) => _rebuild(),
+        (_) {
+          final remote = _remote!;
+          final session = remote.controlledSession;
+          if (session == null) return;
+          _updatePosition(
+            PlaybackDestination.remoteSession,
+            interpolatedRemotePosition(session, remote.sessionsReceivedAt),
+          );
+        },
       );
     }
   }
@@ -611,6 +620,7 @@ class ActivePlayback extends ChangeNotifier {
     _castPositionSub.cancel();
     _remote?.removeListener(_rebuild);
     _remotePositionTicker?.cancel();
+    _position.dispose();
     super.dispose();
   }
 }

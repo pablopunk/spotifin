@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
@@ -96,6 +98,25 @@ void main() {
     expect(state.shuffle, isTrue);
     expect(state.repeatMode, LoopMode.all);
     expect(state.capabilities, contains(PlaybackCapability.seek));
+  });
+
+  test('interpolates position without rebuilding the remote queue', () async {
+    final active = owner();
+    final initial = active.state;
+    var notifications = 0;
+    active.addListener(() => notifications++);
+    final tick = Completer<Duration>();
+    void onPosition() => tick.complete(active.position.value);
+    active.position.addListener(onPosition);
+
+    final position = await tick.future.timeout(const Duration(seconds: 3));
+    active.position.removeListener(onPosition);
+
+    expect(position, greaterThan(initial.position));
+    expect(active.state.position, position);
+    expect(active.state.queue, same(initial.queue));
+    expect(active.state.upcoming, same(initial.upcoming));
+    expect(notifications, 0);
   });
 
   test('routes transport to the controlled device, not local audio', () async {

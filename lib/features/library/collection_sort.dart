@@ -109,34 +109,6 @@ final artistAlbumsSortProvider =
 int _compareNames(String a, String b) =>
     a.toLowerCase().compareTo(b.toLowerCase());
 
-/// Sorts collection grid entries without mutating [entries].
-/// Song-count orders tie-break by name so the result is deterministic.
-List<MapEntry<String, List<Track>>> sortCollectionEntries(
-  List<MapEntry<String, List<Track>>> entries,
-  CollectionSort sort,
-) {
-  final sorted = [...entries];
-  switch (sort) {
-    case CollectionSort.nameAsc:
-      sorted.sort((a, b) => _compareNames(a.key, b.key));
-    case CollectionSort.nameDesc:
-      sorted.sort((a, b) => _compareNames(b.key, a.key));
-    case CollectionSort.mostSongs:
-      sorted.sort((a, b) {
-        final byCount = b.value.length.compareTo(a.value.length);
-        if (byCount != 0) return byCount;
-        return _compareNames(a.key, b.key);
-      });
-    case CollectionSort.fewestSongs:
-      sorted.sort((a, b) {
-        final byCount = a.value.length.compareTo(b.value.length);
-        if (byCount != 0) return byCount;
-        return _compareNames(a.key, b.key);
-      });
-  }
-  return sorted;
-}
-
 /// Sorts a song list without mutating [tracks].
 /// [defaultOrder] preserves the caller-provided order (e.g. date-added).
 List<Track> sortTracks(List<Track> tracks, TrackSort sort) {
@@ -191,7 +163,8 @@ List<Track> sortTracks(List<Track> tracks, TrackSort sort) {
   return sorted;
 }
 
-/// Sorts coverflow collection items to match the grid order.
+/// Sorts collections for both the Library grid and Coverflow.
+/// Song-count orders tie-break by name.
 List<CoverflowItem> sortCoverflowCollections(
   List<CoverflowItem> items,
   CollectionSort sort,

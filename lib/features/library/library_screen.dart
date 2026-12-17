@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
+import '../../services/jellyfin/library/track_collection_index.dart';
 import '../../services/playback/active_playback.dart';
 import '../../storage/database.dart';
 import '../../storage/track_artists.dart';
@@ -80,8 +81,8 @@ class LibraryScreen extends ConsumerWidget {
               body: TabBarView(
                 children: [
                   _TrackList(tracks: tracks),
-                  _AlbumList(tracks: tracks),
-                  _ArtistList(tracks: tracks),
+                  _LibraryCollections(tracks: tracks),
+                  _LibraryCollections(tracks: tracks, artist: true),
                   _PlaylistsTab(tracks: tracks),
                 ],
               ),
@@ -130,103 +131,57 @@ class _TrackList extends ConsumerWidget {
   }
 }
 
-class _AlbumList extends ConsumerWidget {
-  const _AlbumList({required this.tracks});
+class _LibraryCollections extends ConsumerWidget {
+  const _LibraryCollections({required this.tracks, this.artist = false});
   final List<Track> tracks;
+  final bool artist;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sort = ref.watch(libraryAlbumSortProvider);
-    final entries = sortCollectionEntries(_albumEntries(tracks), sort);
-    final items = sortCoverflowCollections(albumCoverflowItems(tracks), sort);
+    final sort = ref.watch(
+      artist ? libraryArtistSortProvider : libraryAlbumSortProvider,
+    );
+    final groups = ref.watch(trackCollectionIndexProvider)(tracks);
+    final items = sortCoverflowCollections(
+      collectionCoverflowItems(
+        artist ? groups.artists : groups.albums,
+        artist: artist,
+      ),
+      sort,
+    );
+    final viewId = libraryCoverflowViewId(
+      artist ? CoverflowSource.artists : CoverflowSource.albums,
+    );
     return MobileCoverflowScope(
-      viewId: libraryCoverflowViewId(CoverflowSource.albums),
-      tabIndex: 1,
+      viewId: viewId,
+      tabIndex: artist ? 2 : 1,
       collection: MobileCoverflowCollection(
         items: items,
         contextTracks: tracks,
         playback: MobileCoverflowPlayback.collection,
       ),
       child: CoverflowSection(
-        viewId: libraryCoverflowViewId(CoverflowSource.albums),
+        viewId: viewId,
         items: items,
         onCenterTap: (item) => item.tracks.isEmpty
             ? null
             : ref
                   .read(activePlaybackProvider)
                   .replaceQueue(item.tracks, shuffle: false),
-        list: _CollectionGrid(entries: entries),
+        list: _CollectionGrid(items: items, artist: artist),
       ),
     );
   }
-}
-
-List<MapEntry<String, List<Track>>> _albumEntries(List<Track> tracks) {
-  final groups = groupBy(
-    tracks.where((track) => track.album.isNotEmpty),
-    (Track track) => track.albumId ?? 'album:${track.album}',
-  );
-  final entries = [
-    for (final group in groups.values) MapEntry(group.first.album, group),
-  ];
-  return entries.sortedBy((entry) => entry.key.toLowerCase());
-}
-
-class _ArtistList extends ConsumerWidget {
-  const _ArtistList({required this.tracks});
-  final List<Track> tracks;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final sort = ref.watch(libraryArtistSortProvider);
-    final groups = <String, _ArtistGroup>{};
-    for (final track in tracks) {
-      for (final artist in track.artistCredits) {
-        final key = artist.id ?? 'name:${artist.name}';
-        (groups[key] ??= _ArtistGroup(artist.name)).tracks.add(track);
-      }
-    }
-    final entries = sortCollectionEntries([
-      for (final group in groups.values) MapEntry(group.name, group.tracks),
-    ], sort);
-    final items = sortCoverflowCollections(artistCoverflowItems(tracks), sort);
-    return MobileCoverflowScope(
-      viewId: libraryCoverflowViewId(CoverflowSource.artists),
-      tabIndex: 2,
-      collection: MobileCoverflowCollection(
-        items: items,
-        contextTracks: tracks,
-        playback: MobileCoverflowPlayback.collection,
-      ),
-      child: CoverflowSection(
-        viewId: libraryCoverflowViewId(CoverflowSource.artists),
-        items: items,
-        onCenterTap: (item) => item.tracks.isEmpty
-            ? null
-            : ref
-                  .read(activePlaybackProvider)
-                  .replaceQueue(item.tracks, shuffle: false),
-        list: _CollectionGrid(entries: entries, artist: true),
-      ),
-    );
-  }
-}
-
-class _ArtistGroup {
-  _ArtistGroup(this.name);
-
-  final String name;
-  final List<Track> tracks = [];
 }
 
 class _CollectionGrid extends StatelessWidget {
-  const _CollectionGrid({required this.entries, this.artist = false});
-  final List<MapEntry<String, List<Track>>> entries;
+  const _CollectionGrid({required this.items, required this.artist});
+  final List<CoverflowItem> items;
   final bool artist;
 
   @override
   Widget build(BuildContext context) {
-    if (entries.isEmpty) {
+    if (items.isEmpty) {
       return const SingleChildScrollView(
         child: SpotifinEmptyState(
           icon: Icons.library_music_outlined,
@@ -235,10 +190,10 @@ class _CollectionGrid extends StatelessWidget {
       );
     }
     return spotifinGrid(
-      itemCount: entries.length,
+      itemCount: items.length,
       itemBuilder: (context, index) => _CollectionCard(
-        title: entries[index].key,
-        tracks: entries[index].value,
+        title: items[index].title,
+        tracks: items[index].tracks,
         artist: artist,
         menu: !artist,
       ),
@@ -298,11 +253,12 @@ class _ArtistAlbumsTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sort = ref.watch(artistAlbumsSortProvider);
+    final groups = ref.watch(trackCollectionIndexProvider)(tracks).albums;
     return StreamBuilder<Map<String, DateTime>>(
       stream: ref.watch(albumDatesStreamProvider),
       builder: (context, snapshot) {
         final albums = _sortedArtistAlbums(
-          tracks,
+          groups,
           snapshot.data ?? const {},
           sort,
         );
@@ -314,7 +270,7 @@ class _ArtistAlbumsTab extends ConsumerWidget {
             ),
           );
         }
-        final items = albumCoverflowItems(tracks);
+        final items = collectionCoverflowItems(groups);
         return MobileCoverflowScope(
           viewId: viewId,
           tabIndex: 1,
@@ -346,55 +302,29 @@ class _ArtistAlbumsTab extends ConsumerWidget {
   }
 }
 
-class _AlbumGroup {
-  const _AlbumGroup({required this.name, this.albumId, required this.tracks});
-  final String name;
-  final String? albumId;
-  final List<Track> tracks;
-
-  bool get isFullAlbum => tracks.length > 5;
-
-  DateTime? get trackDate {
-    DateTime? earliest;
-    for (final track in tracks) {
-      final date = track.premiereDate;
-      if (date == null) continue;
-      if (earliest == null || date.isBefore(earliest)) earliest = date;
-    }
-    return earliest;
-  }
-}
-
-DateTime? _releaseDate(_AlbumGroup album, Map<String, DateTime> albumDates) {
-  final albumDate = album.albumId == null ? null : albumDates[album.albumId!];
+DateTime? _releaseDate(
+  TrackCollection album,
+  Map<String, DateTime> albumDates,
+) {
+  final albumDate = albumDates[album.id];
   if (albumDate != null && !_isYearOnly(albumDate)) return albumDate;
-  return album.trackDate ?? albumDate;
+  DateTime? earliest;
+  for (final track in album.tracks) {
+    final date = track.premiereDate;
+    if (date == null) continue;
+    if (earliest == null || date.isBefore(earliest)) earliest = date;
+  }
+  return earliest ?? albumDate;
 }
 
 bool _isYearOnly(DateTime date) => date.month == 1 && date.day == 1;
 
-List<_AlbumGroup> _sortedArtistAlbums(
-  List<Track> tracks,
-  Map<String, DateTime> albumDates, [
-  ArtistAlbumSort sort = ArtistAlbumSort.featured,
-]) {
-  final grouped = <String, _AlbumGroup>{};
-  for (final track in tracks) {
-    if (track.album.isEmpty) continue;
-    final key = track.albumId ?? track.album;
-    grouped
-        .putIfAbsent(
-          key,
-          () => _AlbumGroup(
-            name: track.album,
-            albumId: track.albumId,
-            tracks: [],
-          ),
-        )
-        .tracks
-        .add(track);
-  }
-  final albums = grouped.values.toList();
+List<TrackCollection> _sortedArtistAlbums(
+  List<TrackCollection> groups,
+  Map<String, DateTime> albumDates,
+  ArtistAlbumSort sort,
+) {
+  final albums = [...groups];
   switch (sort) {
     case ArtistAlbumSort.featured:
       albums.sort((a, b) => _byFullAlbumThenDate(a, b, albumDates));
@@ -423,11 +353,13 @@ List<_AlbumGroup> _sortedArtistAlbums(
 }
 
 int _byFullAlbumThenDate(
-  _AlbumGroup a,
-  _AlbumGroup b,
+  TrackCollection a,
+  TrackCollection b,
   Map<String, DateTime> albumDates,
 ) {
-  if (a.isFullAlbum != b.isFullAlbum) return a.isFullAlbum ? -1 : 1;
+  final aIsFull = a.tracks.length > 5;
+  final bIsFull = b.tracks.length > 5;
+  if (aIsFull != bIsFull) return aIsFull ? -1 : 1;
   final aDate = _releaseDate(a, albumDates);
   final bDate = _releaseDate(b, albumDates);
   if (aDate != null && bDate != null) {

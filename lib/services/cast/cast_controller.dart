@@ -101,6 +101,7 @@ class CastController extends ChangeNotifier {
   CastConnectionState _connection = CastConnectionState.disconnected;
   CastDevice? _connectedDevice;
   CastRemoteState _remote = const CastRemoteState();
+  final _positions = StreamController<Duration>.broadcast(sync: true);
 
   /// Last usable media position/playing decision, kept apart from transport
   /// display resets so rejoin and local resume continue where Cast was.
@@ -194,9 +195,7 @@ class CastController extends ChangeNotifier {
   double get remoteVolume => _remote.volume;
 
   /// Position updates mirrored from the receiver (drives sliders).
-  Stream<Duration> get positionStream => _sender.remoteStateStream
-      .where((state) => !_isStale(state))
-      .map((state) => state.position);
+  Stream<Duration> get positionStream => _positions.stream;
   String? get error => _error;
   JellyfinSession? get session => _session;
 
@@ -336,6 +335,7 @@ class CastController extends ChangeNotifier {
   }
 
   void _onRemote(CastRemoteState state) {
+    if (_disposed) return;
     if (_isStale(state) || _isTransportReset(state)) {
       // Volume belongs to the device, not the media item.
       if (state.volume != _remote.volume) {
@@ -349,11 +349,23 @@ class CastController extends ChangeNotifier {
       _awaiting = null;
       _awaitingSince = null;
     }
+    final previous = _remote;
+    final snapshot = _castSnapshot;
     _remote = state;
     _adoptRecovery(state);
     _pauseIfRequested(state);
     if (_ownership == CastOwnership.remote) _followReceiver(state);
-    _safeNotify();
+    if (state.playerState != previous.playerState ||
+        state.duration != previous.duration ||
+        state.volume != previous.volume ||
+        state.finishReason != previous.finishReason ||
+        state.itemId != previous.itemId ||
+        !identical(snapshot, _castSnapshot)) {
+      _safeNotify();
+    }
+    if (!_disposed && state.position != previous.position) {
+      _positions.add(state.position);
+    }
   }
 
   /// A dropped session resets the sender's transport state; keep showing the
@@ -809,6 +821,7 @@ class CastController extends ChangeNotifier {
     );
     _recoveryPosition = safe;
     _remote = _remote.copyWith(position: safe);
+    if (!_disposed) _positions.add(safe);
     _safeNotify();
   });
 
@@ -1425,6 +1438,7 @@ class CastController extends ChangeNotifier {
     _connectionSub?.cancel();
     _remoteSub?.cancel();
     _receiverMessagesSub?.cancel();
+    _positions.close();
     super.dispose();
   }
 }

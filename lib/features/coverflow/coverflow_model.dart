@@ -1,5 +1,5 @@
+import '../../services/jellyfin/library/track_collection_index.dart';
 import '../../storage/database.dart';
-import '../../storage/track_artists.dart';
 
 class CoverflowItem {
   const CoverflowItem({
@@ -30,63 +30,32 @@ List<CoverflowItem> trackCoverflowItems(List<Track> tracks) => [
     ),
 ];
 
-List<CoverflowItem> albumCoverflowItems(List<Track> tracks) {
-  final groups = <String, List<Track>>{};
-  final order = <String>[];
-  for (final track in tracks) {
-    if (track.album.isEmpty) continue;
-    final key = track.albumId ?? 'album:${track.album}';
-    if (!groups.containsKey(key)) order.add(key);
-    (groups[key] ??= []).add(track);
-  }
-  final items = [
-    for (final key in order)
-      CoverflowItem(
-        id: 'album:$key',
-        title: groups[key]!.first.album,
-        subtitle: _countLabel(groups[key]!.length),
-        artItemId: groups[key]!.first.albumId ?? groups[key]!.first.id,
-        tracks: List.unmodifiable(groups[key]!),
-        collection: true,
-      ),
-  ];
-  items.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
-  return items;
-}
+List<CoverflowItem> albumCoverflowItems(List<Track> tracks) =>
+    collectionCoverflowItems(TrackCollectionIndex(tracks).albums);
 
-List<CoverflowItem> artistCoverflowItems(List<Track> tracks) {
-  final groups = <String, _ArtistBucket>{};
-  for (final track in tracks) {
-    for (final credit in track.artistCredits) {
-      final key = credit.id ?? 'name:${credit.name}';
-      final bucket = groups[key] ??= _ArtistBucket(
-        name: credit.name,
-        tracks: [],
-      );
-      bucket.tracks.add(track);
-    }
-  }
-  final items = [
-    for (final entry in groups.entries)
+List<CoverflowItem> artistCoverflowItems(List<Track> tracks) =>
+    collectionCoverflowItems(
+      TrackCollectionIndex(tracks).artists,
+      artist: true,
+    );
+
+List<CoverflowItem> collectionCoverflowItems(
+  List<TrackCollection> groups, {
+  bool artist = false,
+}) {
+  final prefix = artist ? 'artist' : 'album';
+  final fallback = artist ? 'name' : 'album';
+  return [
+    for (final group in groups)
       CoverflowItem(
-        id: 'artist:${entry.key}',
-        title: entry.value.name,
-        subtitle: _countLabel(entry.value.tracks.length),
-        artItemId:
-            entry.value.tracks.first.albumId ?? entry.value.tracks.first.id,
-        tracks: List.unmodifiable(entry.value.tracks),
+        id: '$prefix:${group.id ?? '$fallback:${group.name}'}',
+        title: group.name,
+        subtitle: _countLabel(group.tracks.length),
+        artItemId: group.artItemId,
+        tracks: group.tracks,
         collection: true,
       ),
   ];
-  items.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
-  return items;
 }
 
 String _countLabel(int count) => '$count ${count == 1 ? 'song' : 'songs'}';
-
-class _ArtistBucket {
-  _ArtistBucket({required this.name, required this.tracks});
-
-  final String name;
-  final List<Track> tracks;
-}

@@ -18,8 +18,8 @@ enum PlaybackCapability {
 
 /// Immutable snapshot of the active playback surface.
 ///
-/// Consumers read one snapshot instead of choosing between local and Cast
-/// state. Every event from either adapter publishes a complete new state.
+/// Consumers read one snapshot across all playback destinations. Position
+/// changes reuse the same queue and history.
 class ActivePlaybackState {
   const ActivePlaybackState({
     required this.destination,
@@ -103,4 +103,29 @@ class ActivePlaybackState {
 
   /// Chromecast or remote device name, null on local playback.
   final String? connectedDeviceName;
+
+  ActivePlaybackState withPosition(Duration value) {
+    if (position == value) return this;
+    return ActivePlaybackState(
+      destination: destination,
+      track: track,
+      index: index,
+      entryId: entryId,
+      queue: queue,
+      upcoming: upcoming,
+      upcomingOffset: upcomingOffset,
+      history: history,
+      playing: playing,
+      position: value,
+      duration: duration,
+      volumeSlider: volumeSlider,
+      shuffle: shuffle,
+      repeatMode: repeatMode,
+      busy: busy,
+      recovering: recovering,
+      error: error,
+      capabilities: capabilities,
+      connectedDeviceName: connectedDeviceName,
+    );
+  }
 }
