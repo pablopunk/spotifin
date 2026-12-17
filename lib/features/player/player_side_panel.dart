@@ -222,7 +222,12 @@ class _PanelSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
+        padding: const EdgeInsets.fromLTRB(
+          SpotifinSpacing.md,
+          SpotifinSpacing.sm,
+          SpotifinSpacing.xs,
+          SpotifinSpacing.xxs,
+        ),
         child: Row(
           children: [
             Expanded(
@@ -259,7 +264,12 @@ class _PlayerPanel extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final details = _details(context);
-      const padding = EdgeInsets.fromLTRB(24, 8, 24, 8);
+      const padding = EdgeInsets.fromLTRB(
+        SpotifinSpacing.xl,
+        SpotifinSpacing.xs,
+        SpotifinSpacing.xl,
+        SpotifinSpacing.md,
+      );
       if (constraints.maxHeight < _detailsOnlyHeight) {
         return SingleChildScrollView(
           padding: padding,
