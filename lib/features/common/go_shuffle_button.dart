@@ -27,7 +27,7 @@ class GoShuffleButton extends ConsumerWidget {
                 .replaceQueue(tracks, shuffle: true),
       icon: const Icon(Icons.shuffle_rounded),
       label: const Text(
-        'Go shuffle',
+        'Shuffle',
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.ellipsis,

@@ -95,14 +95,14 @@ void main() {
     expect(play.onPressed, isNotNull);
     final shuffle = tester.widget<ButtonStyleButton>(
       find.ancestor(
-        of: find.text('Go shuffle'),
+        of: find.text('Shuffle'),
         matching: find.bySubtype<ButtonStyleButton>(),
       ),
     );
     expect(shuffle.onPressed, isNotNull);
 
     final playY = tester.getCenter(find.byType(SpotifinPlayButton)).dy;
-    final shuffleY = tester.getCenter(find.text('Go shuffle')).dy;
+    final shuffleY = tester.getCenter(find.text('Shuffle')).dy;
     final sortY = tester.getCenter(find.byTooltip('Sort songs')).dy;
     final coverflowY = tester.getCenter(find.byTooltip('Coverflow')).dy;
     expect(shuffleY, playY);

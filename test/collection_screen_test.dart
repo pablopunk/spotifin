@@ -156,10 +156,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Go shuffle'), findsOneWidget);
+    expect(find.text('Shuffle'), findsOneWidget);
     final shuffle = tester.widget<ButtonStyleButton>(
       find.ancestor(
-        of: find.text('Go shuffle'),
+        of: find.text('Shuffle'),
         matching: find.bySubtype<ButtonStyleButton>(),
       ),
     );
@@ -265,7 +265,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final playY = tester.getCenter(find.byType(SpotifinPlayButton)).dy;
-    expect(tester.getCenter(find.text('Go shuffle')).dy, playY);
+    expect(tester.getCenter(find.text('Shuffle')).dy, playY);
     expect(tester.getCenter(find.byTooltip('Sort collection songs')).dy, playY);
     final controls = find
         .ancestor(

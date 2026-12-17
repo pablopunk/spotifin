@@ -74,7 +74,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   });
 
-  testWidgets('recently added Go shuffle plays the whole library shuffled', (
+  testWidgets('recently added Shuffle plays the whole library shuffled', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(1200, 1400));
@@ -98,7 +98,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Go shuffle'));
+    await tester.tap(find.text('Shuffle'));
     await tester.pumpAndSettle();
 
     final [tracks, _, shuffle] = active.actionArguments['replaceQueue']!;
