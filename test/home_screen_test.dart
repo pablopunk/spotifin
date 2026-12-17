@@ -177,18 +177,11 @@ void main() {
     final electronic = find.text('Electronic mix');
     expect(tester.getTopLeft(rock).dy, tester.getTopLeft(electronic).dy);
     expect(find.byType(SearchBar), findsOneWidget);
-    expect(find.byTooltip('Save Rock mix as playlist'), findsOneWidget);
     expect(find.text('Playlists'), findsNothing);
-    await tester.binding.setSurfaceSize(const Size(375, 670));
-    await tester.pumpAndSettle();
-    final card = find.byType(Card).first;
-    final center = tester.getCenter(card).dy;
-    for (final type in [PlaylistArtwork, IconButton]) {
-      final child = find.descendant(of: card, matching: find.byType(type));
-      expect(tester.getCenter(child).dy, closeTo(center, 1));
-    }
-    await tester.binding.setSurfaceSize(const Size(1200, 5000));
-    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Recently added')).dy,
+      lessThan(tester.getTopLeft(find.text('Made for you')).dy),
+    );
 
     await database.replacePlaylists([
       PlaylistsCompanion.insert(
@@ -202,6 +195,31 @@ void main() {
     expect(find.text('Playlists'), findsOneWidget);
     expect(find.text('Road trip'), findsOneWidget);
     expect(find.byType(PlaylistArtwork), findsNWidgets(3));
+
+    expect(
+      tester.getTopLeft(find.text('Playlists')).dy,
+      lessThan(tester.getTopLeft(find.text('Made for you')).dy),
+    );
+    Finder artworkFor(Finder title) => find.descendant(
+      of: find.ancestor(
+        of: title,
+        matching: find.byType(SpotifinCollectionCard),
+      ),
+      matching: find.byType(PlaylistArtwork),
+    );
+    await tester.binding.setSurfaceSize(const Size(375, 1000));
+    await tester.pumpAndSettle();
+    final playlistArt = artworkFor(find.text('Road trip'));
+    final firstMix = find.textContaining(' mix').first;
+    final mixArt = artworkFor(firstMix);
+    expect(tester.getSize(mixArt), tester.getSize(playlistArt));
+    expect(tester.getTopLeft(mixArt).dx, tester.getTopLeft(playlistArt).dx);
+    expect(
+      tester.getBottomLeft(mixArt).dy,
+      lessThan(tester.getTopLeft(firstMix).dy),
+    );
+    await tester.binding.setSurfaceSize(const Size(1200, 5000));
+    await tester.pumpAndSettle();
 
     await _secondaryTap(tester, find.byType(TrackContextMenu).first);
     await tester.pumpAndSettle();
@@ -219,6 +237,13 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
 
+    await tester.longPress(rock);
+    await tester.pumpAndSettle();
+    expect(find.text('Save mix as playlist'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(rock);
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Save Rock mix as playlist'));
     await tester.pumpAndSettle();
     expect(find.text('Save mix as playlist'), findsOneWidget);
@@ -229,8 +254,6 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
 
-    await tester.tap(rock);
-    await tester.pumpAndSettle();
     await tester.tap(find.byType(SpotifinPlayButton));
     await tester.pumpAndSettle();
     final tracks = active.actionArguments['replaceQueue']!.first as List<Track>;

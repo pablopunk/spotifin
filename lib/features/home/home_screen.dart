@@ -4,30 +4,31 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../services/search/search_text.dart';
-
-import '../../app/providers.dart';
 import '../../app/features.dart';
+import '../../app/providers.dart';
 import '../../app/state/downtify_controller.dart';
 import '../../app/theme.dart';
-import '../../services/playback/recently_played.dart';
-import '../../storage/database.dart';
-import '../../services/jellyfin/library/track_collection_index.dart';
-import '../../services/mixes/mix_generator.dart';
 import '../../services/downtify/downtify_matcher.dart';
 import '../../services/downtify/downtify_models.dart';
-import '../common/artwork.dart';
+import '../../services/jellyfin/library/track_collection_index.dart';
+import '../../services/mixes/mix_generator.dart';
+import '../../services/playback/recently_played.dart';
+import '../../services/search/search_text.dart';
+import '../../storage/database.dart';
 import '../common/album_context_menu.dart';
+import '../common/artwork.dart';
+import '../common/context_menu.dart';
 import '../common/design_system.dart';
 import '../common/glass.dart';
+import '../common/glass_overlays.dart';
 import '../common/playlist_artwork.dart';
 import '../common/track_tile.dart';
 import '../downtify/downtify_song_results.dart';
 import '../downtify/downtify_tab.dart';
 import '../library/collection_sort.dart';
 import '../library/library_screen.dart';
+import 'home_section.dart';
 import 'playlists_section.dart';
-import '../common/glass_overlays.dart';
 
 enum _SearchFilter { all, songs, artists, albums, downtify }
 
@@ -108,7 +109,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _openCollection(String title, List<Track> tracks, {Widget? artwork}) {
+  void _openCollection(
+    String title,
+    List<Track> tracks, {
+    Widget? artwork,
+    Widget? appBarAction,
+  }) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => CollectionScreen(
@@ -116,6 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           tracks: tracks,
           kind: CollectionKind.library,
           artwork: artwork,
+          appBarAction: appBarAction,
         ),
       ),
     );
@@ -308,18 +315,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   serverTracks: catalog.recent,
                   onOpenCollection: _openCollection,
                 ),
-                if (catalog.mixes.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: _MadeForYouSection(
-                      mixes: catalog.mixes,
-                      onOpen: (mix) => _openCollection(
-                        mix.name,
-                        mix.tracks,
-                        artwork: PlaylistArtwork(tracks: mix.tracks, size: 160),
-                      ),
-                      onSave: _saveMix,
-                    ),
-                  ),
                 SliverToBoxAdapter(
                   child: _HorizontalSection(
                     title: 'Recently added',
@@ -342,6 +337,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       contextTracks: catalog.favorites,
                       onTitleTap: () =>
                           _openCollection('Favorites', catalog.favorites),
+                    ),
+                  ),
+                if (catalog.mixes.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: HomeSection(
+                      title: 'Made for you',
+                      itemCount: catalog.mixes.length,
+                      itemBuilder: (context, index) {
+                        final mix = catalog.mixes[index];
+                        return SpotifinContextMenuRegion(
+                          onOpen: (_) => _saveMix(mix),
+                          child: SpotifinCollectionCard(
+                            artwork: PlaylistArtwork(
+                              tracks: mix.tracks,
+                              size: 140,
+                            ),
+                            title: mix.name,
+                            subtitle: songCountLabel(mix.tracks.length),
+                            onPlay: () => ref
+                                .read(activePlaybackProvider)
+                                .replaceQueue(mix.tracks, shuffle: false),
+                            onTap: () => _openCollection(
+                              mix.name,
+                              mix.tracks,
+                              artwork: PlaylistArtwork(
+                                tracks: mix.tracks,
+                                size: 160,
+                              ),
+                              appBarAction: IconButton(
+                                tooltip: 'Save ${mix.name} as playlist',
+                                onPressed: () => _saveMix(mix),
+                                icon: const Icon(Icons.playlist_add_rounded),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
               ],
@@ -659,120 +691,6 @@ class _HomeCatalog {
   late final mixes = const MixGenerator().generate(tracks, DateTime.now());
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, this.onTap});
-
-  final String title;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = Text(
-      title,
-      overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.headlineSmall,
-    );
-    if (onTap == null) return label;
-    return InkWell(
-      borderRadius: BorderRadius.circular(SpotifinRadii.small),
-      onTap: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: label),
-          const Icon(
-            Icons.chevron_right_rounded,
-            size: 28,
-            color: SpotifinColors.textMuted,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MadeForYouSection extends StatelessWidget {
-  const _MadeForYouSection({
-    required this.mixes,
-    required this.onOpen,
-    required this.onSave,
-  });
-
-  final List<DailyMix> mixes;
-  final ValueChanged<DailyMix> onOpen;
-  final ValueChanged<DailyMix> onSave;
-
-  @override
-  Widget build(BuildContext context) {
-    final textHeight = MediaQuery.textScalerOf(context).scale(44);
-    final cardHeight =
-        textHeight.clamp(56.0, double.infinity) + 2 * SpotifinSpacing.sm;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: SpotifinSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: SpotifinSpacing.lg),
-            child: _SectionTitle(title: 'Made for you'),
-          ),
-          const SizedBox(height: SpotifinSpacing.sm),
-          SizedBox(
-            height: cardHeight,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(
-                horizontal: SpotifinSpacing.lg,
-              ),
-              scrollDirection: Axis.horizontal,
-              itemCount: mixes.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(width: SpotifinSpacing.sm),
-              itemBuilder: (context, index) {
-                final mix = mixes[index];
-                return SizedBox(
-                  width: 260,
-                  child: Card(
-                    color: SpotifinColors.glassFill,
-                    elevation: 0,
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      minTileHeight: cardHeight,
-                      titleAlignment: ListTileTitleAlignment.center,
-                      contentPadding: const EdgeInsets.only(
-                        left: SpotifinSpacing.sm,
-                        right: SpotifinSpacing.xxs,
-                      ),
-                      horizontalTitleGap: SpotifinSpacing.sm,
-                      onTap: () => onOpen(mix),
-                      leading: PlaylistArtwork(tracks: mix.tracks, size: 56),
-                      title: Text(
-                        mix.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        songCountLabel(mix.tracks.length),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: IconButton(
-                        tooltip: 'Save ${mix.name} as playlist',
-                        onPressed: () => onSave(mix),
-                        icon: const Icon(Icons.playlist_add_rounded),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _HorizontalSection extends ConsumerWidget {
   const _HorizontalSection({
     required this.title,
@@ -788,69 +706,44 @@ class _HorizontalSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(activePlaybackProvider);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: SpotifinSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.lg),
-            child: _SectionTitle(title: title, onTap: onTitleTap),
-          ),
-          const SizedBox(height: SpotifinSpacing.sm),
-          SizedBox(
-            height: 224,
-            child: ListenableBuilder(
-              listenable: active,
-              builder: (context, _) => ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SpotifinSpacing.lg,
-                ),
-                scrollDirection: Axis.horizontal,
-                itemCount: tracks.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(width: SpotifinSpacing.md),
-                itemBuilder: (context, index) {
-                  final track = tracks[index];
-                  final isActive = active.state.track?.id == track.id;
-                  return TrackContextMenu(
-                    track: track,
-                    contextTracks: contextTracks,
-                    child: DraggableTrack(
-                      track: track,
-                      child: SizedBox(
-                        width: 164,
-                        child: SpotifinCollectionCard(
-                          artwork: CollectionArtwork(
-                            itemId: track.albumId ?? track.id,
-                          ),
-                          title: track.name,
-                          subtitle: track.artist,
-                          active: isActive,
-                          playing: active.state.playing,
-                          playTooltip: isActive && active.state.playing
-                              ? 'Pause'
-                              : 'Play',
-                          onTap: () => ref
-                              .read(activePlaybackProvider)
-                              .playTrack(track, contextTracks),
-                          onPlay: () {
-                            final owner = ref.read(activePlaybackProvider);
-                            if (owner.state.track?.id == track.id) {
-                              owner.toggle();
-                            } else {
-                              owner.playTrack(track, contextTracks);
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                  );
+    return ListenableBuilder(
+      listenable: active,
+      builder: (context, _) => HomeSection(
+        title: title,
+        onTitleTap: onTitleTap,
+        itemCount: tracks.length,
+        itemBuilder: (context, index) {
+          final track = tracks[index];
+          final isActive = active.state.track?.id == track.id;
+          return TrackContextMenu(
+            track: track,
+            contextTracks: contextTracks,
+            child: DraggableTrack(
+              track: track,
+              child: SpotifinCollectionCard(
+                artwork: CollectionArtwork(itemId: track.albumId ?? track.id),
+                title: track.name,
+                subtitle: track.artist,
+                active: isActive,
+                playing: active.state.playing,
+                playTooltip: isActive && active.state.playing
+                    ? 'Pause'
+                    : 'Play',
+                onTap: () => ref
+                    .read(activePlaybackProvider)
+                    .playTrack(track, contextTracks),
+                onPlay: () {
+                  final owner = ref.read(activePlaybackProvider);
+                  if (owner.state.track?.id == track.id) {
+                    owner.toggle();
+                  } else {
+                    owner.playTrack(track, contextTracks);
+                  }
                 },
               ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

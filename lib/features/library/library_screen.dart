@@ -624,12 +624,14 @@ class CollectionScreen extends ConsumerWidget {
     required this.tracks,
     required this.kind,
     this.artwork,
+    this.appBarAction,
     super.key,
   });
   final String title;
   final List<Track> tracks;
   final CollectionKind kind;
   final Widget? artwork;
+  final Widget? appBarAction;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -705,7 +707,10 @@ class CollectionScreen extends ConsumerWidget {
           appBar: AppBar(
             title: Text(title),
             backgroundColor: Colors.transparent,
-            actions: [CoverflowToggleButton(viewId: viewId)],
+            actions: [
+              ?appBarAction,
+              CoverflowToggleButton(viewId: viewId),
+            ],
           ),
           body: coverflow
               ? SafeArea(
