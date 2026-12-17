@@ -9,6 +9,8 @@ class HomeSection extends StatelessWidget {
     required this.itemCount,
     required this.itemBuilder,
     this.onTitleTap,
+    this.actions,
+    this.compact = false,
     super.key,
   });
 
@@ -16,6 +18,8 @@ class HomeSection extends StatelessWidget {
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
   final VoidCallback? onTitleTap;
+  final Widget? actions;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -25,19 +29,31 @@ class HomeSection extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.lg),
-          child: _SectionTitle(title: title, onTap: onTitleTap),
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _SectionTitle(title: title, onTap: onTitleTap),
+                ),
+              ),
+              ?actions,
+            ],
+          ),
         ),
         const SizedBox(height: SpotifinSpacing.sm),
         SizedBox(
-          height: 224,
+          height: compact ? 188 : 224,
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.lg),
             scrollDirection: Axis.horizontal,
             itemCount: itemCount,
             separatorBuilder: (_, _) =>
                 const SizedBox(width: SpotifinSpacing.md),
-            itemBuilder: (context, index) =>
-                SizedBox(width: 164, child: itemBuilder(context, index)),
+            itemBuilder: (context, index) => SizedBox(
+              width: compact ? 128 : 164,
+              child: itemBuilder(context, index),
+            ),
           ),
         ),
       ],

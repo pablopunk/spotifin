@@ -48,6 +48,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Recently played'), findsOneWidget);
+    final covers = find.byType(CollectionArtwork);
+    expect(
+      tester.getSize(covers.first).width,
+      lessThan(tester.getSize(covers.last).width),
+    );
+    final header = tester.getCenter(find.text('Recently added')).dy;
+    for (final label in ['Latest first', 'Shuffle library']) {
+      expect(tester.getCenter(find.text(label)).dy, closeTo(header, 1));
+    }
     expect(
       tester
           .widget<SpotifinCollectionCard>(
@@ -108,14 +117,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final shuffleButton = find.widgetWithText(
-      OutlinedButton,
-      'Shuffle library',
-    );
-    expect(
-      tester.getTopLeft(shuffleButton).dy,
-      lessThan(tester.getTopLeft(find.text('Recently added')).dy),
-    );
+    final shuffleButton = find.byTooltip('Shuffle library');
+    final latest = find.byTooltip('Latest first');
+    final header = tester.getCenter(find.text('Recently added')).dy;
+    for (final action in [latest, shuffleButton]) {
+      expect(tester.getCenter(action).dy, closeTo(header, 1));
+      expect(
+        tester.getTopLeft(action).dx,
+        greaterThan(tester.getTopRight(find.text('Recently added')).dx),
+      );
+    }
     await tester.tap(shuffleButton);
     await tester.pumpAndSettle();
 
@@ -123,11 +134,6 @@ void main() {
     expect(tracks! as List<Track>, hasLength(15));
     expect(shuffle, isTrue);
 
-    final latest = find.text('Latest first');
-    expect(
-      tester.getBottomLeft(latest).dy,
-      lessThan(tester.getTopLeft(find.text('Recently added')).dy),
-    );
     await tester.tap(latest);
     await tester.pumpAndSettle();
     final [ordered, start, shuffled] = active.actionArguments['replaceQueue']!;

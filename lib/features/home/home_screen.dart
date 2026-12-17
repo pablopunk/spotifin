@@ -266,61 +266,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: _EmptyCatalog(),
                 )
               else ...[
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      SpotifinSpacing.lg,
-                      0,
-                      SpotifinSpacing.lg,
-                      SpotifinSpacing.xl,
-                    ),
-                    child: Wrap(
-                      spacing: SpotifinSpacing.xs,
-                      runSpacing: SpotifinSpacing.xs,
-                      children: [
-                        FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: SpotifinSpacing.sm,
-                            ),
-                          ),
-                          onPressed: () => ref
-                              .read(activePlaybackProvider)
-                              .replaceQueue(
-                                catalog.added,
-                                startIndex: 0,
-                                shuffle: false,
-                              ),
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('Latest first'),
-                        ),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: SpotifinSpacing.sm,
-                            ),
-                            minimumSize: const Size(48, 48),
-                          ),
-                          onPressed: () => ref
-                              .read(activePlaybackProvider)
-                              .replaceQueue(tracks, shuffle: true),
-                          icon: const Icon(Icons.shuffle_rounded),
-                          label: const Text('Shuffle library'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
                 _RecentlyPlayedSliver(
                   serverTracks: catalog.recent,
                   onOpenCollection: _openCollection,
                 ),
                 SliverToBoxAdapter(
-                  child: _HorizontalSection(
-                    title: 'Recently added',
-                    tracks: catalog.added.take(12).toList(),
-                    contextTracks: catalog.added,
-                    onTitleTap: () => _openLibraryTab(0),
+                  child: LayoutBuilder(
+                    builder: (context, bounds) => _HorizontalSection(
+                      title: 'Recently added',
+                      actions: _LibraryActions(
+                        tracks: catalog.added,
+                        showLabels:
+                            bounds.maxWidth >= 700 &&
+                            MediaQuery.textScalerOf(context).scale(15) <= 18,
+                      ),
+                      tracks: catalog.added.take(12).toList(),
+                      contextTracks: catalog.added,
+                      onTitleTap: () => _openLibraryTab(0),
+                    ),
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -411,6 +374,7 @@ class _RecentlyPlayedSliver extends ConsumerWidget {
         return SliverToBoxAdapter(
           child: _HorizontalSection(
             title: 'Recently played',
+            compact: true,
             tracks: recent.take(12).toList(),
             contextTracks: recent,
             onTitleTap: () => onOpenCollection('Recently played', recent),
@@ -691,17 +655,71 @@ class _HomeCatalog {
   late final mixes = const MixGenerator().generate(tracks, DateTime.now());
 }
 
+class _LibraryActions extends ConsumerWidget {
+  const _LibraryActions({required this.tracks, required this.showLabels});
+
+  final bool showLabels;
+
+  final List<Track> tracks;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void latest() => ref
+        .read(activePlaybackProvider)
+        .replaceQueue(tracks, startIndex: 0, shuffle: false);
+    void shuffle() =>
+        ref.read(activePlaybackProvider).replaceQueue(tracks, shuffle: true);
+
+    const playIcon = Icon(Icons.play_arrow_rounded);
+    const shuffleIcon = Icon(Icons.shuffle_rounded);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: SpotifinSpacing.xs,
+      children: [
+        if (showLabels) ...[
+          FilledButton.icon(
+            onPressed: latest,
+            icon: playIcon,
+            label: const Text('Latest first'),
+          ),
+          OutlinedButton.icon(
+            onPressed: shuffle,
+            icon: shuffleIcon,
+            label: const Text('Shuffle library'),
+          ),
+        ] else ...[
+          IconButton.filled(
+            tooltip: 'Latest first',
+            color: SpotifinColors.background,
+            onPressed: latest,
+            icon: playIcon,
+          ),
+          IconButton(
+            tooltip: 'Shuffle library',
+            onPressed: shuffle,
+            icon: shuffleIcon,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _HorizontalSection extends ConsumerWidget {
   const _HorizontalSection({
     required this.title,
     required this.tracks,
     required this.contextTracks,
     this.onTitleTap,
+    this.actions,
+    this.compact = false,
   });
   final String title;
   final List<Track> tracks;
   final List<Track> contextTracks;
   final VoidCallback? onTitleTap;
+  final Widget? actions;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -711,6 +729,8 @@ class _HorizontalSection extends ConsumerWidget {
       builder: (context, _) => HomeSection(
         title: title,
         onTitleTap: onTitleTap,
+        actions: actions,
+        compact: compact,
         itemCount: tracks.length,
         itemBuilder: (context, index) {
           final track = tracks[index];
