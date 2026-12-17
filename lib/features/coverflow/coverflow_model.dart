@@ -9,6 +9,7 @@ class CoverflowItem {
     required this.artItemId,
     required this.tracks,
     this.collection = false,
+    this.collectionId,
   });
 
   final String id;
@@ -17,6 +18,7 @@ class CoverflowItem {
   final String artItemId;
   final List<Track> tracks;
   final bool collection;
+  final String? collectionId;
 }
 
 List<CoverflowItem> trackCoverflowItems(List<Track> tracks) => [
@@ -54,6 +56,7 @@ List<CoverflowItem> collectionCoverflowItems(
         artItemId: group.artItemId,
         tracks: group.tracks,
         collection: true,
+        collectionId: group.id,
       ),
   ];
 }

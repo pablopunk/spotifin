@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../app/state/sidebar_collections.dart';
 import '../../storage/database.dart';
 import 'context_menu.dart';
 import 'glass_popup_menu.dart';
 import 'playlist_actions.dart';
+import 'sidebar_collection_drag.dart';
 
 class PlaylistContextMenu extends ConsumerWidget {
   const PlaylistContextMenu({
@@ -20,19 +22,21 @@ class PlaylistContextMenu extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      SpotifinContextMenuRegion(
-        onOpen: (pointerPosition) => _showMenu(context, ref, pointerPosition),
-        child: child,
-      );
+  Widget build(BuildContext context, WidgetRef ref) => SidebarCollectionDrag(
+    collection: SidebarCollection.playlist(playlist),
+    child: SpotifinContextMenuRegion(
+      onOpen: (pointerPosition) => _showMenu(context, ref, pointerPosition),
+      child: child,
+    ),
+  );
 
-  List<PopupMenuEntry<_PlaylistAction>> _items() => const [
-    PopupMenuItem(
+  List<PopupMenuEntry<_PlaylistAction>> _items(bool pinned) => [
+    const PopupMenuItem(
       height: 40,
       value: _PlaylistAction.play,
       child: SpotifinMenuLabel(icon: Icons.play_arrow_rounded, label: 'Play'),
     ),
-    PopupMenuItem(
+    const PopupMenuItem(
       height: 40,
       value: _PlaylistAction.playNext,
       child: SpotifinMenuLabel(
@@ -40,7 +44,7 @@ class PlaylistContextMenu extends ConsumerWidget {
         label: 'Play next',
       ),
     ),
-    PopupMenuItem(
+    const PopupMenuItem(
       height: 40,
       value: _PlaylistAction.queue,
       child: SpotifinMenuLabel(
@@ -48,13 +52,21 @@ class PlaylistContextMenu extends ConsumerWidget {
         label: 'Add to queue',
       ),
     ),
-    PopupMenuItem(
+    const PopupMenuItem(
       height: 40,
       value: _PlaylistAction.download,
       child: SpotifinMenuLabel(icon: Icons.download_rounded, label: 'Download'),
     ),
-    PopupMenuDivider(height: 9),
     PopupMenuItem(
+      height: 40,
+      value: _PlaylistAction.sidebar,
+      child: SpotifinMenuLabel(
+        icon: Icons.push_pin_outlined,
+        label: pinned ? 'Remove from sidebar' : 'Pin to sidebar',
+      ),
+    ),
+    const PopupMenuDivider(height: 9),
+    const PopupMenuItem(
       height: 40,
       value: _PlaylistAction.rename,
       child: SpotifinMenuLabel(
@@ -62,7 +74,7 @@ class PlaylistContextMenu extends ConsumerWidget {
         label: 'Rename playlist',
       ),
     ),
-    PopupMenuItem(
+    const PopupMenuItem(
       height: 40,
       value: _PlaylistAction.remove,
       child: SpotifinMenuLabel(
@@ -78,10 +90,17 @@ class PlaylistContextMenu extends ConsumerWidget {
     WidgetRef ref,
     Offset? pointerPosition,
   ) async {
+    final collection = SidebarCollection.playlist(playlist);
+    final pinned =
+        ref
+            .read(sidebarCollectionsProvider(ref.read(sidebarOwnerProvider)))
+            .value
+            ?.isPinned(collection) ??
+        false;
     final action = await showGlassPopupMenu<_PlaylistAction>(
       anchorContext: context,
       anchorPoint: pointerPosition,
-      items: _items(),
+      items: _items(pinned),
     );
     if (action == null || !context.mounted) return;
     final owner = ref.read(activePlaybackProvider);
@@ -96,6 +115,8 @@ class PlaylistContextMenu extends ConsumerWidget {
         }
       case _PlaylistAction.download:
         await _download(ref);
+      case _PlaylistAction.sidebar:
+        await changeSidebarPin(context, ref, collection, remove: pinned);
       case _PlaylistAction.rename:
         await renamePlaylist(context, ref, playlist);
       case _PlaylistAction.remove:
@@ -127,4 +148,12 @@ class PlaylistContextMenu extends ConsumerWidget {
   }
 }
 
-enum _PlaylistAction { play, playNext, queue, download, rename, remove }
+enum _PlaylistAction {
+  play,
+  playNext,
+  queue,
+  download,
+  rename,
+  remove,
+  sidebar,
+}

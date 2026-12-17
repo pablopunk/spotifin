@@ -2,38 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../app/state/sidebar_collections.dart';
 import '../../app/theme.dart';
 import '../../storage/database.dart';
 import 'context_menu.dart';
-import 'glass_popup_menu.dart';
 import 'glass_overlays.dart';
+import 'glass_popup_menu.dart';
+import 'sidebar_collection_drag.dart';
 
 class AlbumContextMenu extends ConsumerWidget {
   const AlbumContextMenu({
-    required this.title,
+    required this.collection,
     required this.tracks,
     required this.child,
     super.key,
   });
 
-  final String title;
+  final SidebarCollection collection;
+  String get title => collection.title;
   final List<Track> tracks;
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      SpotifinContextMenuRegion(
-        onOpen: (pointerPosition) => _showMenu(context, ref, pointerPosition),
-        child: child,
-      );
+  Widget build(BuildContext context, WidgetRef ref) => SidebarCollectionDrag(
+    collection: collection,
+    child: SpotifinContextMenuRegion(
+      onOpen: (pointerPosition) => _showMenu(context, ref, pointerPosition),
+      child: child,
+    ),
+  );
 
-  List<PopupMenuEntry<String>> _items() => const [
-    PopupMenuItem(
+  List<PopupMenuEntry<String>> _items(bool pinned) => [
+    const PopupMenuItem(
       height: 40,
       value: 'play',
       child: SpotifinMenuLabel(icon: Icons.play_arrow_rounded, label: 'Play'),
     ),
-    PopupMenuItem(
+    const PopupMenuItem(
       height: 40,
       value: 'playNext',
       child: SpotifinMenuLabel(
@@ -41,7 +46,7 @@ class AlbumContextMenu extends ConsumerWidget {
         label: 'Play next',
       ),
     ),
-    PopupMenuItem(
+    const PopupMenuItem(
       height: 40,
       value: 'queue',
       child: SpotifinMenuLabel(
@@ -49,21 +54,31 @@ class AlbumContextMenu extends ConsumerWidget {
         label: 'Add to queue',
       ),
     ),
-    PopupMenuItem(
+    const PopupMenuItem(
       height: 40,
       value: 'download',
       child: SpotifinMenuLabel(icon: Icons.download_rounded, label: 'Download'),
     ),
-    PopupMenuDivider(height: 9),
     PopupMenuItem(
       height: 40,
-      value: 'delete',
+      value: 'sidebar',
       child: SpotifinMenuLabel(
-        icon: Icons.delete_forever_rounded,
-        label: 'Delete album permanently',
-        destructive: true,
+        icon: Icons.push_pin_outlined,
+        label: pinned ? 'Remove from sidebar' : 'Pin to sidebar',
       ),
     ),
+    if (collection.kind == SidebarCollectionKind.album)
+      const PopupMenuDivider(height: 9),
+    if (collection.kind == SidebarCollectionKind.album)
+      const PopupMenuItem(
+        height: 40,
+        value: 'delete',
+        child: SpotifinMenuLabel(
+          icon: Icons.delete_forever_rounded,
+          label: 'Delete album permanently',
+          destructive: true,
+        ),
+      ),
   ];
 
   Future<void> _showMenu(
@@ -71,14 +86,22 @@ class AlbumContextMenu extends ConsumerWidget {
     WidgetRef ref,
     Offset? pointerPosition,
   ) async {
+    final pinned =
+        ref
+            .read(sidebarCollectionsProvider(ref.read(sidebarOwnerProvider)))
+            .value
+            ?.isPinned(collection) ??
+        false;
     final action = await showGlassPopupMenu<String>(
       anchorContext: context,
       anchorPoint: pointerPosition,
-      items: _items(),
+      items: _items(pinned),
     );
     if (action == null || !context.mounted) return;
     final owner = ref.read(activePlaybackProvider);
-    if (action == 'play') {
+    if (action == 'sidebar') {
+      await changeSidebarPin(context, ref, collection, remove: pinned);
+    } else if (action == 'play') {
       await _guardedQueueAction(context, () => owner.replaceQueue(tracks));
     } else if (action == 'playNext') {
       await _guardedQueueAction(context, () => owner.addNextToQueue(tracks));

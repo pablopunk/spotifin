@@ -243,6 +243,8 @@ void main() {
 
     await tester.longPress(rock);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Save as playlist'));
+    await tester.pumpAndSettle();
     expect(find.text('Save mix as playlist'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();

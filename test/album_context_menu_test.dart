@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotifin/app/providers.dart';
+import 'package:spotifin/app/state/sidebar_collections.dart';
 import 'package:spotifin/features/common/album_context_menu.dart';
 
 import 'support/fake_active_playback.dart';
@@ -22,7 +23,11 @@ void main() {
         child: MaterialApp(
           home: Scaffold(
             body: AlbumContextMenu(
-              title: 'Album',
+              collection: const SidebarCollection(
+                SidebarCollectionKind.album,
+                'album',
+                'Album',
+              ),
               tracks: tracks,
               child: const SizedBox(width: 200, height: 200),
             ),
@@ -75,7 +80,11 @@ void main() {
               data: const MediaQueryData(size: Size(1000, 844)),
               child: Scaffold(
                 body: AlbumContextMenu(
-                  title: 'Album',
+                  collection: const SidebarCollection(
+                    SidebarCollectionKind.album,
+                    'album',
+                    'Album',
+                  ),
                   tracks: [_track()],
                   child: const SizedBox(width: 200, height: 200),
                 ),

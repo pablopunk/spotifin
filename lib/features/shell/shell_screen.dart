@@ -99,15 +99,16 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     });
   }
 
-  void _openPlaylist(Playlist playlist) {
+  void _openPlaylist(Playlist playlist) =>
+      _openSidebarCollection(PlaylistScreen(playlistId: playlist.id));
+
+  void _openSidebarCollection(Widget screen) {
     _visitedDestinations.add(1);
     widget.controller.selectDestination(1);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _navigatorKeys[1].currentState?.pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => PlaylistScreen(playlistId: playlist.id),
-        ),
+        MaterialPageRoute<void>(builder: (_) => screen),
         (route) => route.isFirst,
       );
     });
@@ -360,6 +361,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                       destinations: _destinations,
                       extendedContent: SidebarPlaylists(
                         onSelected: _openPlaylist,
+                        onOpenCollection: _openSidebarCollection,
                       ),
                     ),
                   ),

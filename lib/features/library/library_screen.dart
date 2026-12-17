@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../app/state/sidebar_collections.dart';
 import '../../app/theme.dart';
 import '../../services/jellyfin/library/track_collection_index.dart';
 import '../../services/playback/active_playback.dart';
@@ -195,7 +196,7 @@ class _CollectionGrid extends StatelessWidget {
         title: items[index].title,
         tracks: items[index].tracks,
         artist: artist,
-        menu: !artist,
+        collectionId: items[index].collectionId,
       ),
     );
   }
@@ -206,12 +207,12 @@ class _CollectionCard extends ConsumerWidget {
     required this.title,
     required this.tracks,
     this.artist = false,
-    this.menu = false,
+    this.collectionId,
   });
   final String title;
   final List<Track> tracks;
   final bool artist;
-  final bool menu;
+  final String? collectionId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -236,8 +237,15 @@ class _CollectionCard extends ConsumerWidget {
           ? null
           : () => ref.read(activePlaybackProvider).replaceQueue(tracks),
     );
-    if (!menu) return card;
-    return AlbumContextMenu(title: title, tracks: tracks, child: card);
+    return AlbumContextMenu(
+      collection: SidebarCollection(
+        artist ? SidebarCollectionKind.artist : SidebarCollectionKind.album,
+        collectionId,
+        title,
+      ),
+      tracks: tracks,
+      child: card,
+    );
   }
 }
 
@@ -292,7 +300,7 @@ class _ArtistAlbumsTab extends ConsumerWidget {
               itemBuilder: (context, index) => _CollectionCard(
                 title: albums[index].name,
                 tracks: albums[index].tracks,
-                menu: true,
+                collectionId: albums[index].id,
               ),
             ),
           ),

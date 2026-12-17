@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/features.dart';
 import '../../app/providers.dart';
 import '../../app/state/downtify_controller.dart';
+import '../../app/state/sidebar_collections.dart';
 import '../../app/theme.dart';
 import '../../services/downtify/downtify_matcher.dart';
 import '../../services/downtify/downtify_models.dart';
@@ -21,7 +22,9 @@ import '../common/context_menu.dart';
 import '../common/design_system.dart';
 import '../common/glass.dart';
 import '../common/glass_overlays.dart';
+import '../common/glass_popup_menu.dart';
 import '../common/playlist_artwork.dart';
+import '../common/sidebar_collection_drag.dart';
 import '../common/track_tile.dart';
 import '../downtify/downtify_song_results.dart';
 import '../downtify/downtify_tab.dart';
@@ -309,29 +312,80 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       itemCount: catalog.mixes.length,
                       itemBuilder: (context, index) {
                         final mix = catalog.mixes[index];
-                        return SpotifinContextMenuRegion(
-                          onOpen: (_) => _saveMix(mix),
-                          child: SpotifinCollectionCard(
-                            artwork: PlaylistArtwork(
-                              tracks: mix.tracks,
-                              size: 140,
-                            ),
-                            title: mix.name,
-                            subtitle: songCountLabel(mix.tracks.length),
-                            onPlay: () => ref
-                                .read(activePlaybackProvider)
-                                .replaceQueue(mix.tracks, shuffle: false),
-                            onTap: () => _openCollection(
-                              mix.name,
-                              mix.tracks,
-                              artwork: PlaylistArtwork(
-                                tracks: mix.tracks,
-                                size: 160,
-                              ),
-                              appBarAction: IconButton(
-                                tooltip: 'Save ${mix.name} as playlist',
-                                onPressed: () => _saveMix(mix),
-                                icon: const Icon(Icons.playlist_add_rounded),
+                        final collection = SidebarCollection.mix(
+                          mix.name,
+                          mix.tracks,
+                        );
+                        return SidebarCollectionDrag(
+                          collection: collection,
+                          child: Builder(
+                            builder: (context) => SpotifinContextMenuRegion(
+                              onOpen: (point) async {
+                                final pinned =
+                                    ref
+                                        .read(
+                                          sidebarCollectionsProvider(
+                                            ref.read(sidebarOwnerProvider),
+                                          ),
+                                        )
+                                        .value
+                                        ?.isPinned(collection) ??
+                                    false;
+                                final action = await showGlassPopupMenu<String>(
+                                  anchorContext: context,
+                                  anchorPoint: point,
+                                  items: [
+                                    const PopupMenuItem(
+                                      value: 'save',
+                                      child: Text('Save as playlist'),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'sidebar',
+                                      child: Text(
+                                        pinned
+                                            ? 'Remove from sidebar'
+                                            : 'Pin to sidebar',
+                                      ),
+                                    ),
+                                  ],
+                                );
+                                if (!context.mounted) return;
+                                if (action == 'sidebar') {
+                                  await changeSidebarPin(
+                                    context,
+                                    ref,
+                                    collection,
+                                    remove: pinned,
+                                  );
+                                } else if (action == 'save') {
+                                  await _saveMix(mix);
+                                }
+                              },
+                              child: SpotifinCollectionCard(
+                                artwork: PlaylistArtwork(
+                                  tracks: mix.tracks,
+                                  size: 140,
+                                ),
+                                title: mix.name,
+                                subtitle: songCountLabel(mix.tracks.length),
+                                onPlay: () => ref
+                                    .read(activePlaybackProvider)
+                                    .replaceQueue(mix.tracks, shuffle: false),
+                                onTap: () => _openCollection(
+                                  mix.name,
+                                  mix.tracks,
+                                  artwork: PlaylistArtwork(
+                                    tracks: mix.tracks,
+                                    size: 160,
+                                  ),
+                                  appBarAction: IconButton(
+                                    tooltip: 'Save ${mix.name} as playlist',
+                                    onPressed: () => _saveMix(mix),
+                                    icon: const Icon(
+                                      Icons.playlist_add_rounded,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -622,13 +676,15 @@ class _CollectionResults extends ConsumerWidget {
           onPlay: () =>
               ref.read(activePlaybackProvider).replaceQueue(entry.tracks),
         );
-        return artist
-            ? card
-            : AlbumContextMenu(
-                title: entry.name,
-                tracks: entry.tracks,
-                child: card,
-              );
+        return AlbumContextMenu(
+          collection: SidebarCollection(
+            artist ? SidebarCollectionKind.artist : SidebarCollectionKind.album,
+            entry.id,
+            entry.name,
+          ),
+          tracks: entry.tracks,
+          child: card,
+        );
       },
     ),
   );

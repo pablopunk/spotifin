@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:spotifin/app/providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spotifin/app/state/sidebar_collections.dart';
+import 'package:spotifin/features/common/album_context_menu.dart';
+import 'package:spotifin/features/common/sidebar_collection_drag.dart';
+import 'package:spotifin/features/library/library_screen.dart';
 import 'package:spotifin/app/state/app_controller.dart';
 import 'package:spotifin/features/common/artwork.dart';
 import 'package:spotifin/features/common/playlist_artwork.dart';
@@ -16,6 +22,109 @@ import 'package:spotifin/services/jellyfin/session.dart';
 import 'package:spotifin/storage/database.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('drops albums, pins artists, and restores sidebar collections', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    await database.upsertTracks([
+      TracksCompanion.insert(
+        id: 'song',
+        name: 'Song',
+        album: const Value('An Album'),
+        albumId: const Value('album'),
+        artist: const Value('An Artist'),
+      ),
+    ]);
+    const album = SidebarCollection(
+      SidebarCollectionKind.album,
+      'album',
+      'An Album',
+    );
+    const artist = SidebarCollection(
+      SidebarCollectionKind.artist,
+      null,
+      'An Artist',
+    );
+    Widget? opened;
+    Widget harness() => ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(database)],
+      child: MaterialApp(
+        home: Scaffold(
+          body: Row(
+            children: [
+              SizedBox(
+                width: 220,
+                child: SidebarPlaylists(
+                  onSelected: (_) {},
+                  onOpenCollection: (collection) => opened = collection,
+                ),
+              ),
+              const SizedBox(
+                width: 200,
+                child: SidebarCollectionDrag(
+                  collection: album,
+                  child: Text('Album source'),
+                ),
+              ),
+              const AlbumContextMenu(
+                collection: artist,
+                tracks: [],
+                child: Text('Artist source'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+    final source = tester.getCenter(find.text('Album source'));
+    final target = tester.getCenter(find.text('Drop collections here'));
+    final drag = await tester.startGesture(source);
+    await drag.moveBy(const Offset(-24, 0));
+    await drag.moveTo(target);
+    await tester.pump();
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(find.text('An Album'), findsOneWidget);
+
+    await _secondaryTap(tester, find.text('Artist source'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pin to sidebar'));
+    await tester.pumpAndSettle();
+    expect(find.text('An Artist'), findsOneWidget);
+    await tester.tap(find.text('An Artist'));
+    final page = opened! as CollectionScreen;
+    expect(page.kind, CollectionKind.artist);
+    expect(page.tracks.single.id, 'song');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+    expect(find.text('An Album'), findsOneWidget);
+    expect(find.text('An Artist'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Collection options').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from sidebar'));
+    await tester.pumpAndSettle();
+    expect(find.text('An Album'), findsNothing);
+    expect(find.text('An Artist'), findsOneWidget);
+    expect(await database.allTracksByDateAdded(), hasLength(1));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('shows playlists with drag, open, create, and rename controls', (
     tester,
   ) async {
