@@ -96,13 +96,17 @@ class _SidebarButton extends StatelessWidget {
     final foreground = selected
         ? SpotifinColors.text
         : SpotifinColors.textMuted;
-    final iconColor = selected ? SpotifinColors.accent : foreground;
+    final iconColor = selected
+        ? SpotifinChromeTheme.accentOf(context)
+        : foreground;
     final button = Semantics(
       selected: selected,
       button: true,
       child: Material(
         color: selected ? SpotifinColors.glassFill : Colors.transparent,
-        borderRadius: BorderRadius.circular(SpotifinRadii.pill),
+        borderRadius: BorderRadius.circular(
+          SpotifinChromeTheme.radiusOf(context, SpotifinRadii.pill),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

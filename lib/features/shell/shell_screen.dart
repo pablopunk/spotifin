@@ -276,6 +276,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         DuoSplitScope(
           builder: (context, halfFolded) {
             final duoSplit = halfFolded && hasTrack;
+            final accent = SpotifinChromeTheme.accentOf(context);
             return DismissSheetsOnSplit(
               split: duoSplit,
               child: GlassScaffold(
@@ -287,11 +288,11 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                   indicatorSettings: SpotifinGlass.bottomBarSettings,
                   selectedIndex: selectedIndex,
                   onTabSelected: widget.controller.selectDestination,
-                  selectedIconColor: SpotifinColors.accent,
+                  selectedIconColor: accent,
                   unselectedIconColor: SpotifinColors.text,
-                  selectedLabelColor: SpotifinColors.accent,
+                  selectedLabelColor: accent,
                   unselectedLabelColor: SpotifinColors.text,
-                  interactionGlowColor: SpotifinColors.accent,
+                  interactionGlowColor: accent,
                   bottomAccessorySpacing: 0,
                   bottomAccessory: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),

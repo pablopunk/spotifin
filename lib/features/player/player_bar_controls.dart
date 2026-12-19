@@ -396,7 +396,9 @@ class _ToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
-    color: active ? SpotifinColors.accent : SpotifinColors.textMuted,
+    color: active
+        ? SpotifinChromeTheme.accentOf(context)
+        : SpotifinColors.textMuted,
     onPressed: onPressed,
     icon: Icon(icon, size: iconSize),
   );

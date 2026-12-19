@@ -258,7 +258,7 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                         ? 'Stop casting to change shuffle'
                                         : 'Shuffle',
                                     color: state.shuffle
-                                        ? SpotifinColors.accent
+                                        ? SpotifinChromeTheme.accentOf(context)
                                         : null,
                                     onPressed: canShuffle
                                         ? active.toggleShuffle
@@ -290,7 +290,7 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                         : 'Repeat',
                                     color: state.repeatMode == LoopMode.off
                                         ? null
-                                        : SpotifinColors.accent,
+                                        : SpotifinChromeTheme.accentOf(context),
                                     onPressed: canRepeat
                                         ? active.cycleRepeat
                                         : null,
@@ -373,7 +373,9 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                     selected: state.index != null && index == 0,
                                     selectedTileColor:
                                         SpotifinColors.controlFill,
-                                    selectedColor: SpotifinColors.accent,
+                                    selectedColor: SpotifinChromeTheme.accentOf(
+                                      context,
+                                    ),
                                     onTap: () =>
                                         active.playUpcomingIndex(index),
                                     leading: Artwork(
@@ -436,8 +438,12 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                         onPressed: () => setState(() => _followLyrics = true),
                         tooltip: 'Back to current line',
                         style: IconButton.styleFrom(
-                          backgroundColor: SpotifinColors.accent,
-                          foregroundColor: SpotifinColors.background,
+                          backgroundColor: SpotifinChromeTheme.accentOf(
+                            context,
+                          ),
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onPrimary,
                         ),
                         icon: const Icon(Icons.my_location_rounded),
                       ),
@@ -475,7 +481,7 @@ class _PlayingElsewhereBanner extends StatelessWidget {
         Icon(
           casting ? Icons.cast_connected_rounded : Icons.devices_rounded,
           size: 18,
-          color: SpotifinColors.accent,
+          color: SpotifinChromeTheme.accentOf(context),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -593,7 +599,7 @@ class _LyricsContentState extends ConsumerState<_LyricsContent> {
                                   : Theme.of(context).textTheme.headlineSmall)
                               ?.copyWith(
                                 color: index == active
-                                    ? SpotifinColors.accent
+                                    ? SpotifinChromeTheme.accentOf(context)
                                     : SpotifinColors.textMuted,
                                 fontWeight: index == active
                                     ? FontWeight.bold

@@ -12,6 +12,7 @@ import '../features/shell/shell_controller.dart';
 import '../features/shell/shell_screen.dart';
 import '../features/updates/update_prompt.dart';
 import '../platform/duo_display.dart';
+import '../platform/omarchy_appearance.dart';
 import '../services/shortcuts/play_library_handler.dart';
 import '../services/updates/release_info.dart';
 import 'app_shortcuts.dart';
@@ -33,11 +34,16 @@ class _SpotifinAppState extends ConsumerState<SpotifinApp>
   late final CarPlayShuffle _carPlayShuffle;
   late final CarPlayUpNext _carPlayUpNext;
   void Function()? _carCleanup;
+  StreamSubscription<OmarchyAppearance>? _appearanceChanges;
+  ThemeData _theme = buildTheme();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _appearanceChanges = watchOmarchyAppearance().listen((appearance) {
+      setState(() => _theme = buildTheme(omarchy: appearance));
+    });
     _carPlayShuffle = CarPlayShuffle(ref.read(activePlaybackProvider))..start();
     _carPlayUpNext = CarPlayUpNext(ref.read(activePlaybackProvider))..start();
     _carCleanup = initCarListeners(
@@ -55,6 +61,7 @@ class _SpotifinAppState extends ConsumerState<SpotifinApp>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_appearanceChanges?.cancel());
     _carCleanup?.call();
     _carCleanup = null;
     _carPlayShuffle.dispose();
@@ -91,7 +98,7 @@ class _SpotifinAppState extends ConsumerState<SpotifinApp>
       navigatorKey: _navigatorKey,
       title: 'Spotifin',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
+      theme: _theme,
       builder: (context, child) => DuoDisplayHost(
         child: Material(type: MaterialType.transparency, child: child!),
       ),

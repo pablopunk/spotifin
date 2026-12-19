@@ -183,7 +183,9 @@ class SpotifinSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: SpotifinColors.glassFill,
-    borderRadius: const BorderRadius.all(Radius.circular(SpotifinRadii.glass)),
+    borderRadius: BorderRadius.circular(
+      SpotifinChromeTheme.radiusOf(context, SpotifinRadii.glass),
+    ),
     clipBehavior: Clip.antiAlias,
     child: Padding(padding: padding, child: child),
   );
@@ -308,8 +310,12 @@ class _SpotifinCollectionCardState extends State<SpotifinCollectionCard> {
   @override
   Widget build(BuildContext context) {
     final showPlay = widget.onPlay != null && (_hovered || widget.active);
-    final titleStyle = Theme.of(context).textTheme.titleSmall
-        ?.copyWith(color: widget.active ? SpotifinColors.accent : null);
+    final borderRadius = BorderRadius.circular(
+      SpotifinChromeTheme.radiusOf(context, SpotifinRadii.panel),
+    );
+    final titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+      color: widget.active ? SpotifinChromeTheme.accentOf(context) : null,
+    );
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -317,15 +323,15 @@ class _SpotifinCollectionCardState extends State<SpotifinCollectionCard> {
         duration: const Duration(milliseconds: 120),
         decoration: BoxDecoration(
           color: _hovered ? SpotifinColors.glassFill : Colors.transparent,
-          borderRadius: BorderRadius.circular(SpotifinRadii.panel),
+          borderRadius: borderRadius,
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(SpotifinRadii.panel),
+          borderRadius: borderRadius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             hoverColor: Colors.transparent,
-            borderRadius: BorderRadius.circular(SpotifinRadii.panel),
+            borderRadius: borderRadius,
             onTap: widget.onTap,
             child: Padding(
               padding: const EdgeInsets.all(SpotifinSpacing.sm),

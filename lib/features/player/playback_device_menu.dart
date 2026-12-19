@@ -31,7 +31,7 @@ class PlaybackDeviceButton extends ConsumerWidget {
           tooltip: elsewhere && state.connectedDeviceName != null
               ? 'Playing on ${state.connectedDeviceName}'
               : 'Connect to a device',
-          color: elsewhere ? SpotifinColors.accent : null,
+          color: elsewhere ? SpotifinChromeTheme.accentOf(context) : null,
           isSelected: elsewhere,
           onPressed: () => showPlaybackDeviceMenu(context, ref),
           icon: Icon(_iconFor(state.destination)),

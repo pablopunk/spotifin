@@ -107,38 +107,50 @@ class GlassSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chrome = SpotifinChromeTheme.of(context);
+    final cornerRadius = _circle ? radius : chrome.radius ?? radius;
+    final settings = switch (style) {
+      GlassStyle.panel => SpotifinGlass.settings,
+      GlassStyle.bottomBar => SpotifinGlass.bottomBarSettings,
+      GlassStyle.overContent => SpotifinGlass.overContentSettings,
+    };
+    final tint = chrome.glassTint;
     final glass = GlassContainer(
       useOwnLayer: true,
       quality: GlassQuality.premium,
-      settings: switch (style) {
-        GlassStyle.panel => SpotifinGlass.settings,
-        GlassStyle.bottomBar => SpotifinGlass.bottomBarSettings,
-        GlassStyle.overContent => SpotifinGlass.overContentSettings,
-      },
+      settings: tint == null || tint == SpotifinColors.surface
+          ? settings
+          : settings.copyWith(
+              glassColor: tint.withValues(alpha: settings.glassColor.a),
+              backerColor: settings.backerColor == null
+                  ? null
+                  : tint.withValues(alpha: settings.backerColor!.a),
+            ),
       shape: _circle
           ? const LiquidOval()
-          : LiquidRoundedSuperellipse(borderRadius: radius),
+          : LiquidRoundedSuperellipse(borderRadius: cornerRadius),
       clipBehavior: Clip.antiAlias,
       child: child,
     );
     if (!SpotifinGlass.usesFallbackRenderer) return glass;
-    return _blurBehindFallbackGlass(glass);
+    return _blurBehindFallbackGlass(glass, cornerRadius);
   }
 
-  Widget _blurBehindFallbackGlass(Widget glass) => ClipPath(
-    clipper: ShapeBorderClipper(
-      shape: _circle
-          ? const CircleBorder()
-          : RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.circular(radius),
-            ),
-    ),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(
-        sigmaX: SpotifinGlass.fallbackBackdropBlur,
-        sigmaY: SpotifinGlass.fallbackBackdropBlur,
-      ),
-      child: glass,
-    ),
-  );
+  Widget _blurBehindFallbackGlass(Widget glass, double cornerRadius) =>
+      ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: _circle
+              ? const CircleBorder()
+              : RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(cornerRadius),
+                ),
+        ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: SpotifinGlass.fallbackBackdropBlur,
+            sigmaY: SpotifinGlass.fallbackBackdropBlur,
+          ),
+          child: glass,
+        ),
+      );
 }

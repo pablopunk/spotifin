@@ -13,10 +13,11 @@ class GoShuffleButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final accent = SpotifinChromeTheme.accentOf(context);
     return FilledButton.tonalIcon(
       style: FilledButton.styleFrom(
-        foregroundColor: SpotifinColors.accent,
-        backgroundColor: SpotifinColors.accent.withValues(alpha: .16),
+        foregroundColor: accent,
+        backgroundColor: accent.withValues(alpha: .16),
         visualDensity: VisualDensity.compact,
         padding: const EdgeInsets.symmetric(horizontal: SpotifinSpacing.md),
       ),

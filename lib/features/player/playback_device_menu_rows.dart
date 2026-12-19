@@ -45,7 +45,9 @@ class DeviceMenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? SpotifinColors.accent : SpotifinColors.text;
+    final color = selected
+        ? SpotifinChromeTheme.accentOf(context)
+        : SpotifinColors.text;
     final textTheme = Theme.of(context).textTheme;
     return InkWell(
       onTap: onTap,
@@ -87,11 +89,7 @@ class DeviceMenuRow extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             else if (selected)
-              const Icon(
-                Icons.check_rounded,
-                size: 18,
-                color: SpotifinColors.accent,
-              ),
+              Icon(Icons.check_rounded, size: 18, color: color),
           ],
         ),
       ),

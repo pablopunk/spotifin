@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:spotifin/app/theme.dart';
 import 'package:spotifin/features/common/glass.dart';
+import 'package:spotifin/platform/omarchy_appearance.dart';
 
 void main() {
   tearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -58,6 +59,54 @@ void main() {
 
     expect(overContent.blur, greaterThan(panel.blur));
     expect(overContent.backerColor!.a, greaterThan(panel.backerColor!.a));
+  });
+
+  test('reads Omarchy palette entries with comments and different quoting', () {
+    expect(
+      parseOmarchyPalette("""
+        accent = '#7aa2f7' # Tokyo Night
+        background = #1A1B26
+        foreground = "#a9b1d6"
+      """),
+      (accent: const Color(0xFF7AA2F7), background: const Color(0xFF1A1B26)),
+    );
+    expect(parseOmarchyPalette('accent = "#xyzxyz"\nbackground = "#101010"'), (
+      accent: null,
+      background: const Color(0xFF101010),
+    ));
+  });
+
+  testWidgets('Omarchy square corners and tint apply to liquid glass', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    const accent = Color(0xFF7AA2F7);
+    final theme = buildTheme(
+      omarchy: (accent: accent, background: const Color(0xFF596A91), radius: 0),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: const Column(
+          children: [
+            GlassSurface(child: Text('Panel')),
+            GlassSurface.circle(child: Text('Circle')),
+          ],
+        ),
+      ),
+    );
+    final glass = tester.widgetList<GlassContainer>(
+      find.byType(GlassContainer),
+    );
+    expect((glass.first.shape as LiquidRoundedSuperellipse).borderRadius, 0);
+    expect(glass.first.settings!.glassColor.a, closeTo(.5, .001));
+    expect(
+      glass.first.settings!.glassColor.withValues(alpha: 1),
+      theme.colorScheme.surface,
+    );
+    expect(glass.last.shape, isA<LiquidOval>());
+    expect(theme.colorScheme.primary, accent);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   test('every platform gets Apple behavior', () {
