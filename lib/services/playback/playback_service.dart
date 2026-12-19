@@ -353,7 +353,7 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
     final prior = _capturePriorAudio(session);
     try {
       await _guardedAudio(() async {
-        await _player.insertAudioSources(
+        await _insertAudioSources(
           insertAt,
           await _sources(session, added, prior.revision),
         );
@@ -387,7 +387,7 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
         if (loadedLength > keep) {
           await _player.removeAudioSourceRange(keep, loadedLength);
         }
-        await _player.insertAudioSources(
+        await _insertAudioSources(
           keep,
           await _sources(session, added, prior.revision),
         );
@@ -840,7 +840,7 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
           final moved = workingEntries.removeAt(existingIndex);
           workingEntries.insert(index, moved);
         } else {
-          await _player.insertAudioSources(index, [sourceById[desired.id]!]);
+          await _insertAudioSources(index, [sourceById[desired.id]!]);
           workingEntries.insert(index, desired);
         }
         if (generation != _accountGeneration) return;
@@ -1194,6 +1194,20 @@ class PlaybackService extends ChangeNotifier implements RemotePlayback {
       return await work();
     } finally {
       _audioInstalling = false;
+    }
+  }
+
+  /// Inserts by appending, then moving each source into place.
+  ///
+  /// just_audio_media_kit 2.1.0 (desktop) moves index `length` instead of
+  /// `length - 1` after appending, so its insert leaves every source at the
+  /// end of the playlist while the queue shows it at [index].
+  Future<void> _insertAudioSources(int index, List<AudioSource> sources) async {
+    final appendedAt = _player.audioSources.length;
+    await _player.addAudioSources(sources);
+    if (index >= appendedAt) return;
+    for (var offset = 0; offset < sources.length; offset++) {
+      await _player.moveAudioSource(appendedAt + offset, index + offset);
     }
   }
 
