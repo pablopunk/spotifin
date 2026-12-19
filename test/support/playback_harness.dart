@@ -75,6 +75,10 @@ class FakeAudioPlayer extends Mock implements AudioPlayer {
   /// this error instead of completing.
   Object? audioError;
 
+  /// Mirrors just_audio_media_kit 2.1.0, whose insert appends every source
+  /// to the end of the playlist instead of placing it at the given index.
+  bool insertAppendsLikeMediaKit = false;
+
   /// When set, [setAudioSources] throws this error instead of completing.
   Object? loadError;
 
@@ -101,6 +105,9 @@ class FakeAudioPlayer extends Mock implements AudioPlayer {
 
   @override
   int? get currentIndex => _currentIndex;
+
+  @override
+  List<AudioSource> get audioSources => List.unmodifiable(sources);
 
   @override
   LoopMode get loopMode => _loopMode;
@@ -206,6 +213,10 @@ class FakeAudioPlayer extends Mock implements AudioPlayer {
     calls.add('insertAudioSources');
     final error = audioError;
     if (error != null) throw error;
+    if (insertAppendsLikeMediaKit) {
+      sources.addAll(audioSources);
+      return;
+    }
     sources.insertAll(index.clamp(0, sources.length), audioSources);
   }
 
