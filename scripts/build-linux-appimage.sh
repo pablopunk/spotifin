@@ -45,7 +45,7 @@ case "$architecture" in
 esac
 echo "$libmpv_sha256  $libmpv_archive" | sha256sum -c - >/dev/null
 unzip -o -q "$libmpv_archive" -d "$app_dir/usr/bin/lib"
-cp "$root/assets/branding/app_icon.png" "$app_dir/usr/share/icons/hicolor/512x512/apps/spotifin.png"
+cp "$root/linux/icons/spotifin.png" "$app_dir/usr/share/icons/hicolor/512x512/apps/spotifin.png"
 ln -s usr/share/icons/hicolor/512x512/apps/spotifin.png "$app_dir/spotifin.png"
 
 cat > "$app_dir/AppRun" <<'EOF'
@@ -63,6 +63,7 @@ Name=Spotifin
 Comment=Jellyfin music player
 Exec=spotifin
 Icon=spotifin
+StartupWMClass=com.pablopunk.spotifin
 Categories=AudioVideo;Audio;Player;
 Terminal=false
 X-AppImage-Version=$version
