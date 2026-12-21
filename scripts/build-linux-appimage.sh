@@ -8,8 +8,8 @@ build_number="${BUILD_NUMBER:?Missing BUILD_NUMBER}"
 architecture="${ARCHITECTURE:?Missing ARCHITECTURE}"
 flutter_architecture="${FLUTTER_ARCHITECTURE:?Missing FLUTTER_ARCHITECTURE}"
 bundle="$root/build/linux/$flutter_architecture/release/bundle"
-output="$root/dist/Spotifin-$version-linux-$architecture.AppImage"
 workspace="$(mktemp -d)"
+output="$workspace/Spotifin-$version-linux-$architecture.AppImage"
 app_dir="$workspace/Spotifin.AppDir"
 appimagetool="$workspace/appimagetool.AppImage"
 # Keep the download URL and checksums tied to a numbered release: continuous
@@ -81,5 +81,15 @@ esac
 echo "$expected_sha256  $appimagetool" | sha256sum -c - >/dev/null
 
 chmod +x "$appimagetool"
-ARCH="$architecture" "$appimagetool" --appimage-extract-and-run --no-appstream "$app_dir" "$output"
+update_info="gh-releases-zsync|pablopunk|spotifin|latest|Spotifin-*-linux-$architecture.AppImage.zsync"
+# zsyncmake writes its sidecar to the current directory.
+cd "$workspace"
+ARCH="$architecture" "$appimagetool" --appimage-extract-and-run --no-appstream \
+  --updateinformation "$update_info" "$app_dir" "$output"
 chmod +x "$output"
+
+if [[ ! -s "$output.zsync" || "$("$output" --appimage-updateinformation)" != "$update_info" ]]; then
+  echo "Missing AppImage update metadata for $architecture" >&2
+  exit 1
+fi
+mv "$output" "$output.zsync" "$root/dist/"

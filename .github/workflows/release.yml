@@ -221,7 +221,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Linux build dependencies
-        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev unzip
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev unzip zsync
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         if: matrix.flutter_architecture == 'x64'
         with:
@@ -245,7 +245,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-${{ matrix.architecture }}
-          path: dist/Spotifin-*-linux-${{ matrix.architecture }}.AppImage
+          path: |
+            dist/Spotifin-*-linux-${{ matrix.architecture }}.AppImage
+            dist/Spotifin-*-linux-${{ matrix.architecture }}.AppImage.zsync
           if-no-files-found: error
 
   publish:
