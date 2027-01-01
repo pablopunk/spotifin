@@ -2,7 +2,7 @@ name: TestFlight
 
 on:
   push:
-    branches: [main, testflight-internal-builds-workflow]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
