@@ -1,0 +1,7 @@
+"Shuffle my library in ${applicationName}" = "${applicationName}でライブラリをシャッフル";
+"Play my library shuffled in ${applicationName}" = "${applicationName}でライブラリをシャッフル再生";
+"Play my library in order in ${applicationName}" = "${applicationName}でライブラリを順番に再生";
+"Play library in order in ${applicationName}" = "${applicationName}でライブラリを順に再生";
+"Play music in ${applicationName}" = "${applicationName}で音楽を再生";
+"Play something in ${applicationName}" = "${applicationName}で何か再生して";
+"Play on ${applicationName}" = "${applicationName}で音楽をかけて";

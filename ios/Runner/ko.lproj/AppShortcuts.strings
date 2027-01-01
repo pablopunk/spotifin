@@ -1,0 +1,7 @@
+"Shuffle my library in ${applicationName}" = "${applicationName}에서 보관함 셔플";
+"Play my library shuffled in ${applicationName}" = "${applicationName}에서 보관함을 무작위로 재생";
+"Play my library in order in ${applicationName}" = "${applicationName}에서 보관함을 순서대로 재생";
+"Play library in order in ${applicationName}" = "${applicationName}에서 보관함 순서대로 재생해 줘";
+"Play music in ${applicationName}" = "${applicationName}에서 음악 재생";
+"Play something in ${applicationName}" = "${applicationName}에서 아무거나 틀어 줘";
+"Play on ${applicationName}" = "${applicationName}에서 음악 틀어 줘";

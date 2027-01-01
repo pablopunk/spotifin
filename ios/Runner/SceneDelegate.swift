@@ -49,6 +49,18 @@ class SceneDelegate: FlutterSceneDelegate {
     {
       DeepLinkStore.store(url.absoluteString)
     }
+    if let link = connectionOptions.userActivities.lazy
+      .compactMap(PlayMediaIntentHandler.playLink(for:)).first
+    {
+      DeepLinkStore.store(link)
+    }
+  }
+
+  override func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    super.scene(scene, continue: userActivity)
+    if let link = PlayMediaIntentHandler.playLink(for: userActivity) {
+      DeepLinkStore.push(link)
+    }
   }
 
   override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

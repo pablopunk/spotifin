@@ -1,0 +1,7 @@
+"Shuffle my library in ${applicationName}" = "สุ่มเพลงในคลังของฉันใน ${applicationName}";
+"Play my library shuffled in ${applicationName}" = "เล่นคลังของฉันแบบสุ่มใน ${applicationName}";
+"Play my library in order in ${applicationName}" = "เล่นคลังของฉันตามลำดับใน ${applicationName}";
+"Play library in order in ${applicationName}" = "เล่นคลังตามลำดับใน ${applicationName}";
+"Play music in ${applicationName}" = "เล่นเพลงใน ${applicationName}";
+"Play something in ${applicationName}" = "เปิดอะไรสักอย่างใน ${applicationName}";
+"Play on ${applicationName}" = "เปิดเพลงใน ${applicationName}";

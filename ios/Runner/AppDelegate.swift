@@ -1,6 +1,7 @@
 import Flutter
 import AVKit
 import CarPlay
+import Intents
 import MediaPlayer
 import UIKit
 
@@ -11,6 +12,13 @@ import UIKit
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  private let playMediaIntentHandler = PlayMediaIntentHandler()
+
+  override func application(_ application: UIApplication, handlerFor intent: INIntent) -> Any? {
+    if intent is INPlayMediaIntent { return playMediaIntentHandler }
+    return super.application(application, handlerFor: intent)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
