@@ -31,6 +31,41 @@ struct PlayLibraryInOrderIntent: AppIntent {
 }
 
 @available(iOS 16.0, *)
+struct PlayMusicIntent: AppIntent {
+  static var title: LocalizedStringResource = "Play Music"
+  static var description = IntentDescription(
+    "Plays a playlist, artist, album or song from your Spotifin library."
+  )
+  static var openAppWhenRun: Bool = true
+
+  @Parameter(
+    title: "Music",
+    requestValueDialog: IntentDialog("What do you want to play?")
+  )
+  var query: String
+
+  static var parameterSummary: some ParameterSummary {
+    Summary("Play \(\.$query)")
+  }
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    DeepLinkStore.push(PlayMusicLink.url(for: query))
+    return .result()
+  }
+}
+
+enum PlayMusicLink {
+  static func url(for query: String) -> String {
+    var components = URLComponents()
+    components.scheme = "spotifin"
+    components.host = "play"
+    components.queryItems = [URLQueryItem(name: "q", value: query)]
+    return components.string ?? "spotifin://play?q="
+  }
+}
+
+@available(iOS 16.0, *)
 struct SpotifinShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
     AppShortcut(
@@ -50,6 +85,16 @@ struct SpotifinShortcuts: AppShortcutsProvider {
       ],
       shortTitle: "Play in Order",
       systemImageName: "list.number"
+    )
+    AppShortcut(
+      intent: PlayMusicIntent(),
+      phrases: [
+        "Play music in \(.applicationName)",
+        "Play something in \(.applicationName)",
+        "Play on \(.applicationName)",
+      ],
+      shortTitle: "Play Music",
+      systemImageName: "play.fill"
     )
   }
 }
