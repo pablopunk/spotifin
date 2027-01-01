@@ -559,6 +559,13 @@ class _LyricsContentState extends ConsumerState<_LyricsContent> {
         if (_lineKeys.length != lines.length) {
           _lineKeys = List.generate(lines.length, (_) => GlobalKey());
         }
+        final textTheme = Theme.of(context).textTheme;
+        final isHandset = SpotifinBreakpoints.isHandset(
+          MediaQuery.sizeOf(context),
+        );
+        final lyricStyle = widget.embedded && !isHandset
+            ? textTheme.titleMedium
+            : textTheme.headlineSmall;
         // Lyric highlighting and seeking share the active owner, so the
         // highlighted line and the seek target never diverge by destination.
         return ValueListenableBuilder(
@@ -593,18 +600,14 @@ class _LyricsContentState extends ConsumerState<_LyricsContent> {
                     ),
                     child: Text(
                       line.text,
-                      style:
-                          (widget.embedded
-                                  ? Theme.of(context).textTheme.titleMedium
-                                  : Theme.of(context).textTheme.headlineSmall)
-                              ?.copyWith(
-                                color: index == active
-                                    ? SpotifinChromeTheme.accentOf(context)
-                                    : SpotifinColors.textMuted,
-                                fontWeight: index == active
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
+                      style: lyricStyle?.copyWith(
+                        color: index == active
+                            ? SpotifinChromeTheme.accentOf(context)
+                            : SpotifinColors.textMuted,
+                        fontWeight: index == active
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
                     ),
                   ),
                 );

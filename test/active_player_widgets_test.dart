@@ -444,15 +444,23 @@ void main() {
   });
 
   testWidgets('remote lyric progress seeks through the owner', (tester) async {
+    const phoneSize = Size(390, 1400);
+    const longLine =
+        'This line is long enough to wrap across multiple lines on a phone.';
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = phoneSize;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     final lyrics = _MockLyrics();
     when(() => lyrics.find(any(), any())).thenAnswer(
       (_) async => const [
         LyricLine('hello', Duration(seconds: 10)),
         LyricLine('world', Duration(seconds: 60)),
+        LyricLine(longLine, null),
       ],
     );
     final active = FakeActivePlayback();
-    await pumpBar(tester, active, lyrics: lyrics, size: const Size(390, 1400));
+    await pumpBar(tester, active, lyrics: lyrics, size: phoneSize);
     active.emit(_castState(track: _track('remote', 'Remote Song')));
     await tester.pump();
 
@@ -466,6 +474,16 @@ void main() {
 
     expect(find.text('hello'), findsOneWidget);
     expect(find.text('world'), findsOneWidget);
+    final shortLyric = find.text('hello');
+    final lyricTheme = Theme.of(tester.element(shortLyric)).textTheme;
+    expect(
+      tester.widget<Text>(shortLyric).style?.fontSize,
+      lyricTheme.headlineSmall?.fontSize,
+    );
+    expect(
+      tester.getSize(find.text(longLine)).height,
+      greaterThan(tester.getSize(shortLyric).height),
+    );
     Color? lineColor(String line) =>
         tester.widget<Text>(find.text(line)).style?.color;
     expect(lineColor('hello'), SpotifinColors.accent);
