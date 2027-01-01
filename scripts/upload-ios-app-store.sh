@@ -35,6 +35,9 @@ cat > "$work/ExportOptions.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+if [[ "${TESTFLIGHT_INTERNAL_ONLY:-}" == true ]]; then
+  /usr/libexec/PlistBuddy -c 'Add :testFlightInternalTestingOnly bool true' "$work/ExportOptions.plist"
+fi
 
 cd "$root"
 flutter build ios \
@@ -43,6 +46,7 @@ flutter build ios \
   --build-name "$version" \
   --build-number "$build_number" \
   --dart-define=SPOTIFIN_DOWNTIFY=true
+# Xcode resets HOME in build phases. Flutter needs the runner's signing keychain search list.
 xcodebuild archive \
   -workspace ios/Runner.xcworkspace \
   -scheme Runner \
@@ -50,6 +54,7 @@ xcodebuild archive \
   -destination 'generic/platform=iOS' \
   -archivePath "$archive" \
   DEVELOPMENT_TEAM="$team_id" \
+  HOME="$HOME" \
   "${auth_flags[@]}"
 xcodebuild -exportArchive \
   -archivePath "$archive" \

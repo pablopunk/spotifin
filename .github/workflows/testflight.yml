@@ -2,7 +2,7 @@ name: TestFlight
 
 on:
   push:
-    branches: [main]
+    branches: [main, testflight-internal-builds-workflow]
   workflow_dispatch:
 
 concurrency:
@@ -31,10 +31,11 @@ jobs:
         # released version always go higher. The version stays what release.sh set.
         run: |
           echo "VERSION=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
-          echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 100000))" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$((100000 + GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT))" >> "$GITHUB_ENV"
       - run: ./scripts/use-runner-signing-keychain.sh
       - name: Sign and upload to App Store Connect for internal TestFlight testers
         env:
+          TESTFLIGHT_INTERNAL_ONLY: "true"
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
