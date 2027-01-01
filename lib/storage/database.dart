@@ -546,6 +546,8 @@ class AppDatabase extends _$AppDatabase {
     playlists,
   )..orderBy([(row) => OrderingTerm.asc(row.name)])).watch();
 
+  Future<List<Playlist>> allPlaylists() => select(playlists).get();
+
   Future<void> replacePlaylists(List<PlaylistsCompanion> rows) =>
       transaction(() async {
         await delete(playlists).go();

@@ -1,0 +1,7 @@
+"Shuffle my library in ${applicationName}" = "ערבב את הספרייה שלי ב־${applicationName}";
+"Play my library shuffled in ${applicationName}" = "נגן את הספרייה שלי באקראי ב־${applicationName}";
+"Play my library in order in ${applicationName}" = "נגן את הספרייה שלי לפי הסדר ב־${applicationName}";
+"Play library in order in ${applicationName}" = "נגן את הספרייה לפי הסדר ב־${applicationName}";
+"Play music in ${applicationName}" = "נגן מוזיקה ב־${applicationName}";
+"Play something in ${applicationName}" = "נגן משהו ב־${applicationName}";
+"Play on ${applicationName}" = "שים מוזיקה ב־${applicationName}";
