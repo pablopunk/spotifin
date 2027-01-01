@@ -7,9 +7,9 @@ on:
 
 jobs:
   flutter:
-    # Pushes to main use our own Mac, as GitHub is often out of them. Never pull requests: anyone
-    # can open one.
-    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'own-mac' || 'macos-latest' }}
+    # Our own Mac, as GitHub is often out of them. Never for pull requests from forks: anyone can
+    # open one, and only people who can push here open pull requests from this repository.
+    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && 'own-mac' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
