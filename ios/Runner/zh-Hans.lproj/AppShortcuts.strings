@@ -1,0 +1,7 @@
+"Shuffle my library in ${applicationName}" = "在${applicationName}中随机播放我的资料库";
+"Play my library shuffled in ${applicationName}" = "用${applicationName}随机播放我的资料库";
+"Play my library in order in ${applicationName}" = "在${applicationName}中按顺序播放我的资料库";
+"Play library in order in ${applicationName}" = "用${applicationName}按顺序播放资料库";
+"Play music in ${applicationName}" = "在${applicationName}中播放音乐";
+"Play something in ${applicationName}" = "用${applicationName}放点音乐";
+"Play on ${applicationName}" = "用${applicationName}播放音乐";

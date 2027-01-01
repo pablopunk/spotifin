@@ -1,0 +1,7 @@
+"Shuffle my library in ${applicationName}" = "Embaralhe minha biblioteca no ${applicationName}";
+"Play my library shuffled in ${applicationName}" = "Toque minha biblioteca em ordem aleatória no ${applicationName}";
+"Play my library in order in ${applicationName}" = "Toque minha biblioteca em ordem no ${applicationName}";
+"Play library in order in ${applicationName}" = "Toque a biblioteca em ordem no ${applicationName}";
+"Play music in ${applicationName}" = "Toque música no ${applicationName}";
+"Play something in ${applicationName}" = "Coloque música no ${applicationName}";
+"Play on ${applicationName}" = "Toque algo no ${applicationName}";

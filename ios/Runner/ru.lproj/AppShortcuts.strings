@@ -1,0 +1,7 @@
+"Shuffle my library in ${applicationName}" = "Перемешай мою медиатеку в ${applicationName}";
+"Play my library shuffled in ${applicationName}" = "Включи мою медиатеку вперемешку в ${applicationName}";
+"Play my library in order in ${applicationName}" = "Включи мою медиатеку по порядку в ${applicationName}";
+"Play library in order in ${applicationName}" = "Воспроизведи медиатеку по порядку в ${applicationName}";
+"Play music in ${applicationName}" = "Включи музыку в ${applicationName}";
+"Play something in ${applicationName}" = "Включи что-нибудь в ${applicationName}";
+"Play on ${applicationName}" = "Поставь музыку в ${applicationName}";
