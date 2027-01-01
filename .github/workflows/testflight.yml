@@ -13,7 +13,7 @@ jobs:
   upload:
     # The Release workflow uploads its own build of a "Release x.y.z" commit.
     if: ${{ !startsWith(github.event.head_commit.message, 'Release ') }}
-    # Our own Mac keeps its signing certificates between runs. GitHub's Macs start empty, so
+    # Our own Mac keeps its signing certificate between runs. GitHub's Macs start empty, so
     # Xcode makes a new certificate on every run until Apple's limit is reached.
     runs-on: own-mac
     timeout-minutes: 45
@@ -32,6 +32,7 @@ jobs:
         run: |
           echo "VERSION=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
           echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 100000))" >> "$GITHUB_ENV"
+      - run: ./scripts/use-runner-signing-keychain.sh
       - name: Sign and upload to App Store Connect for internal TestFlight testers
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
