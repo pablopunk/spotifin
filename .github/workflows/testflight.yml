@@ -1,0 +1,43 @@
+name: TestFlight
+
+on:
+  push:
+    branches: [main, testflight-internal-builds-workflow]
+  workflow_dispatch:
+
+concurrency:
+  group: testflight
+  cancel-in-progress: true
+
+jobs:
+  upload:
+    # The Release workflow uploads its own build of a "Release x.y.z" commit.
+    if: ${{ !startsWith(github.event.head_commit.message, 'Release ') }}
+    # Our own Mac keeps its signing certificates between runs. GitHub's Macs start empty, so
+    # Xcode makes a new certificate on every run until Apple's limit is reached.
+    runs-on: own-mac
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: 3.47.3
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - name: Pick the version and build number
+        # The build number sits above the Release workflow's run numbers, so builds of the
+        # released version always go higher. The version stays what release.sh set.
+        run: |
+          echo "VERSION=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 100000))" >> "$GITHUB_ENV"
+      - name: Sign and upload to App Store Connect for internal TestFlight testers
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: ./scripts/upload-ios-app-store.sh
+      - name: Summary
+        run: echo "Uploaded Spotifin $VERSION ($BUILD_NUMBER) to TestFlight" >> "$GITHUB_STEP_SUMMARY"
