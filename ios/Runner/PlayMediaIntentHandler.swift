@@ -2,23 +2,20 @@ import Intents
 
 /// Handles "Play blink 182 in Spotifin" from Siri's media domain.
 ///
-/// Siri resolves the spoken name into one media item, then Spotifin opens in
-/// the foreground with a user activity that carries the query, because the
-/// Flutter engine only plays reliably once the app scene is running.
+/// Spotifin opens in the foreground with a user activity that carries the
+/// play link, because the Flutter engine only plays reliably once the app
+/// scene is running.
 final class PlayMediaIntentHandler: NSObject, INPlayMediaIntentHandling {
-  static let queryKey = "query"
+  static let linkKey = "link"
 
   func resolveMediaItems(
     for intent: INPlayMediaIntent,
     with completion: @escaping ([INPlayMediaMediaItemResolutionResult]) -> Void
   ) {
-    let query = Self.spokenQuery(intent)
-    let item = INMediaItem(
-      identifier: query,
-      title: query.isEmpty ? nil : query,
-      type: .music,
-      artwork: nil
-    )
+    let link = Self.link(for: intent)
+    let title = Self.trimmed(intent.mediaSearch?.mediaName)
+      ?? Self.trimmed(intent.mediaSearch?.artistName)
+    let item = INMediaItem(identifier: link, title: title, type: .music, artwork: nil)
     completion(INPlayMediaMediaItemResolutionResult.successes(with: [item]))
   }
 
@@ -27,20 +24,23 @@ final class PlayMediaIntentHandler: NSObject, INPlayMediaIntentHandling {
     completion: @escaping (INPlayMediaIntentResponse) -> Void
   ) {
     let activity = NSUserActivity(activityType: NSStringFromClass(INPlayMediaIntent.self))
-    activity.userInfo = [Self.queryKey: Self.resolvedQuery(intent)]
+    activity.userInfo = [Self.linkKey: Self.resolvedLink(intent)]
     completion(INPlayMediaIntentResponse(code: .continueInApp, userActivity: activity))
   }
 
-  static func resolvedQuery(_ intent: INPlayMediaIntent) -> String {
-    intent.mediaItems?.first?.identifier ?? spokenQuery(intent)
+  static func resolvedLink(_ intent: INPlayMediaIntent) -> String {
+    intent.mediaItems?.first?.identifier ?? link(for: intent)
   }
 
-  static func spokenQuery(_ intent: INPlayMediaIntent) -> String {
+  static func link(for intent: INPlayMediaIntent) -> String {
     let search = intent.mediaSearch
-    let candidates = [search?.mediaName, search?.artistName, search?.albumName]
-    return candidates.lazy
-      .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-      .first { !$0.isEmpty } ?? ""
+    let query = trimmed(search?.mediaName) ?? trimmed(search?.albumName) ?? ""
+    return PlayMusicLink.url(for: query, artist: trimmed(search?.artistName) ?? "")
+  }
+
+  static func trimmed(_ text: String?) -> String? {
+    let value = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return value.isEmpty ? nil : value
   }
 
   /// The play link for an activity Siri handed over, or nil for other activities.
@@ -48,11 +48,9 @@ final class PlayMediaIntentHandler: NSObject, INPlayMediaIntentHandling {
     guard activity.activityType == NSStringFromClass(INPlayMediaIntent.self) else {
       return nil
     }
-    if let query = activity.userInfo?[queryKey] as? String {
-      return PlayMusicLink.url(for: query)
-    }
+    if let link = activity.userInfo?[linkKey] as? String { return link }
     if let intent = activity.interaction?.intent as? INPlayMediaIntent {
-      return PlayMusicLink.url(for: resolvedQuery(intent))
+      return resolvedLink(intent)
     }
     return PlayMusicLink.url(for: "")
   }

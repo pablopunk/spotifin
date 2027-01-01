@@ -56,11 +56,14 @@ struct PlayMusicIntent: AppIntent {
 }
 
 enum PlayMusicLink {
-  static func url(for query: String) -> String {
+  static func url(for query: String, artist: String = "") -> String {
     var components = URLComponents()
     components.scheme = "spotifin"
     components.host = "play"
     components.queryItems = [URLQueryItem(name: "q", value: query)]
+    if !artist.isEmpty {
+      components.queryItems?.append(URLQueryItem(name: "artist", value: artist))
+    }
     return components.string ?? "spotifin://play?q="
   }
 }

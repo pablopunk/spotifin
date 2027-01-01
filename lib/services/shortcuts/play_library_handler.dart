@@ -28,18 +28,19 @@ PlayLibraryMode? _modeForLink(String? link) {
 
 bool isPlayLibraryLink(String? link) => _modeForLink(link) != null;
 
-/// The spoken query of a `spotifin://play?q=` link sent by Siri or Gemini.
-String? playSearchQuery(String? link) {
+/// The request of a `spotifin://play?q=&artist=` link sent by Siri or Gemini.
+VoiceRequest? playSearchRequest(String? link) {
   if (link == null || !link.startsWith(playSearchLinkPrefix)) return null;
   final uri = Uri.tryParse(link);
   if (uri == null || uri.scheme != 'spotifin' || uri.host != 'play') {
     return null;
   }
-  return uri.queryParameters['q'] ?? '';
+  final params = uri.queryParameters;
+  return VoiceRequest(params['q'] ?? '', artist: params['artist'] ?? '');
 }
 
 bool _isHandledLink(String? link) =>
-    isPlayLibraryLink(link) || playSearchQuery(link) != null;
+    isPlayLibraryLink(link) || playSearchRequest(link) != null;
 
 class PlayLibraryDedupe {
   String? lastLink;
@@ -79,12 +80,12 @@ Future<void> configurePlayLibraryShortcut(WidgetRef ref) async {
 Future<void> handlePlayLibraryLink(WidgetRef ref, String? link) async {
   if (!_dedupe.shouldHandle(link, DateTime.now())) return;
   final mode = _modeForLink(link);
-  final query = playSearchQuery(link);
+  final request = playSearchRequest(link);
   try {
     if (mode != null) {
       await _playLibrary(ref, mode).timeout(playLibraryTimeout);
-    } else if (query != null) {
-      await _playSearch(ref, query).timeout(playLibraryTimeout);
+    } else if (request != null) {
+      await _playSearch(ref, request).timeout(playLibraryTimeout);
     }
   } catch (_) {}
 }
@@ -102,11 +103,11 @@ Future<void> _configurePlayback(WidgetRef ref) async {
       );
 }
 
-Future<void> _playSearch(WidgetRef ref, String query) async {
+Future<void> _playSearch(WidgetRef ref, VoiceRequest request) async {
   await _configurePlayback(ref);
   final database = ref.read(databaseProvider);
   final plan = resolveVoicePlay(
-    query,
+    request,
     await database.allTracksByDateAdded(),
     await database.allPlaylists(),
   );
