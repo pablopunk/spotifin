@@ -60,6 +60,10 @@ Select your Downtify server and search results will include Downtify songs you c
 | -------- | -------- |
 | ![Downtify config](assets/screenshots/downtify-config.jpg) | ![Downtify integration](assets/screenshots/downtify-search.jpg) |
 
+## Shipping
+
+See the release guide for [internal iOS builds on TestFlight](.agents/skills/release/SKILL.md#ios-testflight) and [production iOS releases through AltStore PAL](.agents/skills/release/SKILL.md#ios-altstore-pal).
+
 ## License
 
 Spotifin is licensed under the [GNU Affero General Public License v3.0](LICENSE).

@@ -52,6 +52,22 @@ One-time setup:
 3. `security find-generic-password -a ed25519 -s "https://sparkle-project.org" -w` prints the private key. Store it as the `SPARKLE_PRIVATE_KEY` repository secret and keep an offline backup: losing it breaks auto-update for every install that ships with the current public key.
 4. `scripts/generate-appcast.sh` exits with an error while `SUPublicEDKey` is still the placeholder, so a tag release fails instead of publishing an unsigned feed.
 
+## iOS TestFlight
+
+The [TestFlight workflow](../../../.github/workflows/testflight.yml) builds and uploads to App Store Connect on pushes to `main`. It skips the `Release x.y.z` version commit. It uses the version already in `pubspec.yaml` and assigns a new build number to each run attempt. The build is limited to internal TestFlight testing and needs no App Store review.
+
+1. To build on demand, open [Actions → TestFlight](https://github.com/pablopunk/spotifin/actions/workflows/testflight.yml), select **Run workflow**, choose `main`, and start the run.
+2. After the upload succeeds, open [App Store Connect → Spotifin → TestFlight](https://appstoreconnect.apple.com/apps/6837318118/testflight/ios). Match the version and build number shown in the GitHub run summary. Apple shows **Processing** while it prepares the build.
+3. When the build shows **Testing** and lists **Spotifin Internal**, internal testers can install or update Spotifin in the TestFlight app.
+
+The **Spotifin Internal** group has automatic distribution enabled. To grant access, add an eligible App Store Connect user under the group's **Testers** tab. Invite new App Store Connect users through **Users and Access** first.
+
+The upload job needs the `own-mac` runner online, a working signing identity in its persistent keychain, and a provisioning profile for `com.pablopunk.spotifin` with SiriKit and CarPlay Audio. The repository secrets are `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_PRIVATE_KEY`.
+
+- If the job stays queued, check the `own-mac` runner in **Settings → Actions → Runners**. The runner also handles other CI jobs.
+- If signing fails, inspect the upload step logs for the missing identity or profile. Check the runner's signing keychain and the App ID capabilities before retrying.
+- If GitHub reports a successful upload, check **Build Uploads** in App Store Connect for processing progress or errors before starting another run.
+
 ## iOS (AltStore PAL)
 
 Nothing is manual per release. On every tag, the `ios-notarization` job builds the full app (with Downtify), uploads it to App Store Connect as build `github.run_number`, and submits it for Notarization. Apple's notarization review takes hours to a day or two. Every 3 hours, the `sync` workflow in `pablopunk/altstore` finds the approved version, uploads its files to a release in that repo and adds it to `apps.json`. AltStore PAL then offers the update to users.
